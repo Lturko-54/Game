@@ -1,4 +1,4 @@
-// La Canopée — chargement des modèles et textures (voir CREDITS.txt)
+// Silverdread — chargement des modèles et textures (voir CREDITS.txt)
 import * as T from './lib/three.module.js';
 const MOD = new URL('mod/', import.meta.url).href;
 const L = new T.TextureLoader(), J = {}; export const suivi = { fait: 0, total: 0, cb: null };

@@ -1,4 +1,4 @@
-// La Canopée — décor, collisions et lumière précalculée
+// Silverdread — décor, collisions et lumière précalculée
 import * as T from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { tex, objet } from './charge.js';

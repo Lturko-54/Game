@@ -1,4 +1,4 @@
-// La Canopée — vrais enregistrements (freesound, CC0) placés dans l'espace, voix françaises
+// Silverdread — vrais enregistrements (freesound, CC0) placés dans l'espace, voix françaises
 import * as T from './lib/three.module.js';
 const B = new URL('son/', import.meta.url).href, W = new URL('voix/', import.meta.url).href;
 let A = null, gen, sec, rev, filtre, voixG, musG, N = {}; const buf = {}, cours = {}; export const intensite = { v: 0 }, vol = { mus: 1, tot: 1 };

@@ -1,4 +1,4 @@
-// La Canopée — la planque : tout le monde se retrouve ici, le mur du fond choisit le niveau et le jeu
+// Silverdread — la planque : tout le monde se retrouve ici, le mur du fond choisit le niveau et le jeu
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { N, hote } from './reseau.js';

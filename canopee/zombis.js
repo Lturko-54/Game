@@ -1,4 +1,4 @@
-// La Canopée — zombies : comportement, blessures, démembrement, cadavres
+// Silverdread — zombies : comportement, blessures, démembrement, cadavres
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { N, diffuser, hote } from './reseau.js';

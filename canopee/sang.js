@@ -1,4 +1,4 @@
-// La Canopée — sang, éclaboussures, boyaux et organes qui tombent
+// Silverdread — sang, éclaboussures, boyaux et organes qui tombent
 import * as T from './lib/three.module.js';
 import { distance, normale, appui, lieu, contact, LEGER } from './monde.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), al = (a, b) => a + (b - a) * Math.random(), clamp = T.MathUtils.clamp;

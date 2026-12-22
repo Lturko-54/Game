@@ -1,6 +1,7 @@
-// La Canopée — le laboratoire : huit salles, quatre énigmes
+// Silverdread — le laboratoire : huit salles, quatre énigmes
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
+import { combler } from './limites.js';
 import { N, hote } from './reseau.js';
 import { atelier, boite, cyl, aller, lieu, TEX, bruit } from './monde.js';
 import { creerZ, vivants, CORPS, eventrer, moignon, crier, D } from './zombis.js';
@@ -26,6 +27,8 @@ export function construireLabo(scene) {
   // murs avec ouvertures de 1,8 m
   const H_ = (z, x0, x1, t = []) => { let a = x0; for (const p of t) { m(a, z, p - .9, z); linteau(p, z, 1.8, .2); a = p + .9; } m(a, z, x1, z); }, V_ = (x, z0, z1, t = []) => { let a = z0; for (const p of t) { m(x, a, x, p - .9); linteau(x, p, .2, 1.8); a = p + .9; } m(x, a, x, z1); };
   H_(4, -5, 5); V_(-5, -4, 4); V_(5, -4, 4); H_(-4, -5, 5, [0]); V_(-1.6, -20, -4, [-12]); V_(1.6, -20, -4, [-12]); H_(-8, -9.6, -1.6); H_(-16, -9.6, -1.6); H_(-8, 1.6, 9.6); H_(-16, 1.6, 9.6); V_(-9.6, -16, -7, [-14.8]); V_(9.6, -16, -7, [-14.6]); H_(-7, -19, -9.6); H_(-16, -19, -9.6); V_(-19, -16, -7); H_(-7, 9.6, 19); H_(-16, 9.6, 19); V_(19, -16, -7); H_(-20, -5, 5, [0]); V_(-5, -28, -20); V_(5, -28, -20); H_(-28, -5, 5, [0]); V_(-3, -36, -28); V_(3, -36, -28); H_(-36, -3, 3, [0]);
+  // tout ce qui n'est pas une salle est plein : on ne passe pas derrière les murs
+  combler(-24, -42, 24, 9, -.5, HH + .5, [...Object.values(SALLES).map(([a, b, c, d]) => [a, c, b, d]), [-1, -37.6, 1, -35.9]]);
   // cages
   const barre = (x, z, y0 = 0, y1 = 2.15) => mettre('rouille', peindre(new T.CylinderGeometry(.018, .018, y1 - y0, 7), '#8a7a6a'), x, (y0 + y1) / 2, z);
   LABO.cages.forEach(([x, z]) => { const R = .95, s = -Math.sign(x); for (let k = 0; k <= 10; k++) { const u = -R + k * R / 5; barre(x + u, z - R); barre(x + u, z + R); barre(x - s * R, z + u); mettre('rouille', peindre(new T.CylinderGeometry(.014, .014, 2 * R, 6).rotateX(Math.PI / 2), '#7a6a5c'), x + u, 2.15, z); } for (const y of [.05, 1.1, 2.15]) { mur('rouille', 2 * R, .05, .05, x, y, z - R); mur('rouille', 2 * R, .05, .05, x, y, z + R); mur('rouille', .05, .05, 2 * R, x - s * R, y, z); if (y !== 1.1) mur('rouille', .05, .05, 2 * R, x + s * R, y, z); } boite(x, 1.05, z - R, R, 1.05, .05); boite(x, 1.05, z + R, R, 1.05, .05); boite(x - s * R, 1.05, z, .05, 1.05, R); const p = boite(x + s * R, 1.05, z, .05, 1.05, R), q = new T.Group(); q.position.set(x + s * R, 0, z - R); const mt = std('#6d6258', { metalness: .8, roughness: .55, map: TEX.rouille }); for (let k = 0; k <= 9; k++) { const b = new T.Mesh(new T.CylinderGeometry(.018, .018, 2.05, 7), mt); b.position.set(0, 1.07, .1 + k * .19); q.add(b); } for (const y of [.1, 1.1, 2.05]) { const b = new T.Mesh(new T.BoxGeometry(.05, .05, 1.84), mt); b.position.set(0, y, .95); q.add(b); } const c = new T.Mesh(new T.BoxGeometry(.09, .16, .12), std('#c79a3a', { metalness: .9, roughness: .4 })); c.position.set(s * .04, 1.1, 1.78); q.add(c); g.add(q); LABO.portes.push({ g: q, p, s, c, x, z, pv: 2, a: 0 }); });

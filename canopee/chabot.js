@@ -1,4 +1,4 @@
-// La Canopée — Chabot aveugle : il ne voit rien, il écoute. L'hôte pense, chacun dessine.
+// Silverdread — Chabot aveugle : il ne voit rien, il écoute. L'hôte pense, chacun dessine.
 import * as T from './lib/three.module.js';
 import { distance, normale, rayon } from './monde.js';
 import { nav, caseDe, centre, Route, droit, hasardPres } from './nav.js';
@@ -38,14 +38,22 @@ export function penser(dt, J, saisir) {
   }
   /* il frôle quelqu'un : bouger, c'est se faire prendre ; immobile, il faut qu'il marche dessus */
   if (B.et !== 'sonne') for (const j of viv) { b0.copy(j.p); b0.y -= .22; const d = b0.distanceTo(B.p), L = Math.max(.01, d); if ((d < 1.55 && (j.v > .4 || B.et === 'chasse') || d < .98) && !((B.imm[j.id] || 0) > B.h) && rayon(B.p, a0.subVectors(b0, B.p).divideScalar(L), L) > L - .55) { B.pr = { id: j.id, t: 0, n: 0 }; B.l = []; B.r = null; B.f.copy(a0).setY(0).normalize(); etat('capture', { id: j.id }); saisir(j.id); return; } }
-  if (B.i < B.l.length && vit > 0) { let m = vit * dt; while (m > 0 && B.i < B.l.length) { let i = B.i; while (i + 1 < B.l.length && i < B.i + 5 && droit(N, B.p, centre(N, B.l[i + 1], c0))) i++; B.i = i; centre(N, B.l[i], c0); const d = c0.distanceTo(B.p); if (d < .02) { B.i++; continue; } const k = Math.min(1, m / d); a0.subVectors(c0, B.p); if (a0.lengthSq() > 1e-6) B.f.lerp(b0.copy(a0).normalize(), Math.min(1, dt * 7)); B.p.addScaledVector(a0, k); m -= d; if (k >= 1) B.i++; } }
-  normale(B.p.x, B.p.y, B.p.z, a0); if (a0.lengthSq() > .1) B.u.lerp(a0, Math.min(1, dt * 6)).normalize(); B.f.addScaledVector(B.u, -B.f.dot(B.u)); if (B.f.lengthSq() < .01) B.f.set(-B.u.z, .01, B.u.x); B.f.normalize(); B.v = vit;
+  if (B.i < B.l.length && vit > 0) { let m = vit * dt; while (m > 0 && B.i < B.l.length) { let i = B.i; while (i + 1 < B.l.length && i < B.i + 9 && droit(N, B.p, centre(N, B.l[i + 1], c0))) i++; B.i = i; centre(N, B.l[i], c0); const d = c0.distanceTo(B.p); if (d < .02) { B.i++; continue; } const k = Math.min(1, m / d); a0.subVectors(c0, B.p); if (a0.lengthSq() > 1e-6) B.f.lerp(b0.copy(a0).normalize(), Math.min(1, dt * 7)); B.p.addScaledVector(a0, k); m -= d; if (k >= 1) B.i++; } }
+  dressage(B.p, caseDe(N, B.p, 1), a0); if (B.u.dot(a0) < -.9) B.u.addScaledVector(B.f, .2); B.u.lerp(a0, Math.min(1, dt * 6)).normalize(); B.f.addScaledVector(B.u, -B.f.dot(B.u)); if (B.f.lengthSq() < .01) B.f.set(-B.u.z, .01, B.u.x); B.f.normalize(); B.v = vit;
 }
 /** relâché de force */
 export function lacherPrise(secoue) { if (B.et !== 'capture') return; const id = B.pr?.id; B.imm[id] = B.h + 5; B.pr = null; B.soup = 0; B.dern = null; if (secoue) etat('sonne'); else { etat('rode'); B.l = []; B.loin = 10; B.ecT = 9; } }
 /* ================= le corps, chez chacun ================= */
 const s0 = V(), s1 = V(), s2 = V();
-/** point d'appui sous un pied : droit vers le bas du corps, sinon la paroi la plus proche */
-export function sonde(p, u, o) { s0.copy(p).addScaledVector(u, .25); let d = distance(s0.x, s0.y, s0.z); if (d < .08) { s0.copy(p).addScaledVector(u, .7); d = distance(s0.x, s0.y, s0.z); if (d < .05) { normale(p.x, p.y, p.z, s1); const q = distance(p.x, p.y, p.z); o.p.copy(p).addScaledVector(s1, -q); o.n.copy(s1); return true; } } s2.copy(u).negate(); const L = rayon(s0, s2, 2.3); if (L < 2.25) { o.p.copy(s0).addScaledVector(s2, L); normale(o.p.x + u.x * .05, o.p.y + u.y * .05, o.p.z + u.z * .05, o.n); if (o.n.dot(u) < .1) o.n.copy(u); return true; } const q = distance(p.x, p.y, p.z); if (q > 1.4) return false; normale(p.x, p.y, p.z, s1); o.p.copy(p).addScaledVector(s1, -q); o.n.copy(s1); return true; }
-/** hauteur du torse au-dessus de son appui : debout s'il a la place, ramassé dans un conduit */
-export function hauteur(p, u, voulue, o) { let k = 0; const d = distance(p.x, p.y, p.z); for (let i = 0; i < 8 && d + k < voulue; i++) { s0.copy(p).addScaledVector(u, k + .1); const e = distance(s0.x, s0.y, s0.z); if (e < d + k + .04) break; k += .1; } return o.copy(p).addScaledVector(u, k); }
+/** point d'appui sous un membre : on descend depuis l'épaule ; un mur ou un meuble trop haut entre les deux rapproche l'appui du corps */
+export function sonde(p, u, o, A) {
+  for (let k = 0; k < 3; k++) {
+    s0.copy(p); if (A) { s0.lerp(A, k * .45); if (k < 2 && distance(A.x, A.y, A.z) > .06) { s1.subVectors(s0, A); const L = s1.length(); if (L > .1) { s1.divideScalar(L); const r = rayon(A, s1, L); if (r < L - .04) s0.copy(A).addScaledVector(s1, Math.max(0, r - .1)); } } } else s0.addScaledVector(u, k * .3);
+    if (distance(s0.x, s0.y, s0.z) < .06) continue; s2.copy(u).negate(); const L = rayon(s0, s2, 2.1); if (L > 2.05) continue; o.p.copy(s0).addScaledVector(s2, L); normale(o.p.x + u.x * .05, o.p.y + u.y * .05, o.p.z + u.z * .05, o.n); if (!(o.n.dot(u) > .35)) o.n.copy(u); return true;
+  }
+  const q = distance(p.x, p.y, p.z); if (q > 1.2 || q < -.4) return false; normale(p.x, p.y, p.z, s1); if (s1.dot(u) < -.2) return false; o.p.copy(p).addScaledVector(s1, -q); o.n.copy(s1); return true;
+}
+/** centre du torse : à la hauteur voulue au-dessus de son appui, ramassé s'il y a un plafond bas */
+export function hauteur(p, u, voulue, o) { s2.copy(u).negate(); let b = rayon(p, s2, 2.4); if (b > 2.35) b = Math.min(b, Math.max(.2, distance(p.x, p.y, p.z))); const h = rayon(p, u, 1.7), H = Math.max(.42, Math.min(voulue, b + h - .62)); return o.copy(p).addScaledVector(u, H - b); }
+/** le haut du corps : debout sur le sol et les meubles, contre la paroi ailleurs, la tête en bas au plafond */
+export function dressage(p, k, o) { s2.set(0, -1, 0); const t = N ? N.t[k] : 1, b = rayon(p, s2, 1.3); if (b < 1.05) return o.set(0, 1, 0); if (t === 3) { s2.set(0, 1, 0); if (rayon(p, s2, 1.3) < 1.1) return o.set(0, -1, 0); } normale(p.x, p.y, p.z, o); if (t === 2 && Math.abs(o.y) < .8) o.y *= .3; return o.lengthSq() > .1 ? o.normalize() : o.set(0, 1, 0); }

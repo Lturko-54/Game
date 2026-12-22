@@ -1,5 +1,5 @@
-// La Canopée — partie à 4 max, liaison directe (WebRTC via PeerJS), l'hôte fait autorité ; se reconnecte seule
-const PRE = 'canopee-vr-';
+// Silverdread — partie à 4 max, liaison directe (WebRTC via PeerJS), l'hôte fait autorité ; se reconnecte seule
+const PRE = 'silverdread-6-';
 export const N = { hote: true, moi: 0, code: '', liens: new Map(), surMsg: () => { }, surArrivee: () => { }, surDepart: () => { }, surPerdu: () => { }, flux: null, peer: null, seul: true };
 const code = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.random() * 23 | 0]).join('');
 const attendre = p => new Promise((ok, ko) => { const m = setTimeout(() => ko(new Error('Service de connexion injoignable')), 12000); p.on('open', () => { clearTimeout(m); ok(); }); p.on('error', e => { clearTimeout(m); ko(e); }); });

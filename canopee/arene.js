@@ -1,4 +1,4 @@
-// La Canopée — la clairière aux grands arbres : terrain de grimpe pour la chasse
+// Silverdread — la clairière aux grands arbres : terrain de grimpe pour la chasse
 import * as T from './lib/three.module.js';
 import { atelier, boite, cyl, capsule, boule, aller, solA, tube, vegetal, faireCiel, dens, entre, alea, bruit } from './monde.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp;
