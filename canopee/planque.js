@@ -8,6 +8,7 @@ import { chargerNav } from './nav.js';
 import { DIFF } from './zombis.js';
 import { JEUX, NOMN, CUITS } from './chasse.js';
 import { SKINS } from './skins.js';
+import { MONSTRES, MPAR } from './monstres.js';
 import { Singe, COULEURS } from './persos.js';
 import { P, G, H, S, OPT, temps, nb, emettre, message, dire, vibrer, teleporter, objectifSet, Rendu, phase, nomDe, memoriser, maison, autres, presents, changerGroupe } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Z = -4.93; let gr = null, vues, vis, mur = null, mannequin = null; const MURS_ = []; const ouvrirMur = (x, z, a) => { mur = new T.Group(); mur.position.set(x, 0, z); mur.rotation.y = a; gr.add(mur); mur.updateMatrixWorld(true); mur.inv = mur.matrixWorld.clone().invert(); MURS_.push(mur); };
@@ -25,6 +26,8 @@ export async function batirPlanque() {
   Object.keys(JEUX).forEach((k, i) => bouton('jeu', k, -4.64 + i * 2.32, 1.12, 2.2, .46, (c, w, h, act, sur) => { c.fillStyle = act ? '#a8501a' : sur ? '#4a3a2a' : 'rgba(20,14,10,.92)'; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, 20); c.fill(); c.lineWidth = 5; c.strokeStyle = act ? '#ffcf7a' : '#6b4a2a'; c.stroke(); c.textAlign = 'center'; c.fillStyle = '#fff3da'; c.font = '700 40px system-ui,sans-serif'; c.fillText(JEUX[k][0], w / 2, 52); c.fillStyle = act ? '#ffe2b0' : '#c9b590'; c.font = '500 28px system-ui,sans-serif'; c.fillText(JEUX[k][1], w / 2, 94); jetons(c, w, 28, 'jeu', k); }));
   bouton('diff', 0, -2.9, .58, 2.9, .42, (c, w, h, a, sur) => { c.fillStyle = sur ? '#4a3a2a' : 'rgba(20,14,10,.92)'; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, 20); c.fill(); c.strokeStyle = '#6b4a2a'; c.lineWidth = 5; c.stroke(); c.fillStyle = '#fff3da'; c.textAlign = 'center'; c.font = '600 42px system-ui,sans-serif'; c.fillText('Difficulté : ' + DIFF[choix().d].n, w / 2, 70); });
   bouton('go', 0, 1.6, .58, 4.6, .5, (c, w, h, a, sur) => { const p = G.depart > 0; c.fillStyle = p ? '#b0301a' : sur ? '#2f9a55' : '#1f7a40'; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, 26); c.fill(); c.strokeStyle = '#9dffc4'; c.lineWidth = 6; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '800 62px system-ui,sans-serif'; c.fillText(p ? `Départ dans ${Math.ceil(G.depart)}…` : 'LANCER', w / 2, 88); });
+  /* le VIP peut envoyer n'importe quel monstre sur n'importe quelle carte */
+  bouton('monstre', 0, 4.96, .58, 1.86, .5, (c, w, h, a, sur) => { const m = choix().monstre || 'auto', vip = !!(OPT.vip || (G.vips || []).length); cadre(c, w, h, vip ? sur ? '#6a4a14' : '#4a3410' : 'rgba(20,14,10,.92)', vip ? '#ffd23a' : '#6b4a2a'); c.textAlign = 'center'; c.fillStyle = vip ? '#ffe9a0' : '#b9ad95'; c.font = '600 27px system-ui,sans-serif'; c.fillText(vip ? 'Monstre (choix du VIP)' : 'Monstre de la carte', w / 2, 46); c.fillStyle = '#fff3da'; c.font = '800 38px system-ui,sans-serif'; c.fillText(m === 'auto' ? MONSTRES[MPAR[choix().niveau]]?.nom || 'DARKMONKEY' : MONSTRES[m].nom, w / 2, 94, w - 24); });
   /* mur de gauche : les personnages, avec un mannequin qui tourne */
   ouvrirMur(-5.965, .35, Math.PI / 2); bouton('titre', 0, 0, 2.78, 3.9, .3, (c, w, h) => { c.fillStyle = 'rgba(12,9,6,.86)'; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, 18); c.fill(); c.textAlign = 'center'; c.fillStyle = '#ffcf7a'; c.font = '700 46px Georgia,serif'; c.fillText('Ton personnage : ' + (SKINS[OPT.skin] || SKINS[0]).n, w / 2, 54); });
   SKINS.forEach((k, i) => bouton('skin', i, -1.47 + (i % 4) * .98, 2.3 - (i / 4 | 0) * .6, .94, .56, (c, w, h, act, sur) => { cadre(c, w, h, act ? '#a8501a' : sur ? '#4a3a2a' : 'rgba(20,14,10,.92)', act ? '#ffcf7a' : '#6b4a2a'); const col = n => '#' + (n ?? 0x5e3a22).toString(16).padStart(6, '0'); c.fillStyle = col(k.poil); c.beginPath(); c.arc(w / 2, 48, 32, 0, 7); c.fill(); c.fillStyle = col(k.motif === 4 ? k.poil2 : k.peau ?? 0x4a2c1c); c.beginPath(); c.ellipse(w / 2, 54, 18, 21, 0, 0, 7); c.fill(); c.textAlign = 'center'; c.fillStyle = '#fff3da'; c.font = '700 32px system-ui,sans-serif'; c.fillText(k.n, w / 2, 112); c.fillStyle = act ? '#ffe2b0' : '#c9b590'; c.font = '500 17px system-ui,sans-serif'; c.fillText(k.t, w / 2, 134, w - 24); }));
@@ -44,13 +47,13 @@ export function presserPlanque(b) {
   if (b.k === 'haut' || b.k === 'bas') { const l = [...G.saisie], n = LETTRES.length; l[b.v] = LETTRES[(LETTRES.indexOf(l[b.v]) + (b.k === 'haut' ? 1 : n - 1)) % n]; G.saisie = l.join(''); return; }
   if (b.k === 'rejoindre') return void changerGroupe(G.saisie); if (b.k === 'creer') return void changerGroupe(null); if (b.k === 'go') return hote({ k: 'lancer' });
   /* chacun vote ; la majorité l'emporte, ou le VIP s'il y en a un */
-  const v = G.monVote ||= {}; if (b.k === 'niveau') { v.niveau = b.v; if (!lisible()) v.jeu = 'chabot'; } if (b.k === 'jeu') v.jeu = b.v; if (b.k === 'diff') v.d = (C.d + 1) % 3; hote({ k: 'vote', v: { ...v } });
+  const v = G.monVote ||= {}; if (b.k === 'niveau') { v.niveau = b.v; if (!lisible()) v.jeu = 'chabot'; } if (b.k === 'jeu') v.jeu = b.v; if (b.k === 'diff') v.d = (C.d + 1) % 3; if (b.k === 'monstre') { if (!OPT.vip) { message('Seul un VIP peut changer le monstre de la carte.', 3); return; } const l = ['auto', ...Object.keys(MONSTRES)]; v.monstre = l[(l.indexOf(C.monstre || 'auto') + 1) % l.length]; } hote({ k: 'vote', v: { ...v } });
 }
 /** l'hôte compte : le plus de voix gagne, l'égalité garde le choix déjà affiché ; les VIP présents décident entre eux */
 function depouiller() {
   const L = [N.moi, ...presents().map(a => a.id)], vo = Object.fromEntries(Object.entries(G.votes || {}).filter(([i]) => L.includes(+i))), vips = L.filter(i => i === N.moi ? OPT.vip : autres.get(i)?.vip), av = choix(), c = { ...av }, jurys = vips.filter(i => vo[i]);
   for (const k of ['jeu', 'niveau', 'd']) { let l = Object.entries(vo).filter(([, o]) => o[k] !== undefined); const j = l.filter(([i]) => jurys.includes(+i)); if (j.length) l = j; if (!l.length) continue; const n = new Map(); for (const [, o] of l) n.set(o[k], (n.get(o[k]) || 0) + 1); const m = Math.max(...n.values()); if ((n.get(av[k]) || 0) < m) c[k] = [...n].find(([, q]) => q === m)[0]; }
-  if (c.d !== OPT.diff) { OPT.diff = c.d; memoriser(); } emettre({ k: 'choix', c, vo, vip: vips });
+  { const q = vips.find(i => vo[i]?.monstre); c.monstre = q === undefined ? 'auto' : vo[q].monstre; } if (c.d !== OPT.diff) { OPT.diff = c.d; memoriser(); } emettre({ k: 'choix', c, vo, vip: vips });
 }
 export function msgPlanque(m, de) {
   if (m.k === 'vote') { if (N.hote) { (G.votes ||= {})[de] = m.v; depouiller(); } return true; }
@@ -59,7 +62,7 @@ export function msgPlanque(m, de) {
   if (m.k === 'dep') { G.depart = m.t; if (m.t) Son.jouer('levier', V(0, 1, Z)); return true; } return false;
 }
 /** l'hôte lance ce qui est choisi */
-export function lancerChoix(c = choix()) { G.diff = OPT.diff = c.d; if (c.jeu === 'histoire') { if (!maison()) phase('salon1'); } else if (c.jeu === 'survie') phase('survie'); else phase('chasse', { jeu: c.jeu, niveau: c.niveau }); }
+export function lancerChoix(c = choix()) { G.diff = OPT.diff = c.d; if (c.jeu === 'histoire') { if (!maison()) phase('salon1'); } else if (c.jeu === 'survie') phase('survie'); else phase('chasse', { jeu: c.jeu, niveau: c.niveau, monstre: c.monstre || 'auto' }); }
 const o = V(), d = V(), nz = V(0, 0, 1);
 export function majPlanque(dt) {
   if (!gr) return; gr.visible = P.zone === 'planque'; vis.visible = false; if (!gr.visible) return; const libre = G.ph === 'planque'; let sur = null; const xr = Rendu.xr.isPresenting;
@@ -69,7 +72,7 @@ export function majPlanque(dt) {
     for (const m of MURS_) { const lo = o.clone().applyMatrix4(m.inv), ld = d.clone().transformDirection(m.inv); if (lo.z > 0 && ld.z < -.05) { const k = -lo.z / ld.z, x = lo.x + ld.x * k, y = lo.y + ld.y * k, q = k < L && BT.find(q => q.mur === m && Math.abs(x - q.x) < q.L / 2 && Math.abs(y - q.y) < q.l / 2); if (q) { b = q; L = k; } } if (xr && !tou) { const e = h.ext.clone().applyMatrix4(m.inv); if (Math.abs(e.z) < .14) tou = BT.find(q => q.mur === m && Math.abs(e.x - q.x) < q.L / 2 && Math.abs(e.y - q.y) < q.l / 2) || null; } }
     if (tou && !h.tPl) { h.tPl = 1; vibrer(h, .6, 50); presserPlanque(tou); } else if (!tou) h.tPl = 0; if (b) { sur = b; if (h !== H[0] || xr && !vis.visible) { vis.visible = xr; vis.position.copy(o); vis.scale.y = L; vis.quaternion.setFromUnitVectors(V(0, 1, 0), d); } if (h.tir && !h.tirP) presserPlanque(b); } if (b && h.surP !== b) vibrer(h, .15, 12); h.surP = b; h.tirP = h.tir;
   }
-  for (const b of BT) { const a = act(b), cle = [a, sur === b, lisible(), choix().d, b.k === 'go' ? Math.ceil(G.depart || 0) : 0, votants(b.k, b.v).join('/'), (G.vips || []).join('/'), ['lettre', 'rejoindre'].includes(b.k) ? G.saisie : '', ['groupe', 'creer'].includes(b.k) ? N.code + N.seul : '', b.k === 'titre' ? OPT.skin : ''].join(); if (cle !== b.cle) { b.cle = cle; const { x, w, h, t } = b.q; x.clearRect(0, 0, w, h); b.dessine(x, w, h, a, sur === b); t.needsUpdate = true; } if (b.im) b.im.material.color.setScalar(a ? 1 : .62); }
+  for (const b of BT) { const a = act(b), cle = [a, sur === b, lisible(), choix().d, b.k === 'go' ? Math.ceil(G.depart || 0) : 0, votants(b.k, b.v).join('/'), (G.vips || []).join('/'), ['lettre', 'rejoindre'].includes(b.k) ? G.saisie : '', ['groupe', 'creer'].includes(b.k) ? N.code + N.seul : '', b.k === 'titre' ? OPT.skin : '', b.k === 'monstre' ? choix().niveau + (choix().monstre || '') + OPT.vip : ''].join(); if (cle !== b.cle) { b.cle = cle; const { x, w, h, t } = b.q; x.clearRect(0, 0, w, h); b.dessine(x, w, h, a, sur === b); t.needsUpdate = true; } if (b.im) b.im.material.color.setScalar(a ? 1 : .62); }
   if (libre && G.ph === 'planque') objectifSet(G.depart > 0 ? `Départ dans ${Math.ceil(G.depart)}` : `${JEUX[choix().jeu][0]}${lisible() ? ' · ' + NOMN[choix().niveau] : ''}. Choisis sur le mur, puis Lancer`);
 }
 /** le mannequin montre le personnage choisi */

@@ -5,11 +5,11 @@ import { nav, caseDe, centre, Route, droit, hasardPres } from './nav.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random();
 /** réglages par difficulté : ouïe, vitesse de chasse, patience, temps avant d'arracher */
 export const REGL = [{ ou: .78, ch: 3.7, en: 2.3, ro: 1.25, mem: 1.5, arr: 1.5, eff: 1.1, besoin: 0, vies: 3 }, { ou: 1, ch: 4.7, en: 2.8, ro: 1.55, mem: 2.4, arr: 1.15, eff: 1.8, besoin: 1, vies: 3 }, { ou: 1.28, ch: 5.6, en: 3.4, ro: 1.9, mem: 3.6, arr: .85, eff: 2.7, besoin: 2, vies: 2 }];
-export const ETATS = ['absent', 'rode', 'ecoute', 'enquete', 'fouille', 'chasse', 'capture', 'sonne'];
+export const ETATS = ['absent', 'rode', 'ecoute', 'enquete', 'fouille', 'chasse', 'capture', 'sonne', 'tend', 'lance', 'fatigue', 'mange'];
 export const B = { et: 'absent', t: 0, p: V(), u: V(0, 1, 0), f: V(0, 0, -1), v: 0, but: V(), l: [], i: 0, r: null, soup: 0, pr: null, vus: {}, imm: {}, R: REGL[0], colere: 0, regard: V(), clic: 0 };
 let N = null; const a0 = V(), b0 = V(), c0 = V();
 const etat = (e, o = {}) => { if (B.et !== e || o.re) { B.et = e; B.t = 0; B.ev?.({ e, ...o }); } };
-export function naitre(zone, p, diff, ev) { N = nav(zone); B.R = REGL[diff] || REGL[0]; B.ev = ev; B.soup = 0; B.l = []; B.r = null; B.pr = null; B.vus = {}; B.colere = 0; B.menace = 0; B.loin = 0; B.ecT = al(9, 14); const k = caseDe(N, p); if (k >= 0) centre(N, k, B.p); B.u.set(0, 1, 0); B.dern = null; etat('rode', { re: 1 }); }
+export function naitre(zone, p, diff, ev) { N = nav(zone); B.genre = 'gorille'; B.R = REGL[diff] || REGL[0]; B.ev = ev; B.soup = 0; B.l = []; B.r = null; B.pr = null; B.vus = {}; B.colere = 0; B.menace = 0; B.loin = 0; B.ecT = al(9, 14); const k = caseDe(N, p); if (k >= 0) centre(N, k, B.p); B.u.set(0, 1, 0); B.dern = null; etat('rode', { re: 1 }); }
 export const absent = () => { B.et = 'absent'; B.r = null; };
 function aller_(p, cout) { const a = caseDe(N, B.p, 4), b = caseDe(N, p, 8); if (a < 0 || b < 0) return false; B.r = new Route(N, a, b, cout); B.but.copy(p); return true; }
 /** un bruit est arrivé à ses oreilles ? n = {p, r (portée en mètres), id, y (genre)} */
