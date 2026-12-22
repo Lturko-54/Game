@@ -1,12 +1,12 @@
 // Silverdread — vrais enregistrements (freesound, CC0) placés dans l'espace, voix françaises
 import * as T from './lib/three.module.js';
 const B = new URL('son/', import.meta.url).href, W = new URL('voix/', import.meta.url).href;
-let A = null, gen, sec, rev, filtre, voixG, musG, N = {}; const buf = {}, cours = {}; export const intensite = { v: 0 }, vol = { mus: 1, tot: 1 };
+let A = null, gen, sec, rev, filtre, voixG, musG, N = {}; const buf = {}, cours = {}; export const intensite = { v: 0 }, vol = { mus: 1, tot: 1, gen: 1 };
 export const prete = () => !!A; let zone = 'salon', sousEau = false, file = [], occupe = 0, actifs = 0;
 const VOIX = ['intro', 'salon', 'portail', 'jungle', 'pieges', 'piece', 'bras', 'retour', 'temple', 'boss', 'finboss', 'aterre', 'perdu', 'ami', 'labo', 'siege', 'mi', 'helico', 'vol', 'j1m', 'j2m', 'j3m', 'm1', 'scan', 'scanok', 'coffre', 'a_portail', 'a_cage', 'a_piece', 'a_eau', 'a_temple', 'a_radio', 'a_boss', 'a_helico', 'a_trace', 'survie', 'nouveau', 'l_courant', 'l_pose', 'l_radio', 'l_cuve', 'l_main', 'l_code', 'l_levier', 'l_decon', 'l_sortie', 'ch_monstre', 'ch_fuis', 'planque', 'cb_debut', 'cb_regle', 'cb_fige', 'cb_leurre', 'cb_sortie', 'cb_gagne', 'cb_perdu', 'mg_ecorche', 'mg_traqueuse', 'mg_recousu', 'mort', 'mur1', 'mur2', 'sas', 'tunnel1', 'tunnel2'];
 const lire = (k, u) => fetch(u).then(r => r.arrayBuffer()).then(b => A.decodeAudioData(b)).then(b => buf[k] = b).catch(() => { });
 export async function demarrer() {
-  if (A) { A.resume(); return; } A = new (window.AudioContext || window.webkitAudioContext)(); const c = A.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; filtre = A.createBiquadFilter(); filtre.type = 'lowpass'; filtre.frequency.value = 20000; filtre.connect(c).connect(A.destination); gen = A.createGain(); gen.gain.value = .95; gen.connect(filtre);
+  if (A) { A.resume(); return; } A = new (window.AudioContext || window.webkitAudioContext)(); const c = A.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; filtre = A.createBiquadFilter(); filtre.type = 'lowpass'; filtre.frequency.value = 20000; filtre.connect(c).connect(A.destination); gen = A.createGain(); gen.gain.value = .95 * vol.gen; gen.connect(filtre);
   rev = A.createConvolver(); const n = A.sampleRate * 1.9 | 0, ir = A.createBuffer(2, n, A.sampleRate); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let l = 0; for (let i = 0; i < n; i++) { const e = Math.pow(1 - i / n, 3.2); l += ((Math.random() * 2 - 1) - l) * (.75 - .55 * i / n); d[i] = l * e; } } rev.buffer = ir; sec = A.createGain(); sec.gain.value = .12; rev.connect(sec).connect(filtre);
   voixG = A.createGain(); voixG.gain.value = 1.25; voixG.connect(c); musG = A.createGain(); musG.gain.value = .5; musG.connect(c);
   N = await fetch(B + 'sons.json').then(r => r.json()).catch(() => ({})); const boucles = ['nuit', 'labo_a', 'feu', 'cascade', 'sous', 'coeur', 'helico', 'tension', 'combat', 'souffle', 'neon', 'pluie'];
@@ -14,6 +14,10 @@ export async function demarrer() {
   boucles.forEach(k => lire('b_' + k, B + k + '.mp3').then(() => { if (!buf['b_' + k]) return; const s = A.createBufferSource(), g = A.createGain(); s.buffer = buf['b_' + k]; s.loop = true; s.loopStart = .06; s.loopEnd = s.buffer.duration - .06; g.gain.value = 0; s.connect(g).connect(['tension', 'combat', 'coeur'].includes(k) ? musG : ['sous'].includes(k) ? c : gen); s.start(); cours[k] = g; }));
 }
 const ori = { p: new T.Vector3(), q: new T.Quaternion() }, f = new T.Vector3(), h = new T.Vector3();
+/** le moteur audio, pour y brancher la voix des joueurs */
+export const moteur = () => A && A.state === 'running' ? { A, rev, sortie: filtre } : null;
+/** volume général du jeu */
+export const general = v => { if (gen) gen.gain.value = .95 * v; vol.gen = v; };
 export function ecoute(p, q) { ori.p.copy(p); if (!A) return; const l = A.listener; f.set(0, 0, -1).applyQuaternion(q); h.set(0, 1, 0).applyQuaternion(q); if (l.positionX) { const t = A.currentTime + .03; for (const [a, v] of [['positionX', p.x], ['positionY', p.y], ['positionZ', p.z], ['forwardX', f.x], ['forwardY', f.y], ['forwardZ', f.z], ['upX', h.x], ['upY', h.y], ['upZ', h.z]]) l[a].linearRampToValueAtTime(v, t); } else { l.setPosition(p.x, p.y, p.z); l.setOrientation(f.x, f.y, f.z, h.x, h.y, h.z); } }
 export function ambiance(z) { zone = z; if (sec) sec.gain.linearRampToValueAtTime({ labo: .5, jungle: .13, salon: .1, vol: .05, ecole: .62, couloirs: .3, complexe: .58, planque: .22 }[z] ?? .1, A.currentTime + .6); }
 export function eau(v) { if (!A || v === sousEau) return; sousEau = v; filtre.frequency.setTargetAtTime(v ? 420 : 20000, A.currentTime, .12); }
