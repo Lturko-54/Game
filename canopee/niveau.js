@@ -2,6 +2,7 @@
 import * as T from './lib/three.module.js';
 import { tex, objet, donnees, desc, suivi } from './charge.js';
 import { aller, lieu, boite, cyl, ouvrirLieu } from './monde.js';
+import { poserCuves, poserVoyants } from './cuves.js';
 const uTe = { value: 0 }, uFl = { value: 1 }, uTp = { value: [new T.Vector4(), new T.Vector4()] }, uTd = { value: [new T.Vector4(0, 0, -1, .86), new T.Vector4(0, 0, -1, .86)] };
 /** lampe de poche i (0 : la mienne, 1 : la plus proche d'un ami) ; force 0 = éteinte */
 export const lampePoche = (i, p, d, k) => { if (k) { uTp.value[i].set(p.x, p.y, p.z, k); uTd.value[i].set(d.x, d.y, d.z, .86); } else uTp.value[i].w = 0; };
@@ -76,6 +77,7 @@ async function construire(nom, S) {
   }));
   // eau du bassin
   if (m.eau) { const [x0, z0, x1, z1, y] = m.eau, w = new T.Mesh(new T.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), new T.ShaderMaterial({ fog: true, transparent: true, depthWrite: false, uniforms: com({ map: { value: null } }), vertexShader: VS, fragmentShader: ENTETE + 'void main(){vec2 q=P.xz*1.7;vec2 d=vec2(sin(q.x*2.1+uTe*1.1)+sin(q.y*3.7-uTe*1.5)*.6+sin((q.x+q.y)*5.1+uTe*2.3)*.3,cos(q.y*2.3+uTe*.9)+cos(q.x*3.3+uTe*1.3)*.6+cos((q.x-q.y)*4.7-uTe*2.)*.3)*.035;vec3 n=normalize(vec3(d.x,1.,d.y)),V=normalize(cameraPosition-P),R=reflect(-V,n);R.y=abs(R.y)+.02;float h=(uH-P.y)/R.y;vec3 e=texture2D(uPl,(P.xz+R.xz*h-uA.xy)*uA.zw).rgb;float f=.05+.85*pow(1.-max(dot(n,V),0.),4.);vec3 c=vec3(.10,.30,.30)*.5+(e*e*1.5+vec3(.05,.08,.08))*f;gl_FragColor=vec4(c*uK,.42+.45*f);\n' + FIN + '}' })); w.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); w.renderOrder = 4; G.add(w); }
+  if (m.pts.cuves) poserCuves(G, m.pts.cuves, uTe, uK); if (m.pts.leds) poserVoyants(G, m.pts.leds, uTe);
   // collisions
   const av = lieu.v; ouvrirLieu(nom); aller(nom); { const B = A('b', Float32Array); for (let i = 0; i < B.length; i += 7) boite(B[i], B[i + 1], B[i + 2], B[i + 3], B[i + 4], B[i + 5], B[i + 6], B[i + 1] + B[i + 4] < .03 ? { sol: 1 } : {}); const C = A('c', Float32Array); for (let i = 0; i < C.length; i += 5) cyl(C[i], C[i + 1], C[i + 2], C[i + 3], C[i + 4]); } aller(av);
   // lumière ambiante mesurée sur une grille : sert à éclairer singes et monstres

@@ -6,14 +6,14 @@ import { tex } from './charge.js';
 import { chargerNiveau, NIVEAUX } from './niveau.js';
 import { chargerNav } from './nav.js';
 import { DIFF } from './zombis.js';
-import { JEUX, NOMN } from './chasse.js';
+import { JEUX, NOMN, CUITS } from './chasse.js';
 import { SKINS } from './skins.js';
 import { Singe, COULEURS } from './persos.js';
 import { P, G, H, S, OPT, temps, nb, emettre, message, dire, vibrer, teleporter, objectifSet, Rendu, phase, nomDe, memoriser, maison, autres, presents, changerGroupe } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Z = -4.93; let gr = null, vues, vis, mur = null, mannequin = null; const MURS_ = []; const ouvrirMur = (x, z, a) => { mur = new T.Group(); mur.position.set(x, 0, z); mur.rotation.y = a; gr.add(mur); mur.updateMatrixWorld(true); mur.inv = mur.matrixWorld.clone().invert(); MURS_.push(mur); };
 const LETTRES = 'ABCDEFGHJKLMNPRSTUVWXYZ', hex = i => '#' + new T.Color(COULEURS[i % 4]).multiplyScalar(2.2).getHexString(), cadre = (c, w, h, f, b, r = 20) => { c.fillStyle = f; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, r); c.fill(); c.lineWidth = 5; c.strokeStyle = b; c.stroke(); };
 /** pastilles des joueurs qui ont voté pour ce bouton */
-const votants = (k, v) => Object.entries(G.vo || {}).filter(([, o]) => o[k] === v).map(([i]) => +i); function jetons(c, w, y, k, v) { votants(k, v).forEach((id, i) => { const x = w - 40 - i * 48; c.fillStyle = hex(id); c.beginPath(); c.arc(x, y, 20, 0, 7); c.fill(); c.lineWidth = 4; c.strokeStyle = G.vips?.includes(id) ? '#ffd23a' : '#0c0a08'; c.stroke(); c.fillStyle = '#fff'; c.font = '800 26px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(id + 1, x, y + 9); }); } const BT = [], NIV = ['arene', 'couloirs', 'ecole', 'labo'];
+const votants = (k, v) => Object.entries(G.vo || {}).filter(([, o]) => o[k] === v).map(([i]) => +i); function jetons(c, w, y, k, v) { votants(k, v).forEach((id, i) => { const x = w - 40 - i * 48; c.fillStyle = hex(id); c.beginPath(); c.arc(x, y, 20, 0, 7); c.fill(); c.lineWidth = 4; c.strokeStyle = G.vips?.includes(id) ? '#ffd23a' : '#0c0a08'; c.stroke(); c.fillStyle = '#fff'; c.font = '800 26px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(id + 1, x, y + 9); }); } const BT = [], NIV = ['arene', 'couloirs', 'ecole', 'complexe'];
 export const choix = () => G.choix ||= { jeu: 'chabot', niveau: 'couloirs', d: OPT.diff };
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return { x: c.getContext('2d'), t, w, h }; };
 function bouton(k, v, x, y, L, l, dessine) { const q = toile(Math.round(L * 260), Math.round(l * 260)), m = new T.Mesh(new T.PlaneGeometry(L, l), new T.MeshBasicMaterial({ map: q.t, transparent: true, toneMapped: false, fog: false })); m.position.set(x, y, 0); mur.add(m); const b = { k, v, m, q, L, l, x, y, dessine, cle: '', mur }; BT.push(b); return b; }
@@ -36,7 +36,7 @@ export async function batirPlanque() {
   G.saisie = 'AAAA'; const gb = (k, y, t, f, g) => bouton(k, 0, 0, y, 2.9, .34, (c, w, h, a, sur) => { cadre(c, w, h, sur ? g : f, '#9dffc4', 22); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '800 42px system-ui,sans-serif'; c.fillText(t(), w / 2, 59); }); gb('rejoindre', .72, () => `Rejoindre ${G.saisie}`, '#1f7a40', '#2f9a55'); gb('creer', .32, () => N.seul ? 'Créer un groupe' : 'Quitter et créer mon groupe', '#5a3a1a', '#7a5226');
   vis = new T.Mesh(new T.CylinderGeometry(.0025, .0025, 1, 6).translate(0, .5, 0), new T.MeshBasicMaterial({ color: '#ffd58a', transparent: true, opacity: .7, fog: false })); vis.visible = false; S.add(vis);
 }
-export async function entrerPlanque() { const p = NIVEAUX.planque.pts.departs[N.moi % 4]; teleporter(p[0], p[2], 0, 1.4); G.depart = 0; if (!P.pl) { P.pl = 1; setTimeout(() => P.zone === 'planque' && G.ph === 'planque' && dire('planque', 1), 1200); } for (const n of ['couloirs', 'ecole']) { try { await chargerNiveau(n, S); await chargerNav(n); } catch (e) { } } }
+export async function entrerPlanque() { const p = NIVEAUX.planque.pts.departs[N.moi % 4]; teleporter(p[0], p[2], 0, 1.4); G.depart = 0; if (!P.pl) { P.pl = 1; setTimeout(() => P.zone === 'planque' && G.ph === 'planque' && dire('planque', 1), 1200); } for (const n of CUITS) { try { await chargerNiveau(n, S); await chargerNav(n); } catch (e) { } } }
 const act = b => b.k === 'niveau' ? choix().niveau === b.v && lisible() : b.k === 'jeu' ? choix().jeu === b.v : b.k === 'skin' ? (OPT.skin || 0) === b.v : false;
 export function presserPlanque(b) {
   const C = choix(), m = b.m.getWorldPosition(V()); if (['titre', 'groupe', 'txt', 'lettre'].includes(b.k)) return; Son.jouer('touche', m);
