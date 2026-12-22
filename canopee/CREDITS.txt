@@ -160,3 +160,6 @@ Zombie moan 3 (freesound 445995)
 Zombie Moan.wav (freesound 426628)
 Zombie Pain 5.wav (freesound 555426)
 zombie_moan.mp3 (freesound 346626)
+
+Reconnaissance de la parole : Vosk et vosk-browser (Alpha Cephei, Ciaran O'Reilly), modele vosk-model-small-fr-0.22, licence Apache 2.0.
+Voix de DARKMONKEY : synthese Piper, voix tom.

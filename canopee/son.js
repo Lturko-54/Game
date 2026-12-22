@@ -31,6 +31,11 @@ const S = {
   rale: p => source(alea('rale'), p, .85, .78 + Math.random() * .3), attaque: p => source(alea(Math.random() < .3 ? 'hurle' : 'attaque'), p, 1.05, va(.12), { ref: 2.2 }), mortz: p => source(alea('mort'), p, .85, va(.1)), cri: p => source(alea(Math.random() < .6 ? 'hurle' : 'cri'), p, 1.15, va(.12), { ref: 5 })
 };
 export function jouer(n, p, k) { try { S[n]?.(p, k); } catch (e) { } }
+/* ---------- la voix de DARKMONKEY : chargée quand il entre en jeu, placée dans sa bouche ---------- */
+let LIGN = null; const mv = {}; let mvS = null; export const texteMonstre = k => LIGN?.[k] || '';
+export async function chargerMonstre() { if (LIGN) return; LIGN = {}; try { LIGN = await (await fetch(W + 'monstre.json')).json(); } catch (e) { return; } const l = Object.keys(LIGN); let i = 0; await Promise.all([0, 1, 2, 3].map(async () => { while (i < l.length) { const k = l[i++]; try { mv[k] = await A.decodeAudioData(await (await fetch(W + 'm/' + k + '.mp3')).arrayBuffer()); } catch (e) { } } })); }
+/** rend la durée de la réplique */
+export function direMonstre(k, p) { const b = mv[k]; if (!A || !b) return 2; try { mvS?.stop(); } catch (e) { } mvS = source(b, p, 1.7, 1, { ref: 7 }); return b.duration; }
 /** une seule réplique à la fois par zombie, deux au plus en tout : on comprend ce qu'ils disent */
 const PAROLES = []; export function crier(n, p, z) { if (!A) return; const t = A.currentTime, bo = n[0] === 'b'; for (let i = PAROLES.length; i--;) if (PAROLES[i] < t) PAROLES.splice(i, 1); if (!bo && (PAROLES.length > 1 || z && (z.parle || 0) > t)) return source(alea('rale'), p, .8, va(.15)); const b = buf[n]; if (!b) return; if (z) z.parle = t + b.duration + 1; PAROLES.push(t + b.duration * .8); source(b, p, bo ? 1.9 : 1.6, va(.05), { ref: bo ? 9 : 3 }); }
 export function parler(n, vite) { if (vite) file = []; if (!file.includes(n)) file.push(n); if (!occupe) suite(); }

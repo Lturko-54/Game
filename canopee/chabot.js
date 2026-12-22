@@ -24,6 +24,7 @@ export function penser(dt, J, saisir) {
   if (B.et === 'absent' || !N) return; B.t += dt; B.h = (B.h || 0) + dt; B.soup = Math.max(0, B.soup - dt * .11); const R = B.R, viv = J.filter(j => j.lib); let vit = 0;
   /* tension : jamais collé aux joueurs trop longtemps sans rien */
   const pres = viv.reduce((m, j) => Math.min(m, j.p.distanceTo(B.p)), 99); if (B.et !== 'chasse') B.menace += pres < 9 ? dt : -dt * .6; B.menace = clamp(B.menace, 0, 40); if (B.menace > 26) { B.loin = 16; B.menace = 0; B.et === 'rode' && (B.l = []); } B.loin = Math.max(0, B.loin - dt);
+  if (B.pauseV > 0 && ['rode', 'fouille', 'enquete', 'ecoute'].includes(B.et)) { B.v = 0; return; }
   if (B.r) { if (B.r.avance(700)) { if (B.r.fini > 0) { B.l = B.r.l; B.i = 0; } else if (B.et !== 'chasse') B.l = []; B.r = null; } }
   const arrive = !B.r && B.i >= B.l.length;
   switch (B.et) {
