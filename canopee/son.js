@@ -35,4 +35,6 @@ export function jouer(n, p, k) { try { S[n]?.(p, k); } catch (e) { } }
 const PAROLES = []; export function crier(n, p, z) { if (!A) return; const t = A.currentTime, bo = n[0] === 'b'; for (let i = PAROLES.length; i--;) if (PAROLES[i] < t) PAROLES.splice(i, 1); if (!bo && (PAROLES.length > 1 || z && (z.parle || 0) > t)) return source(alea('rale'), p, .8, va(.15)); const b = buf[n]; if (!b) return; if (z) z.parle = t + b.duration + 1; PAROLES.push(t + b.duration * .8); source(b, p, bo ? 1.9 : 1.6, va(.05), { ref: bo ? 9 : 3 }); }
 export function parler(n, vite) { if (vite) file = []; if (!file.includes(n)) file.push(n); if (!occupe) suite(); }
 export const parle = () => occupe || file.length;
-function suite() { const n = file.shift(); if (!n) { occupe = 0; return; } occupe = 1; if (!A || !buf[n]) { setTimeout(suite, 900); return; } const s = A.createBufferSource(); s.buffer = buf[n]; s.connect(voixG); if (n[0] === 'm' || n[0] === 'j' && n.length === 3) s.connect(rev); s.onended = () => setTimeout(suite, 250); s.start(); }
+/** coupe la phrase en cours et la suite */
+let dit = null; export function taire() { file = []; try { dit?.stop(); } catch (e) { } dit = null; }
+function suite() { const n = file.shift(); if (!n) { occupe = 0; return; } occupe = 1; if (!A || !buf[n]) { setTimeout(suite, 900); return; } const s = dit = A.createBufferSource(); s.buffer = buf[n]; s.connect(voixG); if (n[0] === 'm' || n[0] === 'j' && n.length === 3) s.connect(rev); s.onended = () => setTimeout(suite, 250); s.start(); }

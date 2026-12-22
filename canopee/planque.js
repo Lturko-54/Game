@@ -7,7 +7,7 @@ import { chargerNiveau, NIVEAUX } from './niveau.js';
 import { chargerNav } from './nav.js';
 import { DIFF } from './zombis.js';
 import { JEUX, NOMN } from './chasse.js';
-import { P, G, H, S, OPT, temps, nb, emettre, message, dire, vibrer, teleporter, objectifSet, Rendu, phase, nomDe, memoriser } from './jeu.js';
+import { P, G, H, S, OPT, temps, nb, emettre, message, dire, vibrer, teleporter, objectifSet, Rendu, phase, nomDe, memoriser, maison } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Z = -4.93; let gr = null, vues, vis; const BT = [], NIV = ['arene', 'couloirs', 'ecole', 'labo'];
 export const choix = () => G.choix ||= { jeu: 'chabot', niveau: 'couloirs', d: OPT.diff };
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return { x: c.getContext('2d'), t, w, h }; };
@@ -30,14 +30,14 @@ export function msgPlanque(m, de) {
   if (m.k === 'dep') { if (m.c) G.choix = { ...m.c }; G.depart = m.t; if (m.t) Son.jouer('levier', V(0, 1, Z)); return true; } return false;
 }
 /** l'hôte lance ce qui est choisi */
-export function lancerChoix(c = choix()) { G.diff = OPT.diff = c.d; if (c.jeu === 'histoire') phase('salon1'); else if (c.jeu === 'survie') phase('survie'); else phase('chasse', { jeu: c.jeu, niveau: c.niveau }); }
+export function lancerChoix(c = choix()) { G.diff = OPT.diff = c.d; if (c.jeu === 'histoire') { if (!maison()) phase('salon1'); } else if (c.jeu === 'survie') phase('survie'); else phase('chasse', { jeu: c.jeu, niveau: c.niveau }); }
 const o = V(), d = V(), nz = V(0, 0, 1);
 export function majPlanque(dt) {
   if (!gr) return; gr.visible = P.zone === 'planque'; vis.visible = false; if (!gr.visible) return; const libre = G.ph === 'planque'; let sur = null; const xr = Rendu.xr.isPresenting;
   if (libre && G.depart > 0) { const a = Math.ceil(G.depart); G.depart -= dt; if (Math.ceil(G.depart) !== a && G.depart > 0) Son.jouer('touche', V(0, 1, Z)); if (G.depart <= 0) { G.depart = 0; if (N.hote) lancerChoix(); } }
   if (libre && !G.menu) for (const h of xr ? H : [H[1]]) { o.copy(xr ? h.p : P.tete.p); d.set(0, xr ? -.12 : 0, -1).applyQuaternion(xr ? h.q : P.tete.q).normalize(); let b = null, L = 0; const dz = Z - o.z; if (d.z < -.05 && dz < 0) { L = dz / d.z; const x = o.x + d.x * L, y = o.y + d.y * L; b = BT.find(q => Math.abs(x - q.x) < q.L / 2 && Math.abs(y - q.y) < q.l / 2) || null; } const tou = xr && h.ext.z < Z + .14 && BT.find(q => Math.abs(h.ext.x - q.x) < q.L / 2 && Math.abs(h.ext.y - q.y) < q.l / 2); if (tou && !h.tPl) { h.tPl = 1; vibrer(h, .6, 50); presserPlanque(tou); } else if (!tou) h.tPl = 0; if (b) { sur = b; if (h !== H[0] || xr && !vis.visible) { vis.visible = xr; vis.position.copy(o); vis.scale.y = L; vis.quaternion.setFromUnitVectors(V(0, 1, 0), d); } if (h.tir && !h.tirP) presserPlanque(b); } if (b && h.surP !== b) vibrer(h, .15, 12); h.surP = b; h.tirP = h.tir; }
   for (const b of BT) { const a = act(b), cle = [a, sur === b, lisible(), choix().d, b.k === 'go' ? Math.ceil(G.depart || 0) : 0].join(); if (cle !== b.cle) { b.cle = cle; const { x, w, h, t } = b.q; x.clearRect(0, 0, w, h); b.dessine(x, w, h, a, sur === b); t.needsUpdate = true; } if (b.im) b.im.material.color.setScalar(a ? 1 : .62); }
-  if (libre) objectifSet(G.depart > 0 ? `Départ dans ${Math.ceil(G.depart)}` : `${JEUX[choix().jeu][0]}${lisible() ? ' · ' + NOMN[choix().niveau] : ''}. Choisis sur le mur, puis Lancer`);
+  if (libre && G.ph === 'planque') objectifSet(G.depart > 0 ? `Départ dans ${Math.ceil(G.depart)}` : `${JEUX[choix().jeu][0]}${lisible() ? ' · ' + NOMN[choix().niveau] : ''}. Choisis sur le mur, puis Lancer`);
 }
 /** zombies du chapitre 1 à plusieurs : le tunnel fait un coude */
 export function cheminPlanque(x, z, px, pz, test) { const zo = (a, b) => b < 5.25 ? 0 : b < 11.6 ? 1 : a > -1.2 ? 2 : 3, a = zo(x, z), b = zo(px, pz); if (test) return Math.abs(a - b) < 2 ? 1 : null; if (a === b || Math.abs(a - b) === 1 && (a === 1 || b === 1) && Math.abs(x) < .8 && Math.abs(px) < .9) return null; if (a === 3 && b < 3) return [0, 12.85]; if (a === 2 && b < 2) return [0, 9]; if (a === 1) return b > 1 ? [0, 12.85] : [0, 4.3]; if (a === 0) return Math.abs(x) > .75 && z > 3.6 ? [0, 3.4] : [0, 7]; if (a === 2) return [-4, 12.85]; return null; }
