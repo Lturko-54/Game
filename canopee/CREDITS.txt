@@ -1,0 +1,4 @@
+La Canopée
+Moteur : three.js (MIT). Liaison entre joueurs : PeerJS (MIT).
+Voix synthétiques Piper : SIWIS (CC BY 4.0) et UPMC Pierre (CC BY-SA 4.0), modifiées par effets.
+Décors, personnages, armes et bruitages : générés en code pour ce jeu.
