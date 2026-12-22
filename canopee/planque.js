@@ -26,7 +26,7 @@ const act = b => b.k === 'niveau' ? choix().niveau === b.v && lisible() : b.k ==
 export function presserPlanque(b) { const C = choix(); Son.jouer('touche', V(b.x, b.y, Z)); if (b.k === 'niveau') { C.niveau = b.v; if (!lisible()) C.jeu = 'chabot'; } if (b.k === 'jeu') C.jeu = b.v; if (b.k === 'diff') { C.d = (C.d + 1) % 3; if (N.hote) { OPT.diff = C.d; memoriser(); } } if (b.k === 'go') return hote({ k: 'lancer' }); emettre({ k: 'choix', c: { ...C } }); }
 export function msgPlanque(m, de) {
   if (m.k === 'choix') { G.choix = { ...m.c }; G.depart = 0; return true; }
-  if (m.k === 'lancer') { if (!N.hote || G.ph !== 'planque') return true; const C = choix(); if (G.depart > 0) { emettre({ k: 'dep', t: 0 }); return true; } if (['monstre', 'contagion'].includes(C.jeu) && nb() < 2) { message('Il faut être au moins deux. Seul, choisis « Chabot aveugle ».', 5); return true; } emettre({ k: 'dep', t: 4, c: { ...C } }); return true; }
+  if (m.k === 'lancer') { if (!N.hote || G.ph !== 'planque') return true; const C = choix(); if (G.depart > 0) { emettre({ k: 'dep', t: 0 }); return true; } if (['monstre', 'contagion'].includes(C.jeu) && nb() < 2) { message('Il faut être au moins deux. Seul, choisis « DARKMONKEY ».', 5); return true; } emettre({ k: 'dep', t: 4, c: { ...C } }); return true; }
   if (m.k === 'dep') { if (m.c) G.choix = { ...m.c }; G.depart = m.t; if (m.t) Son.jouer('levier', V(0, 1, Z)); return true; } return false;
 }
 /** l'hôte lance ce qui est choisi */
