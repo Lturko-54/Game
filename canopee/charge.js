@@ -14,5 +14,9 @@ export function monter(parts, tr) { const g = new T.Group(); for (const p of par
 export async function peau(nom) {
   const m = (await lire('zombis.json'))[nom], [b, t] = await Promise.all([bin(nom + '.bin'), tex(nom + '.webp')]), e = m.ent, g = new T.InstancedBufferGeometry(), A = (n, C, k, no) => g.setAttribute(n, new T.BufferAttribute(vue(b, e[n[0] === 'p' ? 'p' : n[1]], C), k, no));
   g.setAttribute('position', new T.BufferAttribute(vue(b, e.p, Float32Array), 3)); g.setAttribute('normal', new T.BufferAttribute(vue(b, e.n, Int8Array), 3, true)); g.setAttribute('uv', new T.BufferAttribute(vue(b, e.u, Uint16Array), 2, true)); g.setAttribute('aCol', new T.BufferAttribute(vue(b, e.c, Uint8Array), 3, true)); g.setAttribute('aOs', new T.BufferAttribute(vue(b, e.j, Uint8Array), 2)); g.setAttribute('aPo', new T.BufferAttribute(vue(b, e.w, Uint8Array), 1, true)); if (e.q) g.setAttribute('aPoing', new T.BufferAttribute(vue(b, e.q, Float32Array), 3)); g.setIndex(new T.BufferAttribute(vue(b, e.i, Uint16Array), 1));
-  const C = m.cadres.map(a => new T.Matrix4().fromArray(a)); return { g, t, C, inv: C.map(c => c.clone().invert()), long: m.long, poignet: m.poignet, yeux: m.yeux, tri: e.i[1] / 3 };
+  if (e.k) g.zone = vue(b, e.k, Uint8Array); const C = m.cadres.map(a => new T.Matrix4().fromArray(a)); return { g, t, C, inv: C.map(c => c.clone().invert()), long: m.long, poignet: m.poignet, yeux: m.yeux, tri: e.i[1] / 3 };
 }
+
+/** données de l'intérieur du corps (anatomie BodyParts3D) */
+export async function brut() { const m = await lire('interieur.json'), V = Object.keys(m.v), [b, ...l] = await Promise.all([bin('interieur.bin'), ...V.map(n => bin(n + '_i.bin'))]); return { m, b, v: Object.fromEntries(V.map((n, i) => [n, l[i]])) }; }
+export const donnees = f => bin(f), desc = f => lire(f);
