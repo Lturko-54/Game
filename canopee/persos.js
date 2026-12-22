@@ -1,50 +1,59 @@
-// La Canopée — zombies démembrables, singes et armes (tout est modelé en code)
+// La Canopée — zombies et singes en peau continue, démembrables ; armes
 import * as T from './lib/three.module.js';
-import { mergeGeometries } from './lib/BufferGeometryUtils.js';
-import { tube, bruit } from './monde.js';
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), K = h => new T.Color(h);
-const sph = (r, c, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, f = 1) => { const g = new T.SphereGeometry(r, 12, 9); g.scale(sx, sy, sz); g.translate(x, y, z); return peint(g, c, f); };
-function peint(g, c, f = 1) { const n = g.attributes.position.count, a = new Float32Array(n * 3), k = K(c), p = g.attributes.position; for (let i = 0; i < n; i++) { const b = f * (.86 + .28 * bruit(p.getX(i) * 22 + 4, p.getY(i) * 22 + p.getZ(i) * 13)); a.set([k.r * b, k.g * b, k.b * b], i * 3); } g.setAttribute('color', new T.BufferAttribute(a, 3)); return g; }
-const tige = (a, b, r, c, r2 = r) => { const d = V().subVectors(b, a), g = new T.CylinderGeometry(r2, r, d.length(), 8, 1); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); return peint(g, c); };
-const pave = (w, h, d, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const g = new T.BoxGeometry(w, h, d); g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz))); g.translate(x, y, z); return peint(g, c); };
-const unir = l => mergeGeometries(l.map(g => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k); return g; }));
-
-/* ordre : 0 bassin 1 torse 2 tête 3 brasG 4 avant-brasG 5 brasD 6 avant-brasD 7 cuisseG 8 tibiaG 9 cuisseD 10 tibiaD */
+import { peau, objet, monter, tex } from './charge.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+/* ordre : 0 bassin 1 torse 2 tête 3 brasG 4 avant-brasG 5 brasD 6 avant-brasD 7 cuisseG 8 tibiaG 9 cuisseD 10 tibiaD (11, 12 : mains du singe) */
 export const ENFANT = [null, null, null, 4, null, 6, null, 8, null, 10, null], PARENT = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9];
-export const SEG = [[0, .12, .19], [0, .5, .2], [.02, .24, .14], [0, -.29, .075], [0, -.42, .075], [0, -.29, .075], [0, -.42, .075], [0, -.42, .1], [0, -.46, .09], [0, -.42, .1], [0, -.46, .09]];
-const DEC = [V(0, .92), V(0, .08), V(0, .56, .02), V(.24, .47), V(0, -.29), V(-.24, .47), V(0, -.29), V(.1, -.04), V(0, -.42), V(-.1, -.04), V(0, -.42)];
-const CHAIR = '#7d1420';
-function corps(o) {
-  const P = [], sang = K('#5a0d14'), peau = K(o.peau), hau = K(o.haut), bas = K(o.bas);
-  const sale = (c, s = .5) => (i, k, a) => { const b = bruit(k * 6 + a[1] * 9, a[1] * 14 + i); return c.clone().multiplyScalar(.75 + .5 * bruit(a[1] * 20, k * 9)).lerp(sang, b > .62 ? Math.min(1, (b - .62) * 5 * s) : 0); };
-  const opt = { bosse: .22, coulBout: K(CHAIR) }, T2 = (an, c, s, seg = 11) => tube(an, seg, sale(c, s), opt);
-  P[0] = unir([T2([[0, -.1, 0, .13, .1], [0, 0, 0, .165, .12], [0, .1, 0, .155, .11]], bas), ...(o.blouse ? [T2([[0, -.34, -.02, .24, .19], [0, -.1, 0, .19, .15], [0, .1, 0, .165, .125]], hau, 1.3, 14)] : [pave(.3, .05, .23, '#241a12', 0, .06, 0)])]);
-  P[1] = unir([T2([[0, 0, 0, .155, .11], [0, .12, .01, .165, .12], [0, .28, .02, .2, .14], [0, .42, 0, .205, .13], [0, .5, -.01, .15, .1], [0, .545, 0, .065, .06]], hau, 1.2, 14), tige(V(0, .5, 0), V(0, .6, .02), .055, o.peau, .05), ...[0, 1, 2].map(i => tige(V(.02, .2 + i * .055, .148), V(.13, .21 + i * .055, .118), .012, '#d9cfae')), sph(.055, CHAIR, .08, .24, .115, 1.3, 1.3, .5), sph(.06, CHAIR, .215, .465, 0), sph(.06, CHAIR, -.215, .465, 0), ...(o.blouse ? [pave(.07, .1, .012, '#e9e4d2', -.1, .34, .148), pave(.05, .3, .02, '#33414d', 0, .33, .148, .05)] : []), ...(o.garde ? [T2([[0, .08, 0, .19, .145], [0, .3, .02, .23, .17], [0, .46, 0, .22, .15]], K('#232a2c'), .6, 14), pave(.13, .1, .05, '#3a4445', -.09, .2, .17), pave(.13, .1, .05, '#3a4445', .09, .2, .17)] : []), ...(o.boss ? Array.from({ length: 9 }, (_, i) => sph(.05 + .02 * (i % 3), i % 2 ? '#7fe04a' : '#6b7a3a', Math.cos(i * 2.4) * .16, .15 + i * .04, Math.sin(i * 2.4) * .1 - .03, 1, 1, 1, i % 2 ? 1.8 : 1)) : [])]);
-  const oeil = o.boss ? '#b8ff3d' : '#ffe04a';
-  P[2] = unir([T2([[0, 0, 0, .05, .055], [0, .05, .02, .082, .09], [0, .11, .015, .098, .112], [0, .18, 0, .108, .122], [0, .25, -.005, .092, .105], [0, .29, -.01, .05, .055]], peau, .9, 14), sph(.03, '#15100c', .042, .165, .108, 1.1, .9, .5), sph(.03, '#15100c', -.042, .165, .108, 1.1, .9, .5), sph(.017, oeil, .042, .166, .118, 1, 1, .7, 3.5), sph(.015, oeil, -.042, .163, .118, 1, 1, .7, 3.5), sph(.02, o.peau, 0, .13, .122, .8, 1.4, 1), pave(.2, .022, .03, o.peau, 0, .198, .105, .3), sph(.05, '#1c0709', 0, .075, .085, 1.05, .75, .6), ...Array.from({ length: 6 }, (_, i) => pave(.011, .02, .008, '#d8caa0', (i - 2.5) * .015, .092 - (i % 2) * .03, .115)), sph(.03, o.peau, .105, .15, 0, .4, 1.2, .9), sph(.03, o.peau, -.105, .15, 0, .4, 1.2, .9), ...(o.garde ? [T2([[0, .16, 0, .128, .142], [0, .24, 0, .124, .138], [0, .31, 0, .075, .085], [0, .325, 0, .02, .02]], K('#2b3436'), .3, 14)] : Array.from({ length: 13 }, (_, i) => { const a = i * 2.4, r = .1 * Math.sqrt(i / 13); return tige(V(Math.cos(a) * r, .27, Math.sin(a) * r - .02), V(Math.cos(a) * (r + .05), .27 + (i % 3) * .015, Math.sin(a) * (r + .05) - .05), .013, o.poil, .003); })), ...(o.lunettes ? [new T.TorusGeometry(.034, .006, 6, 14).translate(.042, .165, .128), new T.TorusGeometry(.034, .006, 6, 14).translate(-.042, .165, .128)].map(g => peint(g, '#0d0d10')) : [])]);
-  const bras = (m) => [unir([T2([[0, .03, 0, .062, .062], [0, -.1, 0, .06, .062], [0, -.22, 0, .053, .055], [0, -.29, 0, .046, .046]], hau, 1, 9), sph(.078, o.haut, 0, .008, 0, 1, 1, 1, .85)]), unir([T2([[0, .02, 0, .047, .047], [0, -.08, 0, o.blouse ? .055 : .046, o.blouse ? .055 : .046]], o.blouse ? hau : peau, 1.4, 9), sph(.054, o.blouse ? o.haut : o.peau, 0, .002, 0, 1, 1, 1, .85), T2([[0, -.06, 0, .043, .043], [0, -.16, 0, .036, .036], [0, -.24, 0, .028, .03]], peau, 1, 9), sph(.04, o.peau, 0, -.28, 0, .65, 1.25, 1.05), ...[-1.5, -.5, .5, 1.5].flatMap(k => [tige(V(0, -.31, k * .018), V(.008 * m, -.36, k * .023), .0095, o.peau), tige(V(.008 * m, -.36, k * .023), V(-.012 * m, -.41, k * .025), .0085, '#4d4a35', .003)]), tige(V(0, -.27, .03), V(-.015 * m, -.33, .062), .011, o.peau, .005)])];
-  [P[3], P[4]] = bras(1);[P[5], P[6]] = bras(-1);
-  const cu = unir([sph(.092, o.bas, 0, .02, 0, 1, 1, 1, .85), T2([[0, .05, 0, .085, .09], [0, -.12, 0, .085, .088], [0, -.3, 0, .068, .072], [0, -.42, 0, .058, .06]], bas, .8)]), ti = unir([T2([[0, .02, 0, .06, .062], [0, -.12, -.008, .062, .066], [0, -.34, 0, .055, .058]], bas, 1), sph(.064, o.bas, 0, .004, .004, 1, 1, 1, .85), tige(V(0, -.32, 0), V(0, -.43, 0), .035, o.peau), pave(.085, .06, .22, o.garde ? '#17191a' : '#2c2018', 0, -.44, .05), sph(.045, o.garde ? '#17191a' : '#2c2018', 0, -.435, .15, 1, .75, .9)]);
-  P[7] = P[9] = unir([cu]); P[8] = P[10] = ti; P[11] = unir([sph(.075, CHAIR, 0, .02, 0, 1, .8, 1), tige(V(0, .04, 0), V(0, .115, 0), .02, '#e2d8bc')]); return P;
-}
-export const VARIANTES = [
-  { peau: '#7f9a6a', haut: '#c9cdc4', bas: '#39424d', poil: '#2a2320', blouse: 1, lunettes: 1 },
-  { peau: '#8c8f78', haut: '#7a4a35', bas: '#4d4632', poil: '#51402c' },
-  { peau: '#6d8f78', haut: '#39474a', bas: '#262d30', poil: '#111', garde: 1 },
-  { peau: '#7fa04c', haut: '#d6d8cf', bas: '#2b2a35', poil: '#d9d9d9', blouse: 1, lunettes: 1, boss: 1 }];
+export const SEG = [[-.05, .1, .17], [0, .44, .18], [.04, .2, .13], [0, -.25, .07], [0, -.42, .065], [0, -.25, .07], [0, -.42, .065], [0, -.4, .1], [0, -.46, .085], [0, -.4, .1], [0, -.46, .085]];
+const NOMS = ['labo', 'village', 'femme', 'garde', 'morvan', 'singe'], NB = 13, LARG = NB * 3 + 3, HAUT = 96;
+export const VARIANTES = [], DECS = [];
+/** Une seule passe par personnage : les os sont dans une texture, un membre absent se referme en moignon */
 export class Horde {
-  constructor(scene) { this.g = VARIANTES.map(corps); const m = new T.MeshLambertMaterial({ vertexColors: true }); this.m = this.g.map(l => l.map((g, i) => { const q = new T.InstancedMesh(g, m, 60); q.frustumCulled = false; q.count = 0; scene.add(q); return q; })); }
-  debut() { this.m.forEach(l => l.forEach(q => q.count = 0)); }
-  poser(v, p, mat) { const q = this.m[v][p]; if (q.count < 60) q.setMatrixAt(q.count++, mat); }
-  fin() { this.m.forEach(l => l.forEach(q => { q.visible = q.count > 0; q.instanceMatrix.needsUpdate = true; })); }
+  async charger(scene) {
+    this.d = new Float32Array(LARG * HAUT * 4); this.t = new T.DataTexture(this.d, LARG, HAUT, T.RGBAFormat, T.FloatType); this.l = [];
+    const L = await Promise.all(NOMS.map(peau)); { const s = L[5], g = new T.InstancedBufferGeometry(), J = s.g.attributes.aOs, I = s.g.index.array, k = []; for (const a in s.g.attributes) g.setAttribute(a, s.g.attributes[a]); const ok = i => [4, 6, 11, 12].includes(J.getX(i)); for (let i = 0; i < I.length; i += 3) if (ok(I[i]) || ok(I[i + 1]) || ok(I[i + 2])) k.push(I[i], I[i + 1], I[i + 2]); g.setIndex(k); L.push({ ...s, g }); }
+    L.forEach((s, v) => {
+      VARIANTES[v] = s; DECS[v] = s.C.map((c, i) => i === 0 || i > 10 ? V(c.elements[12], c.elements[13], c.elements[14]) : V().setFromMatrixPosition(c).applyMatrix4(s.C[PARENT[i]].clone().invert())); const singe = v >= 5, ids = new T.InstancedBufferAttribute(new Float32Array(HAUT), 1), co = new T.InstancedBufferAttribute(new Float32Array(HAUT), 1); ids.setUsage(T.DynamicDrawUsage); co.setUsage(T.DynamicDrawUsage); s.g.setAttribute('aId', ids); s.g.setAttribute('aCouche', co); s.g.instanceCount = 0;
+      const m = new T.MeshStandardMaterial({ map: s.t, bumpMap: s.t, bumpScale: singe ? 1.2 : 2.2, roughness: singe ? .82 : .7, metalness: 0, alphaTest: singe ? 0 : .5, side: singe ? T.FrontSide : T.DoubleSide, envMapIntensity: .6 });
+      m.onBeforeCompile = q => {
+        q.uniforms.uOs = { value: this.t }; q.uniforms.uSang = this.sang;
+        q.vertexShader = `precision highp sampler2D;attribute vec3 aCol;attribute vec2 aOs;attribute float aPo,aId,aCouche;${singe ? 'attribute vec3 aPoing;' : ''}uniform highp sampler2D uOs;varying vec3 vCol;varying float vCoupe,vCouche;varying vec4 vInf;varying vec3 vRep;
+vec4 lu(float x){return texelFetch(uOs,ivec2(int(x),int(aId)),0);}
+mat4 os(float b){vec4 a=lu(b*3.),c=lu(b*3.+1.),d=lu(b*3.+2.);return mat4(a.x,c.x,d.x,0.,a.y,c.y,d.y,0.,a.z,c.z,d.z,0.,a.w,c.w,d.w,1.);}
+bool la(float m,float b){return mod(floor(m/exp2(b)),2.)>.5;}
+float par(float b){return b<.5?-1.:b<2.5?b-1.:b<3.5?1.:b<4.5?3.:b<5.5?1.:b<6.5?5.:b<7.5?0.:b<8.5?7.:b<9.5?0.:b<10.5?9.:b<11.5?4.:6.;}
+` + q.vertexShader.replace('#include <beginnormal_vertex>', `vec4 inf=lu(39.),inf2=lu(40.);vInf=inf;vCol=aCol;vCouche=aCouche;float j0=aOs.x,j1=aOs.y,w0=aPo;vCoupe=0.;bool ici=la(inf.x,j0);if(!la(inf.x,j1))w0=1.;mat4 mo=os(j0);if(w0<.999)mo=mo*w0+os(j1)*(1.-w0);vec3 objectNormal=normalize(mat3(mo)*normal);`)
+          .replace('#include <begin_vertex>', `vec3 pp=position;vRep=position;${singe ? 'pp=mix(position,aPoing,j0>11.5||j0>5.5&&j0<6.5?inf2.y:inf2.x);' : ''}vec3 transformed=(mo*vec4(pp,1.)).xyz;${singe ? 'transformed+=objectNormal*aCouche*.02*aCol.x*inf2.z-vec3(0.,1.,0.)*aCouche*aCouche*.009*aCol.x*inf2.z;' : ''}
+if(!ici){vCoupe=1.;float r=inf.y;if(r<0.){r=j0;for(int k=0;k<4;k++){float p=par(r);if(p<0.||la(inf.x,p))break;r=p;}}transformed=vec3(lu(r*3.).w,lu(r*3.+1.).w,lu(r*3.+2.).w);if(inf.y>=0.)transformed=lu(41.).xyz;}`).replace('#include <morphtarget_vertex>', '');
+        q.fragmentShader = `varying vec3 vCol;varying float vCoupe,vCouche;varying vec4 vInf;varying vec3 vRep;uniform vec3 uSang;float ha(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+` + q.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+${singe ? `float pel=vCol.x;vec2 g=vMapUv*1000.;vec2 gi=floor(g);float ht=ha(gi);vec2 gf=fract(g)-.5;if(vCouche>.01){if(pel<.12||vCoupe>.02)discard;if(ht*1.05<vCouche||length(gf)>.66-.5*vCouche)discard;}
+vec3 poil=vec3(floor(vInf.z/65536.),mod(floor(vInf.z/256.),256.),mod(vInf.z,256.))/255.;poil*=poil;diffuseColor.rgb=mix(diffuseColor.rgb*.8,poil*(.3+.85*vCouche+.35*ht),smoothstep(.1,.45,pel))*vCol.y;if(vCol.z>.5)diffuseColor.rgb=texture2D(map,vMapUv).rgb;` : `diffuseColor.rgb*=vCol*2.6*(.85+.3*fract(vInf.z));`}
+if(vCoupe>.01){float s=smoothstep(.04,.2,vCoupe);float gr=ha(floor(vRep.xz*180.)+floor(vRep.y*180.));vec3 ch=mix(uSang*.55,uSang*1.5+vec3(.05),gr*.6);${v === 6 ? 'ch=poil*.25;' : 'if(vCoupe>.8)ch=vec3(.62,.55,.42);'}diffuseColor=vec4(mix(diffuseColor.rgb,ch,s),1.);}`)
+          .replace('#include <roughnessmap_fragment>', `float roughnessFactor=roughness;${singe ? '' : 'float ro=diffuseColor.r-max(diffuseColor.g,diffuseColor.b);roughnessFactor=mix(roughness,.22,clamp(ro*5.,0.,1.));'}${v === 6 ? '' : 'if(vCoupe>.05)roughnessFactor=.18;'}`);
+      }; m.customProgramCacheKey = () => 'peau' + (v === 6 ? 'l' : singe ? 's' : 'z');
+      const o = new T.Mesh(s.g, m); o.frustumCulled = false; scene.add(o); this.l.push({ s, m, o, ids, co, n: 0 });
+    });
+  }
+  sang = { value: new T.Color('#8a0a12') };
+  debut() { this.n = 0; for (const l of this.l) l.n = 0; }
+  /** M : matrices monde des parties ; presents : bits ; racine : -1 pour un corps, sinon articulation du membre coupé */
+  poser(v, M, presents, racine = -1, graine = 0, poings, couches = 0, court = 1) {
+    if (this.n >= HAUT) return; const y = this.n++, l = this.l[v], inv = l.s.inv, nb = v >= 5 ? 13 : 11, o0 = y * LARG * 4, d = this.d;
+    for (let i = 0; i < nb; i++) { const m = M[i]; if (!m) continue; const a = m.elements, k = o0 + i * 12; if (presents >> i & 1) { const e = W.multiplyMatrices(m, inv[i]).elements; d[k] = e[0]; d[k + 1] = e[4]; d[k + 2] = e[8]; d[k + 3] = e[12]; d[k + 4] = e[1]; d[k + 5] = e[5]; d[k + 6] = e[9]; d[k + 7] = e[13]; d[k + 8] = e[2]; d[k + 9] = e[6]; d[k + 10] = e[10]; d[k + 11] = e[14]; } else { d[k + 3] = a[12]; d[k + 7] = a[13]; d[k + 11] = a[14]; } }
+    const k = o0 + 39 * 4; d[k] = presents; d[k + 1] = racine; d[k + 2] = graine; d[k + 4] = poings?.[0] ?? 0; d[k + 5] = poings?.[1] ?? 0; d[k + 6] = court; if (racine >= 0) { const a = M[racine].elements; d[k + 8] = a[12]; d[k + 9] = a[13]; d[k + 10] = a[14]; } for (let c = 0; c <= couches && l.n < HAUT; c++) { l.ids.array[l.n] = y; l.co.array[l.n++] = couches ? c / (couches + .3) : 0; }
+  }
+  fin() { this.t.needsUpdate = true; for (const l of this.l) { l.s.g.instanceCount = l.n; l.o.visible = l.n > 0; l.ids.needsUpdate = l.co.needsUpdate = true; } }
 }
+const W = new T.Matrix4();
 const E = new T.Euler(), L = new T.Matrix4(), Qa = new T.Quaternion(), S1 = V(1, 1, 1);
 const manque = (m, p) => m >> p & 1;
 export { manque };
 /** remplit z.M (11 matrices monde) selon l'état d'animation */
 export function pose(z, t) {
-  const M = z.M ||= Array.from({ length: 11 }, () => new T.Matrix4()), s = z.s || 1, ph = z.ph, m = z.mask, R = Array.from({ length: 11 }, () => [0, 0, 0]);
-  if (z.type === 'bras') { const w = Math.sin(t * 1.7 + z.id), b = Math.max(0, Math.sin(t * 2.3)); M[5].makeTranslation(z.x, z.y + 1.25, z.z).multiply(L.makeRotationFromEuler(E.set(0, z.yaw + w * .55, 0))).multiply(L.makeRotationX(-1.45 - b * .45)).scale(V(s, s, s)); M[6].copy(M[5]).multiply(L.compose(DEC[6], Qa.setFromEuler(E.set(-.25 - b * .5, 0, 0)), S1)); return M; }
+  const DEC = DECS[z.va], M = z.M ||= Array.from({ length: 11 }, () => new T.Matrix4()), s = z.s || 1, ph = z.ph, m = z.mask, R = Array.from({ length: 11 }, () => [0, 0, 0]);
+  if (z.type === 'bras') { const w = Math.sin(t * 1.7 + z.id), b = Math.max(0, Math.sin(t * 2.3)); M[5].makeTranslation(z.x, z.y + 1.25, z.z).multiply(L.makeRotationFromEuler(E.set(0, z.yaw + w * .55, 0))).multiply(L.makeRotationX(-1.45 - b * .45)).scale(V(s, s, s)); for (const i of [0, 1, 2, 3, 4, 7, 8, 9, 10]) M[i].copy(M[5]); M[6].copy(M[5]).multiply(L.compose(DEC[6], Qa.setFromEuler(E.set(-.25 - b * .5, 0, 0)), S1)); return M; }
+  if (z.type === 'mur') { const b = Math.max(0, Math.sin(t * 1.5 + z.id)), c = Math.max(0, Math.sin(t * 1.5 + z.id + 2.6)), g = Math.min(1, z.t / 2.2), x = z.et === 'x' ? Math.min(1, z.t) : 0; M[0].makeTranslation(z.x - Math.sin(z.yaw) * (1.5 - .75 * g), z.y + .15, z.z - Math.cos(z.yaw) * (1.5 - .75 * g)).multiply(L.makeRotationY(z.yaw)).scale(V(s, s, s)); const Rr = [null, [.62 + .1 * b + x * .5, Math.sin(t * .9) * .22, 0], [-.45 + .12 * Math.sin(t * 2.1) + x * .8, Math.sin(t * 1.3) * .3, .15 * Math.sin(t)], [-1.7 - b * .95 + x, 0, .35], [-.75 + b * .5, 0, 0], [-1.7 - c * .95 + x, 0, -.35], [-.75 + c * .5, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (let i = 1; i < 11; i++) M[i].copy(M[PARENT[i]]).multiply(L.compose(DEC[i], Qa.setFromEuler(E.set(...Rr[i])), S1)); return M; }
   const rampe = (m >> 7 & 15) !== 0, marche = z.et === 'm' ? 1 : .15; let py = .92, pit = .1, rol = Math.sin(ph) * .05 * marche, by = 0;
   R[1] = [.14 + .04 * Math.sin(ph * 2), Math.sin(ph) * .12 * marche, Math.sin(t * 1.3 + z.id) * .06]; R[2] = [-.08 + .1 * Math.sin(t * 1.1 + z.id), .15 * Math.sin(t * .7 + z.id * 2), .22 * Math.sin(t * .9 + z.id)];
   const ba = z.type === 'coureur' ? .55 : 1; R[3] = [-1.25 * ba + .16 * Math.sin(t * 2 + z.id), 0, .1]; R[5] = [-1.05 * ba + .2 * Math.sin(t * 1.7 + z.id), 0, -.1]; R[4] = [-.3, 0, 0]; R[6] = [-.45, 0, 0];
@@ -61,41 +70,43 @@ export function pose(z, t) {
   return M;
 }
 export function segment(M, p, a, b) { a.set(0, SEG[p][0], 0).applyMatrix4(M); b.set(0, SEG[p][1], 0).applyMatrix4(M); return SEG[p][2]; }
-export const relatif = (p) => new T.Matrix4().makeTranslation(DEC[p].x, DEC[p].y, DEC[p].z);
+export const relatif = (v, p) => new T.Matrix4().makeTranslation(DECS[v][p].x, DECS[v][p].y, DECS[v][p].z);
 
-/* ---------- singes ---------- */
-export const COULEURS = [['#8a5a34', '#ff8a2a'], ['#4d5a68', '#35c8ff'], ['#9a8a55', '#7be04a'], ['#6b3f4a', '#ff5fa2']];
-function main_(poil, peau, s) { return unir([sph(.045, peau, 0, 0, 0, .95, .5, 1.15), ...[-1.4, -.45, .45, 1.4].flatMap((k, i) => [tige(V(k * .021, 0, -.04), V(k * .025, -.004, -.085), .0125, peau), tige(V(k * .025, -.004, -.085), V(k * .025, -.022, -.115 + Math.abs(k) * .006), .011, peau, .008)]), tige(V(-s * .035, -.005, .01), V(-s * .068, -.01, -.035), .013, peau, .009), sph(.047, poil, 0, .012, .03, .95, .6, 1.1), tige(V(0, .004, .03), V(0, .004, .085), .037, poil, .04)]); }
+/* ---------- singes : même peau continue, bras posés sur les mains du joueur ---------- */
+export const COULEURS = [0x5e3a22, 0x2c3138, 0x6e5a34, 0x6b2f22];
+const e1 = new T.Matrix4(), VY = V(0, -1, 0), qa = new T.Quaternion(), qb = new T.Quaternion();
 export class Singe {
-  constructor(i, local) {
-    const [poil, accent] = COULEURS[i % 4], peau = '#d9a47c', mat = this.mat = new T.MeshLambertMaterial({ vertexColors: true }), g = this.g = new T.Group(), me = q => { const m = new T.Mesh(q, mat); m.frustumCulled = false; g.add(m); return m; };
-    this.mains = [me(main_(poil, peau, -1)), me(main_(poil, peau, 1))]; const br = () => unir([tube([[0, 0, 0, .05, .05], [0, .5, 0, .046, .046], [0, 1, 0, .038, .038]], 9, K(poil), { bosse: .2, coulBout: K(CHAIR) })]);
-    this.bras = [0, 1].map(() => [me(br()), me(br())]); this.local = local;
-    if (!local) {
-      this.tete = me(unir([sph(.135, poil, 0, .02, .02, 1, 1, 1), sph(.075, peau, .048, .035, -.095, 1, 1.05, .6), sph(.075, peau, -.048, .035, -.095, 1, 1.05, .6), sph(.08, peau, 0, -.045, -.105, 1.1, .8, .85), sph(.012, '#2a1512', .02, -.02, -.172), sph(.012, '#2a1512', -.02, -.02, -.172), pave(.075, .008, .01, '#4a1f1c', 0, -.068, -.168), sph(.028, '#fff', .047, .045, -.13, 1, 1.15, .6, 1.4), sph(.028, '#fff', -.047, .045, -.13, 1, 1.15, .6, 1.4), sph(.015, '#1b0f08', .045, .044, -.148), sph(.015, '#1b0f08', -.045, .044, -.148), sph(.055, poil, .14, .03, .02, .45, 1.1, 1), sph(.055, poil, -.14, .03, .02, .45, 1.1, 1), sph(.036, peau, .155, .03, .008, .4, 1.1, 1), sph(.036, peau, -.155, .03, .008, .4, 1.1, 1), pave(.2, .02, .03, poil, 0, .088, -.118, .2), ...[-2, -1, 0, 1, 2].map(k => tige(V(k * .022, .13, .01), V(k * .05, .23 - Math.abs(k) * .018, .05), .02, accent, .004)), pave(.05, .012, .012, accent, .075, .005, -.143, 0, .5, .2), pave(.05, .012, .012, accent, -.075, .005, -.143, 0, -.5, -.2)]));
-      this.torse = me(unir([tube([[0, -.42, 0, .1, .09], [0, -.32, 0, .15, .135], [0, -.18, -.01, .155, .14], [0, -.04, 0, .15, .115], [0, .04, 0, .07, .07]], 14, K(poil), { bosse: .16, coulBout: K(CHAIR) }), sph(.11, peau, 0, -.24, -.06, 1, 1.4, .85), tube([[0, -.045, 0, .162, .13], [0, -.005, 0, .13, .11]], 14, K(accent), {}), ...[1, -1].flatMap(s => [tige(V(s * .08, -.38, 0), V(s * .15, -.48, -.12), .055, poil, .045), tige(V(s * .15, -.48, -.12), V(s * .13, -.62, -.02), .042, poil, .034), sph(.045, peau, s * .13, -.635, -.05, .8, .55, 1.5)]), ...Array.from({ length: 7 }, (_, k) => tige(V(Math.sin(k * .5) * .05, -.38 + k * k * .012, .1 + k * .06), V(Math.sin((k + 1) * .5) * .05, -.38 + (k + 1) ** 2 * .012, .1 + (k + 1) * .06), .026, k === 6 ? accent : poil))]));
-    }
-    this.cy = 0;
+  constructor(i, local) { this.id = i; this.c = COULEURS[i % 4]; this.local = local; this.cy = 0; this.M = Array.from({ length: 13 }, () => new T.Matrix4()); this.poing = [0, 0]; this.g = { visible: true }; }
+  maj(t, m, perdu, dt, aTerre, tient = [0, 0]) {
+    const f = V(0, 0, -1).applyQuaternion(t.q), y = Math.atan2(-f.x, -f.z), s = VARIANTES[5], D = DECS[5]; let d = y - this.cy; d = Math.atan2(Math.sin(d), Math.cos(d)); this.cy += Math.abs(d) > .4 ? d * Math.min(1, dt * 6) : 0; this.perdu = perdu; const c = Math.cos(this.cy), n = Math.sin(this.cy), ex = 1.05;
+    const base = V(t.p.x + n * .1, t.p.y - .19, t.p.z + c * .1), M = this.M, R = e1.makeRotationY(this.cy + Math.PI), pit = aTerre ? 1.3 : .32;
+    // torse penché : jambes courtes pliées sous le corps
+    M[1].makeRotationY(this.cy + Math.PI).multiply(W.makeRotationX(pit)); const co = V(0, .49, .03).multiplyScalar(ex).applyMatrix4(M[1]); M[1].scale(V(ex, ex, ex)).setPosition(base.clone().sub(co)); M[0].copy(M[1]).multiply(W.makeTranslation(0, -D[1].y, -D[1].z)); this.ep = [];
+    M[2].compose(t.p, qa.copy(t.q).multiply(qb.setFromAxisAngle(V(0, 1, 0), Math.PI)), V(1, 1, 1)).multiply(W.makeTranslation(-s.yeux[0], -(s.yeux[1] - s.C[2].elements[13]), -(s.yeux[2] - s.C[2].elements[14]) + .02));
+    const os = (k, a, b, l, plan, larg = 1.05) => { const v = V().subVectors(b, a), L = v.length() || .01; v.divideScalar(L); const z = plan.clone().addScaledVector(v, -plan.dot(v)).normalize(), yy = v.clone().negate(), x = V().crossVectors(yy, z); M[k].makeBasis(x.multiplyScalar(larg), yy.multiplyScalar(L / l), z.multiplyScalar(larg)).setPosition(a); };
+    const av = V(-n, 0, -c), dr = V(c, 0, -n);
+    for (let i = 0; i < 2; i++) { const sg = i ? 1 : -1, k = i ? 5 : 3, h = m[i], a = D[k].clone().applyMatrix4(M[1]); this.ep[i] = a; M[11 + i].compose(h.p, h.q, V(1, 1, 1)); const po = V(...s.poignet[i]).applyMatrix4(M[11 + i]), l1 = s.long[k], l2 = s.long[k + 1], dist = a.distanceTo(po), e = Math.max(1.05, dist / (l1 + l2) * 1.004), u1 = l1 * e, u2 = l2 * e, dir = V().subVectors(po, a).normalize(), q = (u1 * u1 - u2 * u2 + dist * dist) / (2 * dist || 1), hh = Math.sqrt(Math.max(0, u1 * u1 - q * q)), pole = dr.clone().multiplyScalar(sg * .75).add(V(0, -.9, 0)).addScaledVector(av, -.35); pole.addScaledVector(dir, -pole.dot(dir)).normalize(); const co2 = a.clone().addScaledVector(dir, q).addScaledVector(pole, hh); os(k, a, co2, l1, av); os(k + 1, co2, po, l2, V(0, 1, 0).applyQuaternion(h.q), 1); this.poing[i] += (tient[i] - this.poing[i]) * Math.min(1, dt * 14); }
+    for (const [k, sg] of [[7, -1], [9, 1]]) { const a = D[k].clone().applyMatrix4(M[0]), ge = a.clone().addScaledVector(av, .2).addScaledVector(dr, sg * .13).add(V(0, -.1, 0)), pi = a.clone().addScaledVector(av, -.02).addScaledVector(dr, sg * .1).add(V(0, -.36, 0)); os(k, a, ge, s.long[7], av, .95); os(k + 1, ge, pi, s.long[8], av, .85); }
   }
-  /** t: {p,q}, m: [{p,q}..], perdu: bits 1 G, 2 D, 4 tête */
-  maj(t, m, perdu, dt, aTerre) {
-    const f = V(0, 0, -1).applyQuaternion(t.q), y = Math.atan2(-f.x, -f.z); let d = y - this.cy; d = Math.atan2(Math.sin(d), Math.cos(d)); this.cy += Math.abs(d) > .5 ? d * Math.min(1, dt * 6) : 0;
-    const base = V(t.p.x, t.p.y - .17, t.p.z).addScaledVector(V(Math.sin(this.cy), 0, Math.cos(this.cy)), .06);
-    if (this.tete) { this.tete.position.copy(t.p); this.tete.quaternion.copy(t.q); this.tete.visible = !(perdu & 4); this.torse.position.copy(base); this.torse.rotation.set(aTerre ? 1.2 : 0, this.cy, 0); }
-    this.ep = [-1, 1].map(s => V(Math.cos(this.cy) * .15 * s, -.05, -Math.sin(this.cy) * .15 * s).add(base));
-    for (let i = 0; i < 2; i++) { const o = this.mains[i], a = this.ep[i], b = m[i].p, vis = !(perdu & (1 << i)); o.visible = vis; this.bras[i][1].visible = vis; this.bras[i][0].visible = !this.local && true; o.position.copy(b); o.quaternion.copy(m[i].q);
-      const dir = V().subVectors(b, a), L_ = Math.max(.05, dir.length()), l = Math.max(.32, L_ * .5 + .004), h = Math.sqrt(Math.max(0, l * l - L_ * L_ / 4)), pole = V((i ? 1 : -1) * Math.cos(this.cy) * .7, -.8, -(i ? 1 : -1) * Math.sin(this.cy) * .7 + .1); dir.normalize(); pole.addScaledVector(dir, -pole.dot(dir)).normalize(); const c = V().lerpVectors(a, b, .5).addScaledVector(pole, h); this.coude = c;
-      const os = (x, p, q) => { x.position.copy(p); const w = V().subVectors(q, p), n = w.length(); x.quaternion.setFromUnitVectors(V(0, 1, 0), w.normalize()); x.scale.set(1, n, 1); }; os(this.bras[i][0], a, c); const w = V(0, 0, .07).applyQuaternion(m[i].q).add(b); os(this.bras[i][1], this.local ? V().lerpVectors(c, w, .35) : c, w); if (!vis) this.bras[i][0].scale.y *= .6; }
-  }
+  dessiner(h) { let p = 0b1111111111111; const c = this.perdu || 0; if (this.local) p = 0b1100001010000; if (c & 1) p &= ~(1 << 11 | 1 << 4 | (this.local ? 0 : 0)); if (c & 2) p &= ~(1 << 12 | 1 << 6); if (c & 4) p &= ~4; if (this.cache) p &= ~this.cache; if (this.local) { for (const [a, b] of [[4, 11], [6, 12]]) if (p >> b & 1) { const M = this.M.map((m, i) => i === a || i === b ? m : this.M[a]); h.poser(6, M, 1 << a | 1 << b, a, this.c, this.poing, 5); } } else h.poser(5, this.M, p, -1, this.c, this.poing, 6); }
 }
-export function brasCoupe(i) { const [poil] = COULEURS[i % 4]; return unir([tube([[0, 0, .33, .046, .046], [0, .002, .33, .046, .046]], 8, K(CHAIR), {}), peint(new T.CylinderGeometry(.038, .046, .28, 9).rotateX(-Math.PI / 2).translate(0, .004, .2), poil), sph(.04, CHAIR, 0, .004, .34, 1, 1, .4), main_(poil, '#d9a47c', 1)]); }
+/** avant-bras de singe détaché, repère = main */
+export function brasDetache(i) { const s = VARIANTES[5], a = i ? 6 : 4, b = 11 + i, r = V(...s.poignet[i]), v = Array.from({ length: 13 }, () => null); const f = new T.Matrix4().makeBasis(V(1, 0, 0), V(0, 0, -1).negate().negate(), V(0, 1, 0)); const z = V(0, 0, 1), yy = z.clone(), x = V().crossVectors(yy, V(0, 1, 0)).normalize(), zz = V().crossVectors(x, yy); f.makeBasis(x, yy, zz).setPosition(r.x, r.y, r.z + s.long[a]); v[a] = f; v[b] = new T.Matrix4(); return { a, b, rel: v }; }
 
 /* ---------- armes : poignée à l'origine, avant = -Z ---------- */
-const incl = l => unir(l).rotateX(-.75);
+const X4 = (...f) => { const m = new T.Matrix4(); for (const g of f) m.premultiply(g); return m; }, tr = (x, y, z) => new T.Matrix4().makeTranslation(x, y, z), rx = a => new T.Matrix4().makeRotationX(a), ry = a => new T.Matrix4().makeRotationY(a), rz = a => new T.Matrix4().makeRotationZ(a), ec = a => new T.Matrix4().makeScale(a, a, a);
+export const INCL = -.75;
 export const ARMES = {
-  machette: { nom: 'Machette', lame: [.1, .62], deg: 3, geo: () => incl([tige(V(0, -.07, 0), V(0, .07, 0), .017, '#3a2416'), pave(.012, .02, .07, '#8f8a78', 0, .08, 0), ((g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setZ(i, p.getZ(i) * (.62 + .55 * Math.max(0, y)) - y * y * .16); p.setX(i, p.getX(i) * (p.getZ(i) < -.02 ? .15 : 1)); } g.computeVertexNormals(); return peint(g.translate(0, .35, 0), '#c9d3d6', 1.1); })(new T.BoxGeometry(.008, .52, .075, 1, 8, 2))]) },
-  hache: { nom: 'Hache', lame: [.38, .62], deg: 5, geo: () => incl([tige(V(0, -.14, 0), V(0, .58, 0), .018, '#6d4526', .015), tige(V(0, .5, .035), V(0, .5, -.05), .03, '#5a5f60'), ((g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getZ(i) < 0) { p.setY(i, p.getY(i) * 1.9); p.setX(i, p.getX(i) * .08); } g.computeVertexNormals(); return peint(g.translate(0, .5, -.1), '#b9382c', 1); })(new T.BoxGeometry(.035, .1, .13, 1, 3, 2)), pave(.005, .19, .018, '#e4ecee', 0, .5, -.168)]) },
-  pistolet: { nom: 'Pistolet', deg: 2, cad: .22, char: 10, plombs: 1, disp: .008, recul: .5, bout: [0, .06, -.2], geo: () => unir([pave(.032, .13, .05, '#2a211b', 0, -.03, .02, .25), pave(.034, .042, .23, '#767f84', 0, .058, -.075), pave(.03, .022, .2, '#23282b', 0, .03, -.07), pave(.006, .012, .01, '#ff7a2f', 0, .085, -.18), new T.TorusGeometry(.024, .004, 5, 12).rotateY(Math.PI / 2).translate(0, .002, -.035)].map((g, i) => i === 4 ? peint(g, '#23282b') : g)) },
-  pompe: { nom: 'Fusil à pompe', deg: 1.4, cad: .8, char: 6, plombs: 9, disp: .055, recul: 1, bout: [0, .06, -.62], geo: () => unir([pave(.035, .12, .045, '#6b4325', 0, -.03, .02, .3), pave(.042, .065, .2, '#4a5054', 0, .045, -.05), tige(V(0, .06, -.12), V(0, .06, -.62), .015, '#343a3d'), tige(V(0, .03, -.12), V(0, .03, -.56), .014, '#343a3d'), pave(.045, .045, .16, '#7d4e2b', 0, .03, -.36), pave(.036, .085, .24, '#7d4e2b', 0, .01, .17, -.12), sph(.008, '#ff7a2f', 0, .08, -.61)]) },
-  fusil: { nom: 'Fusil automatique', deg: 1.1, cad: .1, char: 30, plombs: 1, disp: .018, recul: .35, auto: 1, bout: [0, .06, -.58], geo: () => unir([pave(.033, .12, .042, '#1d2123', 0, -.03, .02, .3), pave(.045, .075, .3, '#4c5a41', 0, .05, -.08), tige(V(0, .06, -.2), V(0, .06, -.58), .013, '#1d2123'), pave(.042, .05, .19, '#3b4733', 0, .055, -.31), pave(.028, .17, .06, '#1d2123', 0, -.06, -.11, -.25), pave(.034, .09, .2, '#3b4733', 0, .035, .16), pave(.02, .03, .09, '#1d2123', 0, .105, -.06), sph(.01, '#ff3a2a', 0, .11, -.1, 1, 1, .3, 3)]) }
+  batte: { nom: 'Batte', niv: 0, lame: [.2, .64], deg: 2.2, contond: 1, tr: () => X4(tr(0, .1, 0), rx(INCL)) },
+  machette: { nom: 'Machette', niv: 0, lame: [.08, .56], deg: 3, tr: () => X4(tr(0, .06, 0), ry(TOUR.machette), rx(INCL)) },
+  pistolet: { nom: 'Pistolet', niv: 0, deg: 2, cad: .2, char: 12, plombs: 1, disp: .008, recul: .5, bout: [0, .055, -.2], tr: () => X4(tr(.02, .03, 0), ry(Math.PI / 2)) },
+  pied: { nom: 'Pied-de-biche', niv: 1, lame: [.15, .44], deg: 2.6, tr: () => X4(tr(0, .18, 0), ry(TOUR.pied), rx(INCL)) },
+  pompe: { nom: 'Fusil à pompe', niv: 1, deg: 1.5, cad: .8, char: 6, plombs: 9, disp: .055, recul: 1, bout: [0, .062, -.62] },
+  hache: { nom: 'Hache', niv: 2, lame: [.36, .56], deg: 5, tr: () => X4(tr(0, .16, 0), ry(TOUR.hache), rx(INCL)) },
+  katana: { nom: 'Katana', niv: 2, lame: [.1, .74], deg: 4.5, tr: () => X4(tr(0, .12, 0), ry(TOUR.katana), rx(INCL)) },
+  masse: { nom: 'Masse', niv: 2, lame: [.62, .86], deg: 7, contond: 1, tr: () => X4(tr(0, .62, 0), rx(INCL)) },
+  carabine: { nom: 'Carabine à lunette', niv: 2, deg: 7, cad: 1.05, char: 5, plombs: 1, disp: .001, recul: 1, perce: 1, bout: [0, .05, -.92], tr: () => X4(tr(.3, .02, 0), ry(Math.PI / 2)) },
+  grenade: { nom: 'Grenades', niv: 2, jet: 1, deg: 1, char: 4, tr: () => X4(tr(0, 0, 0), rx(INCL)) }
 };
+export const TOUR = { machette: Math.PI, pied: Math.PI, hache: Math.PI, katana: Math.PI };
+export async function chargerArmes() { const [bo, ro] = await Promise.all([tex('t_bois_d.webp', true, true), tex('t_rouille_n.webp', false, true)]); await Promise.all(Object.keys(ARMES).map(async k => { if (k === 'pompe') { const mt = new T.MeshStandardMaterial({ color: '#4a4d50', metalness: 1, roughness: .38, normalMap: ro, normalScale: new T.Vector2(.25, .25) }), bs = new T.MeshStandardMaterial({ map: bo, color: '#b07a50', roughness: .55 }), g = new T.Group(), a = (geo, m, x, y, z, r = 0) => { const q = new T.Mesh(geo, m); q.position.set(x, y, z); q.rotation.x = r; g.add(q); }, cy = (r, l) => new T.CylinderGeometry(r, r, l, 16).rotateX(Math.PI / 2), arr = (w, h, d, b) => { const s = new T.Shape(); const x = w / 2 - b, y = h / 2 - b; s.absarc(x, y, b, 0, Math.PI / 2); s.absarc(-x, y, b, Math.PI / 2, Math.PI); s.absarc(-x, -y, b, Math.PI, 1.5 * Math.PI); s.absarc(x, -y, b, 1.5 * Math.PI, 2 * Math.PI); return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 4 }).translate(0, 0, -d / 2); }; a(cy(.0125, .52), mt, 0, .062, -.38); a(cy(.0135, .44), mt, 0, .032, -.34); a(arr(.04, .072, .22, .012), mt, 0, .045, -.04); a(arr(.05, .046, .16, .02), bs, 0, .03, -.33); for (let i = 0; i < 7; i++) a(arr(.053, .049, .006, .02), bs, 0, .03, -.27 - i * .02); a(arr(.034, .05, .13, .014), bs, 0, -.012, .06, .75); a(arr(.036, .1, .2, .015), bs, 0, -.035, .2, .12); a(arr(.038, .105, .015, .012), mt, 0, -.048, .305, .12); a(new T.TorusGeometry(.024, .003, 6, 16).rotateY(Math.PI / 2), mt, 0, -.002, -.03); a(new T.SphereGeometry(.004, 8, 6), new T.MeshBasicMaterial({ color: '#ffb060' }), 0, .079, -.63); ARMES[k].m = g; return; } ARMES[k].m = monter(await objet(k), ARMES[k].tr()); })); }

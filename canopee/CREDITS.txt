@@ -1,4 +1,6 @@
 La Canopée
 Moteur : three.js (MIT). Liaison entre joueurs : PeerJS (MIT).
+Armes, objets, rochers, plantes, textures et ciel : Poly Haven (CC0), polyhaven.com, allégés pour le casque.
+Corps, peaux, vêtements et cheveux : MakeHuman system assets (CC0), modifiés.
 Voix synthétiques Piper : SIWIS (CC BY 4.0) et UPMC Pierre (CC BY-SA 4.0), modifiées par effets.
-Décors, personnages, armes et bruitages : générés en code pour ce jeu.
+Scénario, code, fusil à pompe, hélicoptère, laboratoire, temple et bruitages : créés pour ce jeu.
