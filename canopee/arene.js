@@ -1,13 +1,7 @@
-// La Canopée — le chat-monstre : une arène de grimpe, un monstre, des proies
+// La Canopée — la clairière aux grands arbres : terrain de grimpe pour la chasse
 import * as T from './lib/three.module.js';
-import * as Son from './son.js';
-import { N, hote } from './reseau.js';
-import { atelier, boite, cyl, capsule, boule, aller, solA, tube, vegetal, faireCiel, dens, distance, normale, pousser, appui, entre, alea, bruit } from './monde.js';
-import { Singe } from './persos.js';
-import { gicler, morceaux } from './sang.js';
-import { visiere } from './zombis.js';
-import { P, G, H, S, OPT, autres, arene, temps, nb, emettre, message, dire, choc, vibrer, teleporter, objectifSet, fumee, presents, nomDe, Rendu, meubles, pieds, phase, dessin, clavier } from './jeu.js';
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random();
+import { atelier, boite, cyl, capsule, boule, aller, solA, tube, vegetal, faireCiel, dens, entre, alea, bruit } from './monde.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp;
 export const ARENE = { departs: [], lim: 27 };
 export function construireArene(scene) {
   aller('arene'); const at = atelier(scene, true), { G: g, mettre, peindre, corde, lampe, touffe, placer, finir, lots, lampes } = at, lin = h => new T.Color(h), EC = lin('#7a6250'), MO = lin('#5f7a34');
@@ -33,49 +27,3 @@ export function construireArene(scene) {
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .5, x = Math.cos(a) * 5.6, z = Math.sin(a) * 5.6; ARENE.departs.push({ x, z, y: solA(x, z), a: Math.atan2(x, z) }); } g.visible = false; ARENE.arbres = arbres; return { groupe: g, clip: g.clip, lampes, temps: tv };
 }
 let hl; const dessinHalo = () => { if (hl) return hl; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.3, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); hl = new T.CanvasTexture(c); return hl; };
-/* ================= le jeu ================= */
-const DUREE = 170, M = { p: V(), v: V(), q: new T.Quaternion(), et: 'gel', t: 0, saut: 0, s: null, mains: [{ p: V(), q: new T.Quaternion() }, { p: V(), q: new T.Quaternion() }], yaw: 0 }; let yeux;
-export function batirArene() { M.s = new Singe(9); M.s.monstre = true; yeux = [0, 1].map(() => { const e = new T.Sprite(new T.SpriteMaterial({ map: dessinHalo(), color: '#ff2a0a', transparent: true, depthWrite: false, blending: T.AdditiveBlending })); e.scale.setScalar(.16); e.visible = false; S.add(e); return e; }); }
-export function entrerArene() { const q = ARENE.departs[N.moi % 4]; teleporter(q.x, q.z, q.a, q.y + 1.2); P.sac = new Set(); G.monstres = []; G.chat = { e: 'pret', t: 6, s: {}, r: 0, rec: G.chat?.rec || 0 }; M.et = 'non'; }
-const seul = () => nb() === 1, tousIds = () => [0, ...presents().map(a => a.id)].filter((v, i, a) => N.hote && a.indexOf(v) === i);
-export const cheminArene = () => null;
-export function butArene() { if (seul()) return null; const l = [...autres.values()].filter(a => !a.absent && G.monstres.includes(a.id) !== G.monstres.includes(N.moi)); if (!G.monstres.includes(N.moi) || !l.length) return null; const a = l.sort((x, y) => x.tete.p.distanceTo(P.tete.p) - y.tete.p.distanceTo(P.tete.p))[0]; return { p: a.tete.p, txt: 'Attrape-le !' }; }
-/** l'hôte arbitre */
-function arbitre(dt) {
-  const C = G.chat; if (!C) return; C.t -= dt; const ids = tousIds(); if (C.e === 'pret' && C.t < 0) { C.r++; C.s = Object.fromEntries(ids.map(i => [i, 0])); const m = seul() ? [9] : [ids[(C.dernier === undefined ? Math.random() * ids.length | 0 : (ids.indexOf(C.dernier) + 1) % ids.length)]]; C.dernier = m[0]; G.monstres = m; C.e = 'jeu'; C.t = DUREE; C.gel = 7; C.imm = {}; diff(); emettre({ k: 'chdeb', m: m[0] }); return; }
-  if (C.e === 'jeu') { C.gel -= dt; for (const i of ids) if (!G.monstres.includes(i)) C.s[i] = (C.s[i] || 0) + (C.gel < 0 ? dt : 0); G.monstres = G.monstres.filter(i => i === 9 || ids.includes(i)); if (!G.monstres.length) { C.e = 'pret'; C.t = 4; diff(); return; } if (C.t < 0 || nb() > 2 && ids.every(i => G.monstres.includes(i))) finir_(); } if ((C.env = (C.env || 0) - dt) < 0) { C.env = 1; diff(); }
-}
-const diff = () => { const C = G.chat; emettre({ k: 'ch', m: G.monstres, t: Math.ceil(C.t), s: Object.fromEntries(Object.entries(C.s).map(([k, v]) => [k, Math.round(v)])), e: C.e, g: C.gel > 0 ? 1 : 0, r: C.r }); };
-function finir_() { const C = G.chat; C.e = 'pret'; C.t = 11; const l = Object.entries(C.s).sort((a, b) => b[1] - a[1])[0]; emettre({ k: 'chfin', id: +l[0], s: Math.round(l[1]) }); diff(); }
-export function msgArene(m, de) {
-  const C = G.chat; switch (m.k) {
-    case 'ch': if (!N.hote && C) { G.monstres = m.m; Object.assign(C, { t: m.t, s: m.s, e: m.e, gel: m.g ? 1 : 0, r: m.r }); } return true;
-    case 'chdeb': { Son.jouer('cri'); choc(.3); const moi = m.m === N.moi; G.gele = moi ? temps + 7 : 0; message(m.m === 9 ? 'Le monstre arrive dans 7 secondes. Grimpe !' : moi ? 'C\'est toi le monstre ! Tu pars dans 7 secondes.' : `${nomDe(m.m)} est le monstre. Fuis, grimpe !`, 5); dire(moi ? 'ch_monstre' : 'ch_fuis', 1); if (m.m === 9) { M.et = 'gel'; M.t = 0; const q = ARENE.departs.reduce((a, d) => Math.hypot(d.x - P.tete.p.x, d.z - P.tete.p.z) > Math.hypot(a.x - P.tete.p.x, a.z - P.tete.p.z) ? d : a); M.p.set(q.x * 2.6, 0, q.z * 2.6); M.p.y = solA(M.p.x, M.p.z) + .6; M.v.set(0, 0, 0); } return true; }
-    case 'touche': if (N.hote && C?.e === 'jeu' && C.gel < 0 && G.monstres.includes(de) && !G.monstres.includes(m.a) && !((C.imm[m.a] || 0) > temps)) emettre({ k: 'touche2', a: m.a, par: de }); return true;
-    case 'touche2': { const p = m.a === N.moi ? P.tete.p : autres.get(m.a)?.tete.p; if (p) { gicler(p, 46, null, 4); morceaux(p, 6, V(0, 1, 0), 2.6, 'arene'); Son.jouer('eclate', p); Son.jouer('cri', p); } if (N.hote) { if (nb() > 2) G.monstres.push(m.a); else { G.monstres = [m.a]; C.imm[m.par] = temps + 5; C.gel = 3.5; } diff(); } if (m.a === N.moi) { visiere(1.3); choc(.5); G.gele = temps + 3; message(nb() > 2 ? 'Attrapé ! Tu deviens un monstre.' : 'Attrapé ! À toi de chasser dans 3 secondes.', 4); dire('ch_monstre', 1); H.forEach(h => vibrer(h, 1, 400)); } else if (m.par === N.moi) { message(nb() > 2 ? 'Attrapé !' : 'Attrapé ! Fuis, vite !', 3); Son.jouer('gagne'); } return true; }
-    case 'chfin': Son.jouer('gagne'); if (C) { C.rec = Math.max(C.rec || 0, m.s); message(m.id === N.moi ? `Tu gagnes la manche : ${m.s} secondes sans être attrapé !` : `${nomDe(m.id)} gagne la manche : ${m.s} s`, 8); } M.et = 'non'; return true;
-  } return false;
-}
-/* monstre joué par le jeu : il court, bondit et s'accroche */
-const u = V(), w = V(), c0 = V();
-function ia(dt) {
-  if (M.et === 'non') return; M.t += dt; const C = G.chat, t = P.tete.p, F = [.82, 1, 1.18][G.diff ?? 1] * (1 + .05 * Math.min(6, C.r)); if (M.et === 'gel') { if (M.t > 7) { M.et = 'chasse'; Son.jouer('cri', M.p); } } else {
-    const cible = c0.copy(t); cible.y -= .25; const d = M.p.distanceTo(cible), dh = cible.y - M.p.y; M.saut -= dt; u.subVectors(cible, M.p).setY(0).normalize(); const so = distance(M.p.x, M.p.y, M.p.z) < .5; if (so && M.saut < 0 && (d < 5 || dh > .8 || Math.random() < dt * 1.4)) { M.saut = al(.75, 1.35) / F; const T_ = clamp(d / (8.5 * F), .3, .95), er = d > 3 ? .7 : .1; M.v.set((cible.x + al(-er, er) - M.p.x) / T_, clamp((dh + 4.9 * T_ * T_) / T_, 1.5, 8.8), (cible.z + al(-er, er) - M.p.z) / T_); const h = Math.hypot(M.v.x, M.v.z), mx = 8.8 * F; if (h > mx) { M.v.x *= mx / h; M.v.z *= mx / h; } M.air = 1; Son.jouer('air', M.p); if (Math.random() < .3) Son.jouer('attaque', M.p); } else if (so && !M.air) { const vm = 4.3 * F; M.v.x += (u.x * vm - M.v.x) * Math.min(1, dt * 5); M.v.z += (u.z * vm - M.v.z) * Math.min(1, dt * 5); }
-    M.v.y -= 9.8 * dt; const n = Math.ceil(M.v.length() * dt / .12) || 1; for (let i = 0; i < n; i++) { M.p.addScaledVector(M.v, dt / n); const k = distance(M.p.x, M.p.y, M.p.z); if (k < .42) { normale(M.p.x, M.p.y, M.p.z, w); M.p.addScaledVector(w, .42 - k); const q = M.v.dot(w); if (q < 0) { M.v.addScaledVector(w, -q); if (M.air && w.y < .6) { M.v.y = Math.max(M.v.y, dh > .5 ? 3.4 : 0); } M.air = 0; } } } const r = Math.hypot(M.p.x, M.p.z); if (r > 26) { M.p.x *= 26 / r; M.p.z *= 26 / r; }
-    if (d < .85 && !(P.attrape > temps)) { P.attrape = temps + 9; const s = Math.round(C.s[0] || 0); C.rec = Math.max(C.rec || 0, s); gicler(t, 40, null, 4); morceaux(V(t.x, t.y - .2, t.z), 6, V(0, 1, 0), 2, 'arene'); visiere(1.4); choc(.6); Son.jouer('eclate', t); Son.jouer('cri', M.p); H.forEach(h => vibrer(h, 1, 400)); message(`Attrapé au bout de ${s} secondes. Record : ${C.rec} s. On recommence…`, 7); C.e = 'pret'; C.t = 8; M.et = 'non'; return; }
-  }
-  M.yaw = Math.atan2(-(P.tete.p.x - M.p.x), -(P.tete.p.z - M.p.z)); M.ph = (M.ph || 0) + dt * (3 + M.v.length() * 1.5); const cy = Math.cos(M.yaw), sy = Math.sin(M.yaw), a = V(-sy, 0, -cy), b = V(cy, 0, -sy); M.q.setFromEuler(new T.Euler(-.15, M.yaw, 0, 'YXZ')); const te = { p: M.p.clone().add(V(0, .24, 0)).addScaledVector(a, .12), q: M.q }; M.mains.forEach((h, i) => { const k = Math.sin(M.ph + i * Math.PI), v = M.air ? 1 : 0; h.p.copy(M.p).addScaledVector(a, .3 + (v ? .4 : .34 * k)).addScaledVector(b, (i ? 1 : -1) * .3); h.p.y += v ? .15 : -.38 + .24 * Math.max(0, Math.cos(M.ph + i * Math.PI)); h.q.setFromEuler(new T.Euler(-.7 + .4 * k, M.yaw, 0, 'YXZ')); });
-  const d = P.tete.p.distanceTo(M.p); M.s.maj(te, M.mains, 0, dt, 0, [.4, .4]); M.s.solY = appui(M.p.x, M.p.y, M.p.z); M.s.dessiner(HORDE()); yeux.forEach((e, i) => { e.visible = true; e.position.set(i ? .035 : -.035, .02, -.12).applyQuaternion(M.q).add(te.p); }); if (Math.random() < dt * .35) Son.jouer('rale', M.p); if (Math.random() < dt * 9) fumee(M.p, 1, '#200406', .3, .9, .8, .3, .5); G.peur = clamp(1.4 - d / 11, 0, 1);
-}
-const HORDE = () => ARENE.horde;
-let tT = 0, gelp = null;
-export function majArene(dt) {
-  const C = G.chat; if (!C) return; arene.temps.value = temps; if (N.hote) arbitre(dt); const mien = G.monstres.includes(N.moi); G.peur = 0; yeux.forEach(e => e.visible = false); if (seul()) M.attente = 1; const l = Object.entries(C.s || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${+k === N.moi ? 'Toi' : nomDe(+k)} ${Math.round(v)} s`).join(' · ');
-  objectifSet(C.e === 'pret' ? (C.t > 0 ? `Prochaine manche dans ${Math.ceil(C.t)} s` : 'Prépare-toi') : `${seul() ? 'Échappe au monstre' : mien ? 'Tu es le monstre : touche les autres' : 'Fuis le monstre'} · ${Math.ceil(C.t)} s · ${l}`);
-  /* le monstre est figé le temps que les autres fuient */
-  if (temps < (G.gele || 0) && mien) { const t = P.tete.p; gelp ||= [t.x, t.z]; if (Math.hypot(t.x - gelp[0], t.z - gelp[1]) > 1) teleporter(gelp[0], gelp[1], undefined, pieds() + 1.2); P.vel.set(0, Math.min(0, P.vel.y), 0); } else gelp = null;
-  if (mien && C.e === 'jeu' && temps > (G.gele || 0)) for (const a of autres.values()) if (!a.absent && a.zone === 'arene' && !G.monstres.includes(a.id) && temps > tT) { const b = V(a.tete.p.x, a.tete.p.y - .35, a.tete.p.z), lim = Rendu.xr.isPresenting ? .4 : .75; if ([...H.map(h => h.p), ...(Rendu.xr.isPresenting ? [] : [P.tete.p])].some(p => p.distanceTo(a.tete.p) < lim || p.distanceTo(b) < lim)) { tT = temps + .5; hote({ k: 'touche', a: a.id }); } }
-  if (!mien) for (const a of autres.values()) if (G.monstres.includes(a.id) && !a.absent) G.peur = Math.max(G.peur, clamp(1.4 - a.tete.p.distanceTo(P.tete.p) / 11, 0, 1));
-}
-/** appelé pendant le dessin des singes */
-export function dessinerArene(dt, horde) { ARENE.horde = horde; if (seul() && P.zone === 'arene' && G.chat) ia(dt); }

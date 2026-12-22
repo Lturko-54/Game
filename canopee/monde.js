@@ -31,7 +31,7 @@ export function sol(x, z) {
 export function solA(x, z) { const r = Math.hypot(x, z); let h = (bruit(x * .12 + 40, z * .12) - .5) * 1.4 + (bruit(x * .4, z * .4 + 9) - .5) * .25; h *= liss(r, 3, 9); if (r > 21) h += Math.min(16, Math.pow(r - 21, 1.5) * .9); return h; }
 
 /* ---------- collisions : formes simples rangées dans une grille ---------- */
-const C = 4, LIEUX = { jungle: new Map(), labo: new Map(), arene: new Map() }; let cases = LIEUX.jungle; export const lieu = { v: 'salon' }; export const aller = v => { lieu.v = v; if (LIEUX[v]) cases = LIEUX[v]; };
+const C = 4, LIEUX = { jungle: new Map(), labo: new Map(), arene: new Map() }, FOND = { jungle: 1, labo: 2, arene: 3 }; let cases = LIEUX.jungle, fond = 0; export const lieu = { v: 'salon' }; export const aller = v => { lieu.v = v; fond = v === 'salon' ? 0 : FOND[v] || 4; if (LIEUX[v]) cases = LIEUX[v]; }, ouvrirLieu = v => LIEUX[v] ||= new Map();
 function ranger(p, x, z, r) {
   for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((z - r) / C); j <= Math.floor((z + r) / C); j++) {
     const k = i * 1000 + j; (cases.get(k) || cases.set(k, []).get(k)).push(p);
@@ -57,18 +57,18 @@ function dist(p, x, y, z) {
 export const salon = { murs: false, hx: 3.4, hz: 3 };
 /** distance au solide le plus proche ; genre 'prise' inclut lianes et échelles */
 export function distance(x, y, z, prise = false) {
-  if (lieu.v === 'salon') {
+  if (!fond) {
     let d = y; if (salon.murs) d = Math.min(d, salon.hx - Math.abs(x), salon.hz - Math.abs(z)); return d;
   }
-  let d = lieu.v === 'labo' ? Math.min(y, 3.1 - y) : lieu.v === 'arene' ? (y - solA(x, z)) * .85 : (y - sol(x, z)) * .85; if (prise) d = 9;
+  let d = fond === 4 ? 9 : fond === 2 ? Math.min(y, 3.1 - y) : fond === 3 ? (y - solA(x, z)) * .85 : (y - sol(x, z)) * .85; if (prise) d = 9;
   const l = cases.get(Math.floor(x / C) * 1000 + Math.floor(z / C));
-  if (l) for (const p of l) if (p.t !== 2 && !p.off && (prise || !p.liane)) d = Math.min(d, dist(p, x, y, z));
+  if (l) for (const p of l) if (p.t !== 2 && !p.off && (prise ? !p.sol : !p.liane)) d = Math.min(d, dist(p, x, y, z));
   return d;
 }
 /** contact rapide pour les corps mous : distance et normale en un passage */
 export const LEGER = /OculusBrowser|Quest/.test(navigator.userAgent); export function contact(x, y, z, r, o) {
-  if (lieu.v === 'salon') { let d = y; o.set(0, 1, 0); if (salon.murs) { const a = salon.hx - Math.abs(x), b = salon.hz - Math.abs(z); if (a < d) { d = a; o.set(-Math.sign(x), 0, 0); } if (b < d) { d = b; o.set(0, 0, -Math.sign(z)); } } return d; }
-  let d, m = null; if (lieu.v === 'labo') { d = y; o.set(0, 1, 0); if (3.1 - y < d) { d = 3.1 - y; o.set(0, -1, 0); } } else { const f = lieu.v === 'arene' ? solA : sol; d = (y - f(x, z)) * .9; o.set(0, 1, 0); }
+  if (!fond) { let d = y; o.set(0, 1, 0); if (salon.murs) { const a = salon.hx - Math.abs(x), b = salon.hz - Math.abs(z); if (a < d) { d = a; o.set(-Math.sign(x), 0, 0); } if (b < d) { d = b; o.set(0, 0, -Math.sign(z)); } } return d; }
+  let d, m = null; if (fond === 4) { d = 9; o.set(0, 1, 0); } else if (fond === 2) { d = y; o.set(0, 1, 0); if (3.1 - y < d) { d = 3.1 - y; o.set(0, -1, 0); } } else { const f = fond === 3 ? solA : sol; d = (y - f(x, z)) * .9; o.set(0, 1, 0); }
   const l = cases.get(Math.floor(x / C) * 1000 + Math.floor(z / C)); if (l) for (const p of l) if (p.t !== 2 && !p.off && !p.liane) { const q = dist(p, x, y, z); if (q < d) { d = q; m = p; } }
   if (m && d < r) o.set(dist(m, x + e, y, z) - dist(m, x - e, y, z), dist(m, x, y + e, z) - dist(m, x, y - e, z), dist(m, x, y, z + e) - dist(m, x, y, z - e)).normalize(); return d;
 }

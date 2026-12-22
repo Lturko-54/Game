@@ -10,7 +10,7 @@ import { couche } from './labo.js';
 import { P, G, H, S, OPT, autres, ZS, ZJ, monde, temps, nb, hors, meubles, trous, joueurs, blesser, emettre, traiter, gagner, message, dire, choc, vibrer, prendre, lacher, cheminZ, fumee, gBoss, finBoss } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 1000) / 1000;
 export const chair = new Chair(), CORPS = [];
-export const DIFF = [{ n: 'Normal', pv: .8, deg: .75, vit: .93, nb: .85, rel: .15 }, { n: 'Difficile', pv: 1.15, deg: 1.05, vit: 1.06, nb: 1.15, rel: .36 }, { n: 'Cauchemar', pv: 1.6, deg: 1.5, vit: 1.2, nb: 1.45, rel: .55 }], D = () => DIFF[G.diff ?? 1];
+export const DIFF = [{ n: 'Normal', pv: .5, deg: .42, vit: .8, nb: .6, rel: .04 }, { n: 'Difficile', pv: 1.15, deg: 1.05, vit: 1.06, nb: 1.15, rel: .36 }, { n: 'Cauchemar', pv: 1.6, deg: 1.5, vit: 1.2, nb: 1.45, rel: .55 }], D = () => DIFF[G.diff ?? 0];
 export const TYPES = ['marcheur', 'coureur', 'grimpeur', 'blinde', 'boss', 'docteur', 'cobaye', 'bras'], ORD = 'smagxrl';
 export async function chargerZombis() { await Promise.all([chair.charger(S), chargerMouv()]); preparerSang(S, chair.br); preparerOrganes(S, chair.inte, chair.br); }
 /* ================= création ================= */
