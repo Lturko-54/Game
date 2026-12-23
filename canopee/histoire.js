@@ -1,11 +1,13 @@
 // Hard Monkey — progression de l'histoire : chapitres finis, point de reprise, code à noter ; tout reste dans l'appareil, et chacun garde la sienne
 import { bitsSucces, rendreSucces } from './succes.js';
-/** [phase, titre] ; les chapitres 7 à 12 (acte 2) s'ajouteront à la suite */
-export const CHAP = [null, ['salon1', 'Chez toi'], ['labo', 'Le laboratoire'], ['j1', 'La canopée'], ['j2', 'Le temple'], ['siege', 'Le siège'], ['boss', 'Morvan']], NC = CHAP.length - 1;
+/** [phase, titre] ; acte 1 : 1 à 6 ; acte 2 : 7 à 12, ajoutés un par un */
+export const CHAP = [null, ['salon1', 'Chez toi'], ['labo', 'Le laboratoire'], ['j1', 'La canopée'], ['j2', 'Le temple'], ['siege', 'Le siège'], ['boss', 'Morvan'], ['chute', 'Numéro quatre']], ACTE1 = 6, NC = CHAP.length - 1;
+/** les chapitres écrits mais pas encore construits : on montre leur carte, sans pouvoir y entrer */
+export const SUITE = { 8: 'La surveillante', 9: 'L\'homme sans peau', 10: 'La main de Keller', 11: 'Chez toi', 12: 'L\'autre côté' }, titreDe = n => CHAP[n]?.[1] || SUITE[n] || '';
 const CLE = 'hm-histoire'; let S = { f: {}, i: {}, r: null, h: { m: 0, vm: 0, vs: 0, el: 0 } };
 try { const o = JSON.parse(localStorage.getItem(CLE) || '{}'); S = { ...S, ...o, h: { ...S.h, ...o.h } }; } catch (e) { }
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { } };
-export const numero = ph => ph === 'portail1' ? 1 : ph === 'fin' ? NC + 1 : Math.max(0, CHAP.findIndex(c => c && c[0] === ph));
+export const numero = ph => ph === 'portail1' ? 1 : Math.max(0, CHAP.findIndex(c => c && c[0] === ph));
 /** chapitres finis, un bit par chapitre : c'est ce que l'hôte montre aux autres */
 export const bits = () => Object.keys(S.f).reduce((a, n) => a | 1 << n - 1, 0);
 export const finiDe = (b, n) => !!(b >> n - 1 & 1), prochainDe = b => { for (let n = 1; n <= NC; n++) if (!finiDe(b, n)) return n; return 0; };
@@ -18,9 +20,14 @@ export function terminer(n, d, t) { if (n < 1 || n > NC) return false; const a =
 export function commencer(n, inv) { if (n < 1 || n > NC) return; if (inv) S.i[n] = inv; if (n === prochainDe(bits())) S.r = { c: n, s: inv || S.r?.c === n && S.r.s || null }; garder(); }
 /** avancée au milieu du chapitre en cours : pièces de radio, portes du laboratoire… */
 export function pointer(n, o) { if (S.r?.c !== n) return; Object.assign(S.r, o); garder(); }
-const DEF = { 2: [250, []], 3: [600, ['pied', 'pompe']], 4: [900, ['pompe', 'hache', 'grenade']], 5: [1300, ['pompe', 'hache', 'grenade', 'carabine']], 6: [1700, ['pompe', 'katana', 'grenade', 'carabine']] };
+const DEF = { 2: [250, []], 3: [600, ['pied', 'pompe']], 4: [900, ['pompe', 'hache', 'grenade']], 5: [1300, ['pompe', 'hache', 'grenade', 'carabine']], 6: [1700, ['pompe', 'katana', 'grenade', 'carabine']], 7: [2100, ['pompe', 'katana', 'grenade', 'carabine']] };
 /** de quoi repartir au chapitre n : ce que tu avais, sinon un équipement correct */
-export function reprise(n) { const r = S.r?.c === n ? S.r : null, d = DEF[n]; return { s: r?.s || S.i[n] || (d ? { p: d[0], s: ['machette', 'pistolet', ...d[1]] } : null), lab: r?.lab, pi: r?.pi }; }
+export function reprise(n) { const r = S.r?.c === n ? S.r : null, d = DEF[n]; return { s: r?.s || S.i[n] || (d ? { p: d[0], s: ['machette', 'pistolet', ...d[1]] } : null), lab: r?.lab, pi: r?.pi, cp: r?.cp }; }
+/** secrets d'un chapitre : trois à trouver, gardés pour toujours ; rend combien on en a */
+export function secretTrouve(n, i) { S.sec ||= {}; S.sec[n] = (S.sec[n] || 0) | 1 << i; garder(); return secretsDe(n); }
+export const secretsDe = n => [0, 1, 2].reduce((a, i) => a + ((S.sec?.[n] || 0) >> i & 1), 0);
+/** la salle de l'anneau : le mur une fois cassé le reste, les pierres posées aussi (bit 0 : la verte) */
+export const murTombe = () => !!S.mur, pierresPosees = () => S.po | 0; export function garderAnneau(o) { let c = 0; if (o.mur && !S.mur) { S.mur = 1; c = 1; } if (o.po && (S.po | 0) !== ((S.po | 0) | o.po)) { S.po = (S.po | 0) | o.po; c = 1; } if (c) garder(); }
 /** La Chasse : manches jouées, victoires de chaque côté, joueurs éliminés */
 export function compter(o) { for (const k in o) S.h[k] = (S.h[k] || 0) + o[k]; garder(); }
 export const chasses = () => S.h;

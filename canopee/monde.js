@@ -6,6 +6,7 @@ import { Singe, VARIANTES } from './persos.js';
 import { lueurs, airForet, semence, sort } from './foret.js';
 
 let graine = 11;
+/** repart d'un hasard connu ; rend l'ancien : une carte construite plus tard est la même chez tout le monde */ export const graineA = n => { const a = graine; graine = n; return a; };
 export const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
 export const entre = (a, b) => a + (b - a) * alea();
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -31,8 +32,19 @@ export function sol(x, z) {
 /** sol de l'arène : cuvette aux bords relevés */
 export function solA(x, z) { const r = Math.hypot(x, z); let h = (bruit(x * .12 + 40, z * .12) - .5) * 1.4 + (bruit(x * .4, z * .4 + 9) - .5) * .25; h *= liss(r, 3, 9); if (r > 21) h += Math.min(16, Math.pow(r - 21, 1.5) * .9); return h; }
 
+/** la forêt du crash (chapitre 7) : une rivière qui serpente du nord au sud, la tranchée creusée par l'hélico, des falaises autour */
+export const RIV = { y: -.6, x: z => 7 + 4.2 * Math.sin(z * .11 + .6) + 1.2 * Math.sin(z * .27), l: z => 3.3 + .5 * Math.sin(z * .2 + 1) }, TRAN = { ax: -28, az: -16, bx: -12.2, bz: -1.4 };
+export function solE(x, z) {
+  let h = (bruit(x * .1 + 80, z * .1 + 13) - .5) * 1.7 + (bruit(x * .42 + 3, z * .42) - .5) * .26; h *= .3 + .7 * liss(Math.hypot(x + 11, z), 3.5, 11) * liss(Math.hypot(x - 20, z - .8), 2, 7);
+  { const ux = TRAN.bx - TRAN.ax, uz = TRAN.bz - TRAN.az, t = clamp(((x - TRAN.ax) * ux + (z - TRAN.az) * uz) / (ux * ux + uz * uz), 0, 1), d = Math.hypot(x - TRAN.ax - ux * t, z - TRAN.az - uz * t), w = d + (bruit(x * .8, z * .8) - .5) * .7; const f = 1 - .85 * liss(t, .55, .84); h += (-.6 * (1 - liss(w, .5, 2.1)) + .38 * Math.exp(-((w - 2.6) ** 2) / .5)) * f; }
+  { const d = Math.abs(x - RIV.x(z)), w = RIV.l(z); h = T.MathUtils.lerp(Math.max(h, -.22 + .1 * bruit(x * .7, z * .7)), h, liss(d, w + 2, w + 6)); h = T.MathUtils.lerp(h, -2.8 + .35 * bruit(x * .5, z * .5), 1 - liss(d, w * .5, w + 1.8)); }
+  return h + falE(x, z);
+}
+/** hauteur des falaises qui ferment la forêt du crash ; loinE : de combien de mètres on est sorti */
+export const falE = (x, z) => { const e = Math.hypot(x / 32, z / 25); return e > 1 ? Math.min(17, Math.pow((e - 1) * 27, 1.5) * .9) : 0; }, loinE = (x, z) => (Math.hypot(x / 32, z / 25) - 1.06) * 26;
+
 /* ---------- collisions : formes simples rangées dans une grille ---------- */
-const C = 4, LIEUX = { jungle: new Map(), labo: new Map(), arene: new Map() }, FOND = { jungle: 1, labo: 2, arene: 3 }; let cases = LIEUX.jungle, fond = 0; export const lieu = { v: 'salon' }; export const aller = v => { lieu.v = v; fond = v === 'salon' ? 0 : FOND[v] || 4; if (LIEUX[v]) cases = LIEUX[v]; }, ouvrirLieu = v => LIEUX[v] ||= new Map();
+const C = 4, LIEUX = { jungle: new Map(), labo: new Map(), arene: new Map(), epave: new Map() }, FOND = { jungle: 1, labo: 2, arene: 3, epave: 5 }, SOLS = { 1: sol, 3: solA, 5: solE }; let cases = LIEUX.jungle, fond = 0; export const lieu = { v: 'salon' }; export const aller = v => { lieu.v = v; fond = v === 'salon' ? 0 : FOND[v] || 4; if (LIEUX[v]) cases = LIEUX[v]; }, ouvrirLieu = v => LIEUX[v] ||= new Map();
 function ranger(p, x, z, r) {
   for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((z - r) / C); j <= Math.floor((z + r) / C); j++) {
     const k = i * 1000 + j; (cases.get(k) || cases.set(k, []).get(k)).push(p);
@@ -42,6 +54,7 @@ export const cyl = (x, z, r, y0, y1, o = {}) => ranger({ t: 0, x, z, r, y0, y1, 
 export const boite = (x, y, z, hx, hy, hz, a = 0, o = {}) => ranger({ t: 1, x, y, z, hx, hy, hz, c: Math.cos(a), s: Math.sin(a), ...o }, x, z, Math.hypot(hx, hz) + 1.2);
 /** branche : capsule entre deux points */
 export const capsule = (a, b, r, o = {}) => ranger({ t: 3, a, b, r, ...o }, (a.x + b.x) / 2, (a.z + b.z) / 2, Math.hypot(b.x - a.x, b.z - a.z) / 2 + r + 1.2);
+export const formes = z => LIEUX[z];
 export const boule = (x, y, z, r, k = 1, o = {}) => ranger({ t: 4, x, y, z, r, k, ...o }, x, z, r + 1.2);
 const ombre = (x, y, z, r) => ranger({ t: 2, x, y, z, r }, x, z, r);
 function dist(p, x, y, z) {
@@ -61,7 +74,7 @@ export function distance(x, y, z, prise = false) {
   if (!fond) {
     let d = y; if (salon.murs) d = Math.min(d, salon.hx - Math.abs(x), salon.hz - Math.abs(z)); return d;
   }
-  let d = fond === 4 ? 9 : fond === 2 ? Math.min(y, 3.1 - y) : fond === 3 ? (y - solA(x, z)) * .85 : (y - sol(x, z)) * .85; if (prise) d = 9;
+  let d = fond === 4 ? 9 : fond === 2 ? Math.min(y, 3.1 - y) : (y - SOLS[fond](x, z)) * .85; if (prise) d = 9;
   const l = cases.get(Math.floor(x / C) * 1000 + Math.floor(z / C));
   if (l) for (const p of l) if (p.t !== 2 && !p.off && (prise ? !p.sol : !p.liane)) d = Math.min(d, dist(p, x, y, z));
   return d;
@@ -69,7 +82,7 @@ export function distance(x, y, z, prise = false) {
 /** contact rapide pour les corps mous : distance et normale en un passage */
 export const LEGER = /OculusBrowser|Quest/.test(navigator.userAgent); export function contact(x, y, z, r, o) {
   if (!fond) { let d = y; o.set(0, 1, 0); if (salon.murs) { const a = salon.hx - Math.abs(x), b = salon.hz - Math.abs(z); if (a < d) { d = a; o.set(-Math.sign(x), 0, 0); } if (b < d) { d = b; o.set(0, 0, -Math.sign(z)); } } return d; }
-  let d, m = null; if (fond === 4) { d = 9; o.set(0, 1, 0); } else if (fond === 2) { d = y; o.set(0, 1, 0); if (3.1 - y < d) { d = 3.1 - y; o.set(0, -1, 0); } } else { const f = fond === 3 ? solA : sol; d = (y - f(x, z)) * .9; o.set(0, 1, 0); }
+  let d, m = null; if (fond === 4) { d = 9; o.set(0, 1, 0); } else if (fond === 2) { d = y; o.set(0, 1, 0); if (3.1 - y < d) { d = 3.1 - y; o.set(0, -1, 0); } } else { d = (y - SOLS[fond](x, z)) * .9; o.set(0, 1, 0); }
   const l = cases.get(Math.floor(x / C) * 1000 + Math.floor(z / C)); if (l) for (const p of l) if (p.t !== 2 && !p.off && !p.liane) { const q = dist(p, x, y, z); if (q < d) { d = q; m = p; } }
   if (m && d < r) o.set(dist(m, x + e, y, z) - dist(m, x - e, y, z), dist(m, x, y + e, z) - dist(m, x, y - e, z), dist(m, x, y, z + e) - dist(m, x, y, z - e)).normalize(); return d;
 }
@@ -109,16 +122,16 @@ export function tube(an, seg, coul, { bosse = 0, bouts = true, uv = 1, coulBout 
 }
 export const AUBE = { value: 0 };
 export const LUNE = V(.42, .72, .38).normalize();
-const uL = { value: LUNE }; let CLIP = null; export const clips = () => ({ on: { value: 0 }, m: { value: Array.from({ length: 5 }, () => new T.Vector4(0, 0, 0, 9)) }, k: { value: 1 } });
+const uL = { value: LUNE }; let FEUX = null; /** lumières qui changent : [x, y, z, portée] et couleur, ajoutées à la lumière précalculée */ export const feux = n => ({ p: { value: Array.from({ length: n }, () => new T.Vector4(0, -99, 0, .01)) }, c: { value: Array.from({ length: n }, () => new T.Color(0)) }, n }); let CLIP = null; export const clips = () => ({ on: { value: 0 }, m: { value: Array.from({ length: 5 }, () => new T.Vector4(0, 0, 0, 9)) }, k: { value: 1 } });
 /** lumière précalculée par sommet + relief et reflets d'une photo */
 function matDecor(map, nor, o = {}) {
-  const m = new T.MeshBasicMaterial({ map, vertexColors: true, alphaTest: o.alpha || 0, side: o.side || T.FrontSide }); const cl = CLIP; m.onBeforeCompile = s => { s.uniforms.uMo = cl.on; s.uniforms.uMu = cl.m; s.uniforms.uK = cl.k; s.uniforms.uN = { value: nor }; s.uniforms.uL = uL; if (o.temps) s.uniforms.uT = o.temps; if (o.map2) { s.uniforms.uM2 = { value: o.map2 }; s.uniforms.uN2 = { value: o.nor2 }; s.uniforms.uM3 = { value: o.map3 }; s.uniforms.uN3 = { value: o.nor3 }; }
+  const m = new T.MeshBasicMaterial({ map, vertexColors: true, alphaTest: o.alpha || 0, side: o.side || T.FrontSide }); const cl = CLIP, fx = FEUX; m.onBeforeCompile = s => { if (fx) { s.uniforms.uFp = fx.p; s.uniforms.uFc = fx.c; } s.uniforms.uMo = cl.on; s.uniforms.uMu = cl.m; s.uniforms.uK = cl.k; s.uniforms.uN = { value: nor }; s.uniforms.uL = uL; if (o.temps) s.uniforms.uT = o.temps; if (o.map2) { s.uniforms.uM2 = { value: o.map2 }; s.uniforms.uN2 = { value: o.nor2 }; s.uniforms.uM3 = { value: o.map3 }; s.uniforms.uN3 = { value: o.nor3 }; }
     s.vertexShader = `varying vec3 vP,vNo;${o.map2 ? 'attribute vec2 mel;varying vec2 vM;' : ''}${o.temps ? 'uniform float uT;' : ''}\n` + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
 ${o.map2 ? 'vM=mel;' : ''}mat4 mI=mat4(1.);\n#ifdef USE_INSTANCING\nmI=instanceMatrix;\n#endif\n${o.temps ? 'vec3 ip=mI[3].xyz;float vv=sin(uT*1.3+ip.x*.6+position.x)+.6*sin(uT*2.7+ip.z+position.y*2.);transformed.xz+=vv*' + o.amp + '*max(0.,position.y+' + (o.base || '0.') + ');' : ''}vec4 wp=modelMatrix*mI*vec4(transformed,1.);vP=wp.xyz;vNo=mat3(modelMatrix)*mat3(mI)*normal;`);
-    s.fragmentShader = `varying vec3 vP,vNo;uniform float uMo,uK;uniform vec4 uMu[5];uniform sampler2D uN;uniform vec3 uL;${o.map2 ? 'uniform sampler2D uM2,uN2,uM3,uN3;varying vec2 vM;' : ''}\n` + s.fragmentShader.replace('#include <map_fragment>', `if(uMo>.5){bool ok=false;for(int i=0;i<5;i++)ok=ok||dot(vP.xz,uMu[i].xz)+uMu[i].w<0.;if(!ok)discard;}vec4 te=texture2D(map,vMapUv);vec3 nt=texture2D(uN,vMapUv).xyz;
+    s.fragmentShader = `varying vec3 vP,vNo;uniform float uMo,uK;uniform vec4 uMu[5];uniform sampler2D uN;uniform vec3 uL;${fx ? `uniform vec4 uFp[${fx.n}];uniform vec3 uFc[${fx.n}];` : ''}${o.map2 ? 'uniform sampler2D uM2,uN2,uM3,uN3;varying vec2 vM;' : ''}\n` + s.fragmentShader.replace('#include <map_fragment>', `if(uMo>.5){bool ok=false;for(int i=0;i<5;i++)ok=ok||dot(vP.xz,uMu[i].xz)+uMu[i].w<0.;if(!ok)discard;}vec4 te=texture2D(map,vMapUv);vec3 nt=texture2D(uN,vMapUv).xyz;
 ${o.map2 ? `float gr=te.g;te.rgb*=.55+1.5*texture2D(map,vMapUv*.13).g;vec3 b=texture2D(uM2,vMapUv*1.1).rgb;float k=smoothstep(.35,.65,vM.x+(b.g-gr)*.8);te.rgb=mix(te.rgb,b,k);nt=mix(nt,texture2D(uN2,vMapUv*1.1).xyz,k);if(vM.y>.01){vec2 q=abs(vNo.x)>abs(vNo.z)?vP.zy:vP.xy;vec3 c=texture2D(uM3,q*.16).rgb*vec3(.42,.47,.36);te.rgb=mix(te.rgb,c,smoothstep(.2,.7,vM.y));nt=mix(nt,texture2D(uN3,q*.16).xyz,smoothstep(.2,.7,vM.y));}` : ''}
 diffuseColor*=te;nt=nt*2.-1.;vec3 N0=normalize(vNo);${o.side ? 'if(!gl_FrontFacing)N0=-N0;' : ''}vec3 p1=dFdx(vP),p2=dFdy(vP);vec2 t1=dFdx(vMapUv),t2=dFdy(vMapUv);vec3 q1=cross(p2,N0),q2=cross(N0,p1);vec3 Tg=q1*t1.x+q2*t2.x,Bg=q1*t1.y+q2*t2.y;float iv=inversesqrt(max(max(dot(Tg,Tg),dot(Bg,Bg)),1e-12));vec3 N1=normalize(Tg*iv*nt.x*${o.f || '1.4'}+Bg*iv*nt.y*${o.f || '1.4'}+N0*max(nt.z,.3));
-vec3 Ve=normalize(cameraPosition-vP);float a0=max(0.,dot(N0,uL))*.7+.3+.2*N0.y,a1=max(0.,dot(N1,uL))*.7+.3+.2*N1.y;float rel=clamp((a1+.12)/(a0+.12),.25,2.4)*(.62+.38*max(0.,dot(N1,Ve))/max(.25,dot(N0,Ve)));`).replace('#include <color_fragment>', `vec3 lum=vColor.rgb;diffuseColor.rgb*=vColor.rgb;diffuseColor.rgb*=rel;float sp=pow(max(0.,dot(N1,normalize(uL+Ve))),36.);diffuseColor.rgb+=lum*sp*${o.brille || '.22'};diffuseColor.rgb*=uK;`); }; m.customProgramCacheKey = () => 'decor' + JSON.stringify([o.f, o.brille, !!o.map2, o.amp, o.base, !!o.side]); return m;
+vec3 Ve=normalize(cameraPosition-vP);float a0=max(0.,dot(N0,uL))*.7+.3+.2*N0.y,a1=max(0.,dot(N1,uL))*.7+.3+.2*N1.y;float rel=clamp((a1+.12)/(a0+.12),.25,2.4)*(.62+.38*max(0.,dot(N1,Ve))/max(.25,dot(N0,Ve)));`).replace('#include <color_fragment>', `${fx ? `vec3 dy=vec3(0.);for(int i=0;i<${fx.n};i++){vec3 q=uFp[i].xyz-vP;float d2=dot(q,q),R=uFp[i].w;if(d2<R*R){float d=sqrt(d2)+.01,k=1.-d/R;dy+=uFc[i]*k*k*max(.14,dot(N1,q/d)*.85+.15)*3./(1.+d2*.12);}}dy*=diffuseColor.rgb*1.7;` : ''}vec3 lum=vColor.rgb;diffuseColor.rgb*=vColor.rgb;diffuseColor.rgb*=rel;float sp=pow(max(0.,dot(N1,normalize(uL+Ve))),36.);diffuseColor.rgb+=lum*sp*${o.brille || '.22'};${fx ? 'diffuseColor.rgb+=dy;' : ''}diffuseColor.rgb*=uK;`); }; m.customProgramCacheKey = () => 'decor' + JSON.stringify([o.f, o.brille, !!o.map2, o.amp, o.base, !!o.side, fx?.n]); return m;
 }
 const TEINTE = { ecorce: [.25, 2.1], corde: [.35, 1.9], bois: [.22, 1.7], pierre: [.2, 1.9], chaume: [.2, 1.5], beton: [.25, 1.25], falaise: [.15, 1.15], rouille: [.3, .7], sang: [1, 1], betonsol: [.2, 1.2] };
 
@@ -127,7 +140,7 @@ export async function preparer() {
   const n = ['terre', 'chemin', 'ecorce', 'falaise', 'pierre', 'bois', 'chaume', 'beton', 'betonsol', 'rouille'], o = ['fougere', 'calathea', 'anthurium', 'arbuste', 'pachira', 'roc1', 'roc2', 'roc3', 'roc4', 'souche', 'tronc', 'racines', 'caisse', 'cagette', 'lanterne', 'chimie', 'microscope', 'lampe', 'fauteuil', 'soins', 'baril'];
   await Promise.all([...n.map(async k => { [TEX[k], TEX[k + '_n']] = await Promise.all([tex(`t_${k}_d.webp`, true, true), tex(`t_${k}_n.webp`, false, true)]); }), ...o.map(async k => { OBJETS[k] = await objet(k); }), tex('feuilles.webp').then(t => TEX.feuilles = t), tex('ciel.webp').then(t => { t.wrapS = T.RepeatWrapping; TEX.ciel = t; })]); TEX.corde = TEX.chaume; TEX.corde_n = TEX.chaume_n; TEX.sang = TEX.betonsol; TEX.sang_n = TEX.betonsol_n; TEX.halo = halo();
 }
-export function atelier(scene, nuit) {
+export function atelier(scene, nuit, fx = null) { FEUX = fx;
   const lots = {}, lampes = [], flammes = [], poses = {}, G = new T.Group(), clip = CLIP = clips(); scene.add(G); G.clip = clip;
   const M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), U = V(1, 1, 1);
   function mettre(lot, g, x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) { M4.compose(V(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), typeof s === 'number' ? V(s, s, s) : s); g.applyMatrix4(M4); if (g.index) g = g.toNonIndexed(); (lots[lot] ||= []).push(g); return g; }
@@ -148,7 +161,7 @@ export function atelier(scene, nuit) {
 
   /* ---- lumière précalculée ---- */
   const dansOmbre = (x, y, z) => { if (!nuit) return 1; for (let t = .35; t < 16; t += .62) { const a = x + LUNE.x * t, b = y + LUNE.y * t, c = z + LUNE.z * t, l = cases.get(Math.floor(a / C) * 1000 + Math.floor(c / C)); if (l) for (const p of l) if (p.t === 2 ? (a - p.x) ** 2 + (b - p.y) ** 2 + (c - p.z) ** 2 < p.r * p.r : !p.liane && dist(p, a, b, c) < 0) return p.t === 2 ? .3 : .08; } return 1; };
-  const LUM = new T.Color('#a9cdf5').multiplyScalar(nuit ? 1.7 : 0), CIEL = new T.Color(nuit ? '#46708c' : '#39443f').multiplyScalar(nuit ? .62 : .5), BAS = new T.Color(nuit ? '#24352c' : '#20261f').multiplyScalar(.6), nn = V();
+  const LUM = new T.Color('#a9cdf5').multiplyScalar(nuit ? 1.7 * nuit : 0), CIEL = new T.Color(nuit ? '#46708c' : '#39443f').multiplyScalar(nuit ? .62 * nuit : .5), BAS = new T.Color(nuit ? '#24352c' : '#20261f').multiplyScalar(.6), nn = V();
   function eclairer(g, memo = new Map()) {
     const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, s = c.array;
     for (let i = 0; i < p.count; i++) {
@@ -165,9 +178,23 @@ export function atelier(scene, nuit) {
       eclairer(g); const m = new T.Mesh(g, o ? matDecor(o.d, o.n, { brille: '.3' }) : k === 'terre' ? matDecor(TEX.terre, TEX.terre_n, { map2: TEX.chemin, nor2: TEX.chemin_n, map3: TEX.falaise, nor3: TEX.falaise_n, f: '1.7', brille: '.08' }) : matDecor(TEX[k], TEX[k + '_n'], { brille: k === 'sang' ? '3.' : k === 'falaise' ? '.06' : k === 'betonsol' ? '.8' : '.25' })); m.matrixAutoUpdate = false; G.add(m);
     }
   }
-  return { G, lots, lampes, flammes, mettre, peindre, bloc, corde, lampe, feuillage, touffe, placer, mur, finir, dansOmbre, eclairer, V, M4, Q, E, U };
+  /** pièce qui bougera : géométries autour de l'origine, éclairées comme si elles étaient en p ; rend un maillage à part */
+  function piece(lot, l, p) { const g = mergeGeometries(l.map(q => { q = q.index ? q.toNonIndexed() : q; for (const a of Object.keys(q.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(a)) q.deleteAttribute(a); return q; })), te = TEINTE[lot], c = g.attributes.color.array; if (te) for (let i = 0; i < c.length; i += 3) { const L = Math.max(.012, c[i] * .3 + c[i + 1] * .59 + c[i + 2] * .11), v = te[1] * clamp(Math.pow(L / .14, .45), .45, 1.5); for (let j = 0; j < 3; j++) c[i + j] = (1 + (c[i + j] / L - 1) * te[0]) * v; } g.translate(p.x, p.y, p.z); eclairer(g); g.translate(-p.x, -p.y, -p.z); const m = new T.Mesh(g, matDecor(TEX[lot], TEX[lot + '_n'], { brille: '.25' })); m.position.copy(p); G.add(m); return m; }
+  return { fx, piece, G, lots, lampes, flammes, mettre, peindre, bloc, corde, lampe, feuillage, touffe, placer, mur, finir, dansOmbre, eclairer, V, M4, Q, E, U };
 }
 
+/** découpe un gros maillage en carreaux de c mètres : ceux qu'on ne regarde pas ne sont pas dessinés */
+export function tuiles(m, c = 16, min = 3000) {
+  let g = m.geometry; if (g.index) g = g.toNonIndexed(); const p = g.attributes.position.array, n = p.length / 9; if (n < min) return [m];
+  const cle = new Map(), id = new Uint16Array(n), nb = []; for (let i = 0, k = 0; i < n; i++, k += 9) { const q = Math.floor((p[k] + p[k + 3] + p[k + 6]) / 3 / c) * 1000 + Math.floor((p[k + 2] + p[k + 5] + p[k + 8]) / 3 / c); let e = cle.get(q); if (e === undefined) { cle.set(q, e = nb.length); nb.push(0); } id[i] = e; nb[e]++; }
+  const o = nb.map(v => { const h = new T.BufferGeometry(); for (const a in g.attributes) { const s = g.attributes[a]; h.setAttribute(a, new T.BufferAttribute(new s.array.constructor(v * 3 * s.itemSize), s.itemSize, s.normalized)); } return h; });
+  for (const a in g.attributes) { const s = g.attributes[a], b = s.itemSize * 3, A = s.array, w = nb.map(() => 0), D = o.map(h => h.attributes[a].array); for (let i = 0, k = 0; i < n; i++) { const e = id[i], d = D[e]; let j = w[e]; const f = k + b; while (k < f) d[j++] = A[k++]; w[e] = j; } }
+  const P = m.parent, l = o.map(h => { const q = new T.Mesh(h, m.material); q.matrixAutoUpdate = m.matrixAutoUpdate; q.renderOrder = m.renderOrder; h.computeBoundingSphere(); P?.add(q); return q; }); m.removeFromParent(); m.geometry.dispose(); return l;
+}
+
+/** panneau tourné vers l'œil, et la matière des flammes */
+export const pan = (coul, sub) => `mat4 m=instanceMatrix;vec3 c=(modelMatrix*vec4(m[3].xyz,1.)).xyz;vec3 f=cameraPosition-c;f.y=0.;f=normalize(f+1e-4);vec3 r=vec3(f.z,0.,-f.x);float s=length(m[1].xyz);vec3 w=c+r*position.x*s+vec3(0.,1.,0.)*position.y*s*${sub};`;
+export const matFlamme = temps => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uT: temps }, vertexShader: `varying vec2 u;varying float g;void main(){${pan('', '1.5')}u=uv;g=c.x*3.+c.z;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`, fragmentShader: `varying vec2 u;varying float g;uniform float uT;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){vec2 p=u*2.-1.;float b=n(vec2(p.x*2.5+g,p.y*2.-uT*3.2))*.65+n(vec2(p.x*6.,p.y*4.-uT*5.+g))*.35;p.x+=(b-.5)*.7*u.y;float r=length(vec2(p.x*(1.2+u.y*1.6),p.y*.85+.25));float a=smoothstep(.85,.1,r+b*.45*u.y);vec3 c=mix(vec3(1.,.22,.02),vec3(1.,.85,.35),smoothstep(.25,.95,a));gl_FragColor=vec4(c*a*1.6,a);}` });
 export function construire(scene) {
   aller('jungle'); const at = atelier(scene, true), { G, lots, lampes, flammes, mettre, peindre, bloc, corde, lampe, feuillage, touffe, placer, mur, finir, dansOmbre, M4, Q, E, U } = at, tx = TEX;
   /* arbres */
@@ -257,8 +284,8 @@ export function construire(scene) {
   G.add(faireCiel()); airForet(at, temps, { sol, R: 34, rais: 13, feuilles: 60, caps, libre: (x, z) => Math.hypot(x, z) > 5 && Math.hypot(x - ETANG.x, z - ETANG.z) > 7 && !(Math.abs(x) < 10 && z < -26) });
 
   /* flammes, halos, lucioles, eau */
-  const quad = new T.PlaneGeometry(1, 1), pan = (coul, sub) => `mat4 m=instanceMatrix;vec3 c=(modelMatrix*vec4(m[3].xyz,1.)).xyz;vec3 f=cameraPosition-c;f.y=0.;f=normalize(f+1e-4);vec3 r=vec3(f.z,0.,-f.x);float s=length(m[1].xyz);vec3 w=c+r*position.x*s+vec3(0.,1.,0.)*position.y*s*${sub};`;
-  const matF = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uT: temps }, vertexShader: `varying vec2 u;varying float g;void main(){${pan('', '1.5')}u=uv;g=c.x*3.+c.z;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`, fragmentShader: `varying vec2 u;varying float g;uniform float uT;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){vec2 p=u*2.-1.;float b=n(vec2(p.x*2.5+g,p.y*2.-uT*3.2))*.65+n(vec2(p.x*6.,p.y*4.-uT*5.+g))*.35;p.x+=(b-.5)*.7*u.y;float r=length(vec2(p.x*(1.2+u.y*1.6),p.y*.85+.25));float a=smoothstep(.85,.1,r+b*.45*u.y);vec3 c=mix(vec3(1.,.22,.02),vec3(1.,.85,.35),smoothstep(.25,.95,a));gl_FragColor=vec4(c*a*1.6,a);}` });
+  const quad = new T.PlaneGeometry(1, 1);
+  const matF = matFlamme(temps);
   const mf = new T.InstancedMesh(quad, matF, flammes.length); flammes.forEach((f, i) => { const s = i === flammes.findIndex(o => o.x === 0 && o.z === 0) ? 1.35 : .5; mf.setMatrixAt(i, M4.makeScale(s, s, s).setPosition(f.x, f.y + s * .25, f.z)); }); mf.frustumCulled = false; mf.renderOrder = 5; G.add(mf);
   const matH = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: tx.halo }, uT: temps }, vertexShader: `varying vec2 u;varying vec3 k;uniform float uT;void main(){${pan('', '1.')}u=uv;k=instanceColor*(.85+.15*sin(uT*9.+c.x*5.)*sin(uT*6.3+c.z));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`, fragmentShader: 'varying vec2 u;varying vec3 k;uniform sampler2D t;void main(){gl_FragColor=vec4(k*texture2D(t,u).a*.3,1.);}' });
   const mh = new T.InstancedMesh(quad, matH, lampes.length); lampes.forEach((f, i) => { const s = f.r * .38; mh.setMatrixAt(i, M4.makeScale(s, s, s).setPosition(f.x, f.y, f.z)); mh.setColorAt(i, f.c); }); mh.frustumCulled = false; mh.renderOrder = 6; G.add(mh);
@@ -286,6 +313,6 @@ export function vegetal(at, temps, o) { const { G, lampes, feuillage, dansOmbre,
   /* plantes scannées */
   function semer(nom, n, dmin, dmax, s0, s1, amp = .05) { const q = OBJETS[nom], g0 = q[0].geo; g0.computeBoundingBox(); const ce = g0.boundingBox.getCenter(V()), S = Array.from({ length: 6 }, () => []); for (let i = 0, t = 0; i < n && t < n * 9; t++) { const a = entre(0, 6.283), d = dmin + Math.sqrt(alea()) * (dmax - dmin), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!o.libre(x, z)) continue; S[Math.min(5, Math.floor((Math.atan2(z, x) + Math.PI) / 6.2832 * 6))].push([x, z, a * 9, entre(s0, s1)]); i++; }
     for (const p_ of q) { const g = p_.geo.clone().translate(-ce.x, 0, -ce.z), k = g.attributes.position.count, c = new Float32Array(k * 3), h = g0.boundingBox.max.y; for (let i = 0; i < k; i++) c.fill(.5 + .75 * clamp(g.attributes.position.getY(i) / h, 0, 1), i * 3, i * 3 + 3); g.setAttribute('color', new T.BufferAttribute(c, 3)); const no = g.attributes.normal, f = new Float32Array(k * 3); for (let i = 0; i < k * 3; i++) f[i] = no.array[i] / 127; g.setAttribute('normal', new T.BufferAttribute(f, 3)); const mat = matDecor(p_.d, p_.n, { side: T.DoubleSide, temps, amp, brille: '.35', f: '1.' }), cc = new T.Color(); for (const l of S) if (l.length) { const m = new T.InstancedMesh(g, mat, l.length); l.forEach(([x, z, r, s], i) => { const y = sol(x, z); m.setMatrixAt(i, M4.compose(V(x, y - .03, z), Q.setFromEuler(E.set(0, r, 0)), V(s, s, s))); cc.setRGB(.8, .95, 1).multiplyScalar(.55 + 1.15 * dansOmbre(x, y + .4, z)); m.setColorAt(i, lueur(cc, x, y + .3, z, 1.1)); }); m.computeBoundingSphere(); G.add(m); } } }
-  CLIP = G.clip; return semer;
+  CLIP = G.clip; FEUX = at.fx; return semer;
 }
 export const dens = LEGER ? .5 : 1;

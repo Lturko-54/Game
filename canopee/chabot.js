@@ -5,11 +5,11 @@ import { nav, caseDe, centre, Route, droit, hasardPres } from './nav.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random();
 /** réglages par difficulté : ouïe, vitesse de chasse, patience, temps avant d'arracher */
 export const REGL = [{ ou: .78, ch: 3.7, en: 2.3, ro: 1.25, mem: 1.5, arr: 1.5, eff: 1.1, besoin: 0, vies: 3, fei: .4 }, { ou: 1, ch: 4.7, en: 2.8, ro: 1.55, mem: 2.4, arr: 1.15, eff: 1.8, besoin: 1, vies: 3, fei: .55 }, { ou: 1.28, ch: 5.6, en: 3.4, ro: 1.9, mem: 3.6, arr: .85, eff: 2.7, besoin: 2, vies: 2, fei: .7 }];
-export const ETATS = ['absent', 'rode', 'ecoute', 'enquete', 'fouille', 'chasse', 'capture', 'sonne', 'tend', 'lance', 'fatigue', 'mange'];
+export const ETATS = ['absent', 'rode', 'ecoute', 'enquete', 'fouille', 'chasse', 'capture', 'sonne', 'tend', 'lance', 'fatigue', 'mange', 'fuit'];
 export const B = { et: 'absent', t: 0, p: V(), u: V(0, 1, 0), f: V(0, 0, -1), v: 0, but: V(), l: [], i: 0, r: null, soup: 0, pr: null, vus: {}, imm: {}, R: REGL[0], colere: 0, regard: V(), clic: 0 };
 let N = null; const a0 = V(), b0 = V(), c0 = V();
 const etat = (e, o = {}) => { if (B.et !== e || o.re) { B.et = e; B.t = 0; B.ev?.({ e, ...o }); } };
-export function naitre(zone, p, diff, ev) { N = nav(zone); B.genre = 'gorille'; B.R = REGL[diff] || REGL[0]; B.ev = ev; B.soup = 0; B.l = []; B.r = null; B.pr = null; B.vus = {}; B.colere = 0; B.menace = 0; B.loin = 0; B.ecT = al(9, 14); B.fe = null; B.muet = 0; B.h = 0; B.feT = al(25, 40); B.jeT = al(35, 60); const k = caseDe(N, p); if (k >= 0) centre(N, k, B.p); B.u.set(0, 1, 0); B.dern = null; etat('rode', { re: 1 }); }
+export function naitre(zone, p, diff, ev) { N = nav(zone); B.fuit = 0; B.genre = 'gorille'; B.R = REGL[diff] || REGL[0]; B.ev = ev; B.soup = 0; B.l = []; B.r = null; B.pr = null; B.vus = {}; B.colere = 0; B.menace = 0; B.loin = 0; B.ecT = al(9, 14); B.fe = null; B.muet = 0; B.h = 0; B.feT = al(25, 40); B.jeT = al(35, 60); const k = caseDe(N, p); if (k >= 0) centre(N, k, B.p); B.u.set(0, 1, 0); B.dern = null; etat('rode', { re: 1 }); }
 export const absent = () => { B.et = 'absent'; B.r = null; };
 function aller_(p, cout) { const a = caseDe(N, B.p, 4), b = caseDe(N, p, 8); if (a < 0 || b < 0) return false; B.r = new Route(N, a, b, cout); B.but.copy(p); return true; }
 /* ---------- ses ruses ---------- */
@@ -26,8 +26,8 @@ function feinte(dt, viv) {
 function appat(viv) { const l = viv.filter(j => { const d = j.p.distanceTo(B.p); return d > 5 && d < 18; }), j = l[Math.random() * l.length | 0]; if (!j) return; let m = -9, q = null; for (let i = 0; i < 16; i++) { const k = hasardPres(N, j.p, 5, 11, .95); if (k < 0) continue; const c = centre(N, k), v = c.distanceTo(B.p) - j.p.distanceTo(B.p); if (v > m) { m = v; q = c; } } if (q && m > 1) B.ev?.({ e: 'jet', q: [q.x, q.y, q.z].map(x => Math.round(x * 100) / 100) }); }
 /** un bruit est arrivé à ses oreilles ? n = {p, r (portée en mètres), id, y (genre)} */
 export function entendre(n) {
-  if (B.et === 'absent' || B.et === 'capture' || B.et === 'sonne' || !N) return 0; let d = B.p.distanceTo(n.p); a0.subVectors(n.p, B.p); const L = a0.length(); if (L > 1.2 && rayon(B.p, a0.divideScalar(L), L) < L - .7) d *= 1.5; const R = n.r * B.R.ou * (B.et === 'ecoute' ? 1.25 : 1); if (d > R) return 0;
-  const c = 1 - d / R, er = (1 - c) * 3.4 + .25, e = V(n.p.x + al(-er, er), n.p.y + al(-er, er) * .25, n.p.z + al(-er, er)), pri = c * n.r; B.soup += c * .8 + .12; B.regard.copy(n.p); if (B.et === 'chasse') { if (n.id !== undefined || pri > 5) { B.dern = e; B.silence = 0; if (!B.r && (!B.lr || e.distanceTo(B.but) > 1)) aller_(e, [1, 1.1, 1.1]); } return c; }
+  if (B.et === 'absent' || B.et === 'capture' || B.et === 'sonne' || B.fuit || !N) return 0; let d = B.p.distanceTo(n.p); a0.subVectors(n.p, B.p); const L = a0.length(); if (L > 1.2 && rayon(B.p, a0.divideScalar(L), L) < L - .7) d *= 1.5; const R = n.r * B.R.ou * (B.et === 'ecoute' ? 1.25 : 1); if (d > R) return 0;
+  const c = 1 - d / R, er = (1 - c) * 3.4 + .25, e = V(n.p.x + al(-er, er), n.p.y + al(-er, er) * .25, n.p.z + al(-er, er)), pri = n.pri ?? c * n.r; B.soup += c * .8 + .12; B.regard.copy(n.p); if (B.et === 'chasse') { if (n.id !== undefined || pri > 5) { B.dern = e; B.silence = 0; if (!B.r && (!B.lr || e.distanceTo(B.but) > 1)) aller_(e, [1, 1.1, 1.1]); } return c; }
   if ((B.soup > 1.05 || c > .58 && n.r > 5) && n.id !== undefined) { B.dern = e; B.silence = 0; B.chasses = (B.chasses || 0) + 1; aller_(e, [1, 1.1, 1.1]); etat('chasse', { ruse: finFeinte() }); return c; }
   if (B.et === 'enquete' && pri < (B.pri || 0) * .8) return c; B.pri = pri; B.dern = e; aller_(e, [1, 1.2, 1.2]); const ru = finFeinte(); if (B.et !== 'enquete') etat('enquete', { ruse: ru }); return c;
 }
@@ -48,12 +48,15 @@ export function penser(dt, J, saisir) {
     case 'chasse': vit = R.ch * (1 + B.colere) * Math.min(1, .35 + B.t * .9); B.silence += dt; if (B.dern && B.dern.distanceTo(B.but) > .9 && !B.r) aller_(B.dern, [1, 1.1, 1.1]); if (arrive && B.silence > .5 || B.silence > R.mem + 2.6) { B.f0 = 0; etat('fouille', { rate: 1 }); B.ecT = 4; } break;
     case 'sonne': if (B.t > 2.4) { etat('fouille'); B.dern = B.p.clone(); } break;
     case 'capture': return;
+    case 'fuit': vit = Math.min(6.2, 2 + B.t * 3); if (arrive && B.t > .6 || B.t > 16) { absent(); return; } break;
   }
   /* il frôle quelqu'un : bouger, c'est se faire prendre ; immobile, il faut qu'il marche dessus */
-  if (B.et !== 'sonne') for (const j of viv) { b0.copy(j.p); b0.y -= .22; const d = b0.distanceTo(B.p), L = Math.max(.01, d); if ((d < 1.55 && (j.v > .4 || B.et === 'chasse') || d < .98) && !((B.imm[j.id] || 0) > B.h) && rayon(B.p, a0.subVectors(b0, B.p).divideScalar(L), L) > L - .55) { B.pr = { id: j.id, t: 0, n: 0 }; B.l = []; B.r = null; B.f.copy(a0).setY(0).normalize(); etat('capture', { id: j.id, ruse: finFeinte() }); saisir(j.id); return; } }
+  if (B.et !== 'sonne' && !B.fuit) for (const j of viv) { b0.copy(j.p); b0.y -= .22; const d = b0.distanceTo(B.p), L = Math.max(.01, d); if ((d < 1.55 && (j.v > .4 || B.et === 'chasse') || d < .98) && !((B.imm[j.id] || 0) > B.h) && rayon(B.p, a0.subVectors(b0, B.p).divideScalar(L), L) > L - .55) { B.pr = { id: j.id, t: 0, n: 0 }; B.l = []; B.r = null; B.f.copy(a0).setY(0).normalize(); etat('capture', { id: j.id, ruse: finFeinte() }); saisir(j.id); return; } }
   if (B.i < B.l.length && vit > 0) { let m = vit * dt; while (m > 0 && B.i < B.l.length) { let i = B.i; while (i + 1 < B.l.length && i < B.i + 9 && droit(N, B.p, centre(N, B.l[i + 1], c0))) i++; B.i = i; centre(N, B.l[i], c0); const d = c0.distanceTo(B.p); if (d < .02) { B.i++; continue; } const k = Math.min(1, m / d); a0.subVectors(c0, B.p); if (a0.lengthSq() > 1e-6) B.f.lerp(b0.copy(a0).normalize(), Math.min(1, dt * 7)); B.p.addScaledVector(a0, k); m -= d; if (k >= 1) B.i++; } }
   dressage(B.p, caseDe(N, B.p, 1), a0); if (B.u.dot(a0) < -.9) B.u.addScaledVector(B.f, .2); B.u.lerp(a0, Math.min(1, dt * 6)).normalize(); B.f.addScaledVector(B.u, -B.f.dot(B.u)); if (B.f.lengthSq() < .01) B.f.set(-B.u.z, .01, B.u.x); B.f.normalize(); B.v = vit;
 }
+/** il s'enfuit vers p et disparaît */
+export function fuir(p) { aller_(p, [1, 1.1, 1.1]); B.fuit = 1; etat('fuit'); }
 /** relâché de force */
 export function lacherPrise(secoue) { if (B.et !== 'capture') return; const id = B.pr?.id; B.imm[id] = B.h + 5; B.pr = null; B.soup = 0; B.dern = null; if (secoue) etat('sonne'); else { etat('rode'); B.l = []; B.loin = 10; B.ecT = 9; } }
 /* ================= le corps, chez chacun ================= */

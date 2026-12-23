@@ -1,11 +1,13 @@
 // Hard Monkey — par où passe le monstre : sols, murs, plafonds et conduits, en cases d'un demi-mètre
 import * as T from './lib/three.module.js';
-import { aller, lieu, distance, normale, rayon } from './monde.js';
+import { aller, lieu, distance, normale, rayon, RIV } from './monde.js';
 const C = .5, NAV = {}, B = new URL('mod/', import.meta.url).href;
 /** limites de chaque lieu : x0, y0, z0, x1, y1, z1 */
-export const BORNES = { couloirs: [-32, -1, -32, 32, 6.5, 32], complexe: [-24.3, -.5, -22.3, 24.3, 6.6, 22.3], ecole: [-38, 0, -17, 20, 7, 20], arene: [-26, -2, -26, 26, 15, 26], labo: [-20, 0, -38, 20, 3.5, 6] };
+export const BORNES = { couloirs: [-32, -1, -32, 32, 6.5, 32], complexe: [-24.3, -.5, -22.3, 24.3, 6.6, 22.3], ecole: [-38, 0, -17, 20, 7, 20], arene: [-26, -2, -26, 26, 15, 26], labo: [-20, 0, -38, 20, 3.5, 6], epave: [-33, -2, -26, 33, 15, 26] };
+/** il ne marche pas sous l'eau */
+const noye = (z, x, y, w) => z === 'epave' && y < RIV.y + .3 && Math.abs(x - RIV.x(w)) < RIV.l(w) + 1.6;
 /** calcule la carte d'un lieu (fait une fois, hors du jeu ; secours si le fichier manque) */
-export function batirNav(z, b = BORNES[z]) { const av = lieu.v, n = [0, 1, 2].map(i => Math.ceil((b[i + 3] - b[i]) / C)), t = new Uint8Array(n[0] * n[1] * n[2]), o = new T.Vector3(); aller(z); let k = 0; for (let j = 0; j < n[1]; j++) for (let l = 0; l < n[2]; l++) for (let i = 0; i < n[0]; i++, k++) { const x = b[0] + (i + .5) * C, y = b[1] + (j + .5) * C, w = b[2] + (l + .5) * C, d = distance(x, y, w); if (d < .26 || d > .98) continue; normale(x, y, w, o); t[k] = o.y > .6 ? 1 : o.y < -.6 ? 3 : 2; } aller(av); return NAV[z] = garder(z, t, n, b); }
+export function batirNav(z, b = BORNES[z]) { const av = lieu.v, n = [0, 1, 2].map(i => Math.ceil((b[i + 3] - b[i]) / C)), t = new Uint8Array(n[0] * n[1] * n[2]), o = new T.Vector3(); aller(z); let k = 0; for (let j = 0; j < n[1]; j++) for (let l = 0; l < n[2]; l++) for (let i = 0; i < n[0]; i++, k++) { const x = b[0] + (i + .5) * C, y = b[1] + (j + .5) * C, w = b[2] + (l + .5) * C, d = distance(x, y, w); if (d < .26 || d > .98 || noye(z, x, y, w)) continue; normale(x, y, w, o); t[k] = o.y > .6 ? 1 : o.y < -.6 ? 3 : 2; } aller(av); return NAV[z] = garder(z, t, n, b); }
 /* on ne garde que le plus grand ensemble relié : jamais de monstre coincé dans un recoin */
 function garder(z, t, n, b) { const N = t.length, id = new Int32Array(N), q = new Int32Array(N), dx = [1, -1, n[0], -n[0], n[0] * n[2], -n[0] * n[2]]; let c = 0, best = 0, bn = 0; for (let s = 0; s < N; s++) if (t[s] && !id[s]) { c++; let a = 0, e = 0; q[e++] = s; id[s] = c; while (a < e) { const u = q[a++], i = u % n[0], l = (u / n[0] | 0) % n[2]; for (let d = 0; d < 6; d++) { if (d === 0 && i === n[0] - 1 || d === 1 && !i || d === 2 && l === n[2] - 1 || d === 3 && !l) continue; const v = u + dx[d]; if (v >= 0 && v < N && t[v] && !id[v]) { id[v] = c; q[e++] = v; } } } if (e > bn) { bn = e; best = c; } } for (let s = 0; s < N; s++) if (id[s] !== best) t[s] = 0; return { t, n, b, nb: bn, g: new Float32Array(N), p: new Int32Array(N), v: new Uint32Array(N), f: new Uint32Array(N), s: 0 }; }
 /** la carte de ceux qui marchent : les cases à hauteur de bassin au-dessus d'un sol, reliées entre elles */

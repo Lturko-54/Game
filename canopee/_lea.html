@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}</style><script type=module>
+import * as T from './lib/three.module.js';import{RoomEnvironment}from'./lib/RoomEnvironment.js';import{Lea}from'./lea.js';
+const R=new T.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;document.body.append(R.domElement);const S=new T.Scene(),c=new T.PerspectiveCamera(42,innerWidth/innerHeight,.05,100);S.background=new T.Color('#1c2326');S.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.35;
+const he=new T.HemisphereLight('#a8c4e8','#3a3a2a',1.6),lu=new T.DirectionalLight('#fff0dc',2.2);lu.position.set(2,3,4);S.add(he,lu);const so=new T.Mesh(new T.PlaneGeometry(4,4).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#4a4438'}));S.add(so);
+const l=new Lea(S);await l.charger();l.g.visible=true;window.l=l;window.T=T;
+window.vue=(cx,cy,cz,tx,ty,tz,o={})=>{l.pose=o.pose||'prise';l.k=l.pose==='libre'?1:0;l.geste=l.gA=o.g||'';l.kg=o.g?1:0;l.cible=0;const ci=o.cible?new T.Vector3(...o.cible):null;for(let i=0;i<60;i++)l.animer(1/30,2+i/30,{bouche:o.b||0,danger:o.d||0,cible:ci,yeux:o.y||0});c.position.set(cx,cy,cz);c.lookAt(tx,ty,tz);R.render(S,c)};window.pret=1;
+</script>
