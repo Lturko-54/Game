@@ -3,10 +3,10 @@ import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { N, diffuser, hote } from './reseau.js';
 import { ARMES } from './persos.js';
-import { BITS } from './chair.js';
+import { BITS, PAR } from './chair.js';
 import { segZ, secouer, osVivants } from './mouv.js';
 import { FER, AX, TR, tourne, caler, ranger, prevenir, partir } from './poigne.js';
-import { testerZ, frapperZ, osCorps, CORPS, MORTS } from './zombis.js';
+import { testerZ, frapperZ, osCorps, CORPS, MORTS, planNet } from './zombis.js';
 import { toucherCorps, frapperCorps, corpsJ } from './corps.js';
 import { gicler, goutter, jet } from './sang.js';
 import { P, OPT, ZJ, autres, temps, Rendu, vibrer, listeArmes, degats, salirArme } from './jeu.js';
@@ -17,7 +17,9 @@ const a = V(), b = V(), x = V(), y = V(), v = V(), n = V(), ax = V(), tr = V(), 
 const au = (o, l, s) => s.copy(l).applyQuaternion(o.q).add(o.p), masse = (F, o) => F.m * .55 + (o.g ? .9 : 0) + (o.g2 ? .7 : 0), vibrer2 = (h, o, f, t) => { if (h) vibrer(h, clamp(f, 0, 1), t); if (o.g2) vibrer(o.g2.h, clamp(f * .8, 0, 1), t); };
 const suivi = o => o.cp ||= { a: V(), b: V(), p: V(), q: new T.Quaternion(), t: new Map(), ig: new Map(), z: null };
 const noter = (o, F, C) => { au(o, F.fa, C.a); au(o, F.fb, C.b); C.p.copy(o.p); C.q.copy(o.q); C.z = P.zone; };
-const user = (M, dt) => { for (const [k, t] of M) t > dt ? M.set(k, t - dt) : M.delete(k); };
+const user = (M, dt) => { for (const [k, t] of M) if (t > dt) M.set(k, t - dt); else { M.delete(k); M.os?.delete(k); } };
+/** la lame a traversé ce membre : elle peut encore toucher le reste du corps dans le même geste */
+const traverse = (C, z, os) => { C.ig.os ||= new Map(); if (os < 5 || os === 17) C.ig.os.delete(z); else C.ig.os.set(z, (C.ig.os.get(z) || 0) | BITS[os] | 1 << PAR[os]); };
 /** l'arme revient là où elle était au moment du choc */
 const reculer = (o, C, k) => { if (k >= 1) return; o.p.lerpVectors(C.p, o.p, k); q1.copy(C.q).slerp(o.q, k); o.q.copy(q1); if (o.g) caler(o, 1); };
 /** vitesse du point w de l'arme, par rapport à l'os qu'elle touche */
@@ -44,10 +46,10 @@ function heurter(h, o, F, C, t, k, dt, xr) {
 }
 /** la lame passe, avec plus ou moins de peine ; sans assez de force, elle reste prise dans l'os */
 function trancher(h, o, F, C, t, vc, M, k, xr) {
-  const z = t.z, os = t.p, En = .5 * M * vc * vc, K = En * F.tr / (DUR[os] * Math.max(.8, z.s || 1) ** 2), dir = v.clone().normalize(), pn = V().crossVectors(ax, dir); if (pn.lengthSq() < .05) pn.crossVectors(ax, tr); pn.normalize();
-  frapperZ(z, os, degats(o) * clamp(vc / 5, .25, 1.9), dir, h.i, t.pt, ARMES[o.a].y, 1, { kf: K, pn, im: M * vc }); gicler(t.pt, 12 + En * .5 | 0, dir, 2.8); Son.jouer('coupe', t.pt); if (K > .5 && os !== 1) Son.jouer('os', t.pt); salirArme(h, .14); vibrer2(h, o, .45 + En / 70, 45 + Math.min(80, En));
+  const z = t.z, os = t.p, En = .5 * M * vc * vc, dir = v.clone().normalize(), pn = V().crossVectors(ax, dir); if (pn.lengthSq() < .05) pn.crossVectors(ax, tr); pn.normalize(); const pl = planNet(z, os, t.pt, pn), K = En * F.tr / (DUR[os] * Math.max(.8, z.s || 1) ** 2) * (pl.p ? .35 + .65 * pl.c : .25), gros = os < 3;
+  frapperZ(z, os, degats(o) * clamp(vc / 5, .25, 1.9), dir, h.i, t.pt, ARMES[o.a].y, 1, { kf: K, pl: pl.p, im: M * vc, fe: { n: pl.n, r: clamp(.045 + .05 * K, .05, gros ? .15 : .1), p: clamp(.38 + .5 * K, .35, .97), o: F.co > .8 ? .26 : .17 } }); gicler(t.pt, 12 + En * .5 | 0, dir, 2.8); Son.jouer('coupe', t.pt); if (K > .5 && os !== 1) Son.jouer('os', t.pt); salirArme(h, .14); vibrer2(h, o, .45 + En / 70, 45 + Math.min(80, En));
   const fin = [5, 6, 7, 8, 9, 10, 13, 16].includes(os); if (xr && K < 1 && F.co && z.type !== 'bras' && Math.random() < F.co * (1 - .4 * K) * (fin ? .25 : 1)) { reculer(o, C, k); return planter(h, o, t, 0, M, vc, K); }
-  const perte = K >= 1 ? clamp(.3 / Math.sqrt(K), .1, .3) : .68; o.v.multiplyScalar(1 - perte); o.w.multiplyScalar(1 - perte); o.frein = temps + (K >= 1 ? .05 : .13); C.ig.set(z, .27);
+  const perte = K >= 1 ? clamp(.3 / Math.sqrt(K), .1, .3) : .68; o.v.multiplyScalar(1 - perte); o.w.multiplyScalar(1 - perte); o.frein = temps + (K >= 1 ? .05 : .13); C.ig.set(z, .27); K >= 1 ? traverse(C, z, os) : C.ig.os?.delete(z);
 }
 /** coup de masse, de batte, ou du plat de la lame : ça rebondit */
 function cogner(h, o, F, C, t, vb, M, xr) {
@@ -71,7 +73,7 @@ export function coupsVol(o, dt) {
     x.lerpVectors(C.a, a, i / N_); y.lerpVectors(C.b, b, i / N_); let t = testerZ(x, y, F.fr + .03, 0, C.ig), s = 0; if (!t) { const q = toucherCorps(x, y, F.fr + .03); if (q && !C.ig.has(q.c)) { t = singe(q); s = 1; } } if (!t) { u1.copy(F.a0).applyQuaternion(o.q).add(o.p); t = testerZ(u1, x, .03, 0, C.ig); if (t) t.manche = 1; } if (!t) continue;
     const z = t.z, A = ARMES[o.a]; vitesse(o, t.w, s ? null : z, t.p); lire(o, t); const Lv = v.length(), M = F.m, va = v.dot(ax) / Lv, vt = v.dot(tr) / Lv, dir = v.clone().normalize(); reculer(o, C, i / N_); let mode = -1;
     if (z.type !== 'bras' && Lv > 3) { if (F.es && t.s > .6 && va > .5 && !t.manche) mode = 1; else if (F.tr && F.co >= .4 && vt > .3 && !t.manche) mode = 0; else if ((F.es || F.co) && Lv > 5 && Math.random() < .55) { /* un bon lancer mérite de se planter : la lame finit de se retourner */ mode = F.co >= .6 ? 0 : 1; q1.setFromUnitVectors(mode ? ax : tr, dir); o.q.premultiply(q1); u1.copy(mode ? F.fb : F.fm).applyQuaternion(o.q); o.p.copy(t.pt).sub(u1); t.w.copy(t.pt); t.s = 1; lire(o, t); } }
-    const lame = mode === 0, d = degats(o) * 1.3 * clamp(Lv / 6, .4, 1.8) * (mode < 0 && F.tr ? .3 : 1); if (s) frapperCorps(t.q, d, dir, mode === 1 ? 'estoc' : lame ? A.y : A.contond ? A.y : 'plat'); else if (mode !== 1) frapperZ(z, t.p, d, dir, 1, t.pt, lame ? A.y : A.contond ? A.y : 'plat', 1, { kf: .5 * M * Lv * Lv * F.tr / DUR[t.p], im: M * Lv, pn: V().crossVectors(ax, dir).normalize() });
+    const pl = !s && mode === 0 ? planNet(z, t.p, t.pt, V().crossVectors(ax, dir).normalize()) : null, lame = mode === 0, d = degats(o) * 1.3 * clamp(Lv / 6, .4, 1.8) * (mode < 0 && F.tr ? .3 : 1); if (s) frapperCorps(t.q, d, dir, mode === 1 ? 'estoc' : lame ? A.y : A.contond ? A.y : 'plat'); else if (mode !== 1) frapperZ(z, t.p, d, dir, 1, t.pt, lame ? A.y : A.contond ? A.y : 'plat', 1, { kf: .5 * M * Lv * Lv * F.tr / DUR[t.p] * (pl?.p ? pl.c : .25), im: M * Lv, pl: pl?.p, fe: pl && { n: pl.n, r: .07, p: .8, o: .22 } });
     gicler(t.pt, 14, dir, 2.8); Son.jouer(mode < 0 ? 'choc' : 'coupe', t.pt); if (o.sa) o.sa.value = Math.min(1, o.sa.value + .16);
     if (mode >= 0) { planter(null, o, t, mode, M * 2.2, Lv, .6, d); return noter(o, F, C); }
     C.ig.set(z, .4); const w = v.dot(n); if (w < 0) o.v.addScaledVector(n, -1.3 * w); o.v.multiplyScalar(.55); o.w.multiplyScalar(-.4); prevenir(o); break;
@@ -100,7 +102,7 @@ export function planter(h, o, t, pointe, M, vit, K = .5, deg) {
   if (pointe) { u1.copy(F.pt).applyQuaternion(o.q).add(o.p); const R = t.singe ? .1 : segZ(t.z, t.p, sa, sb) * (t.z.s || 1); let s = 0; if (!t.singe) for (; s < .24; s += .015) if (loin(u2.copy(u1).addScaledVector(ax, -s), sa, sb) >= R) break; if (t.singe) s = clamp(t.e, .01, .1); pl.prof = Math.max(.02, s); pl.but = clamp(.5 * M * vit * vit / (FREIN[t.p] ?? 60), .09, F.es); pl.ec = F.pt.clone(); pl.ow = AX.clone().negate(); E.copy(u1).addScaledVector(ax, -pl.prof); pl.R = R; }
   else { pl.prof = clamp(t.e, .008, .03); pl.but = clamp(.03 + .055 * K, .03, .085); pl.ow = v.clone().normalize().applyQuaternion(q1.copy(o.q).invert()); pl.ow.addScaledVector(AX, -pl.ow.dot(AX)); if (pl.ow.dot(TR) < .3) pl.ow.copy(TR); pl.ow.lerp(TR, .4).normalize().negate(); E.copy(t.w).addScaledVector(u2.copy(pl.ow).applyQuaternion(o.q), pl.prof); pl.ec = E.clone().sub(o.p).applyQuaternion(q1.copy(o.q).invert()).addScaledVector(pl.ow, -pl.prof); }
   pl.lE = E.clone().applyMatrix4(m1.copy(X).invert()); pl.lq = bq.clone().invert().multiply(o.q); o.pl = pl; o.repos = 0; o.t = 0; o.hv = []; o.frein = 0; o.coince = 0;
-  if (pointe) { const d = deg ?? degats(o) * (.6 + 1.2 * pl.but / F.es), c = ax.clone(); if (t.singe) { if (deg === undefined) frapperCorps(t.q, d, c, 'estoc'); } else frapperZ(t.z, t.p, d, c, h ? h.i : 1, E.clone(), 'estoc', 1, { im: M * vit * .7, pn: tr.copy(TR).applyQuaternion(o.q).cross(ax).normalize(), kf: 0 }); gicler(E, 16, c.negate(), 1.8); Son.jouer('coupe', E); Son.jouer('tripes', E); if (h) { salirArme(h, .3); vibrer2(h, o, 1, 90); } } else { Son.jouer('os', E); if (h) vibrer2(h, o, 1, 120); }
+  if (pointe) { const d = deg ?? degats(o) * (.6 + 1.2 * pl.but / F.es), c = ax.clone(); if (t.singe) { if (deg === undefined) frapperCorps(t.q, d, c, 'estoc'); } else frapperZ(t.z, t.p, d, c, h ? h.i : 1, E.clone(), 'estoc', 1, { im: M * vit * .7, kf: 0, fe: { n: planNet(t.z, t.p, E, tr.copy(TR).applyQuaternion(o.q).cross(ax).normalize()).n, r: .036, p: .96, o: .3 } }); gicler(E, 16, c.negate(), 1.8); Son.jouer('coupe', E); Son.jouer('tripes', E); if (h) { salirArme(h, .3); vibrer2(h, o, 1, 90); } } else { Son.jouer('os', E); if (h) vibrer2(h, o, 1, 120); }
   if (!o.g) { o.et = 'plante'; o.v.set(0, 0, 0); o.w.set(0, 0, 0); annoncerPl(o); }
 }
 const l1 = V(), l2 = V(), loin = (p, s, e) => { l1.subVectors(e, s); const k = clamp(l2.subVectors(p, s).dot(l1) / (l1.lengthSq() + 1e-9), 0, 1); return l2.copy(s).addScaledVector(l1, k).distanceTo(p); };
