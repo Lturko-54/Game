@@ -9,6 +9,7 @@ import { preparerSang, preparerOrganes, goutter, gicler, jet, boyau, cordesB, bo
 import { couche } from './labo.js';
 import { evt } from './succes.js';
 import { surCarte, guider, lumiereZ } from './survie.js';
+import { ressort } from './poigne.js';
 import { morvanParle } from './dialogue.js';
 import { P, G, H, S, OPT, autres, ZS, ZJ, monde, temps, nb, hors, meubles, trous, joueurs, blesser, emettre, traiter, gagner, message, dire, choc, vibrer, prendre, lacher, cheminZ, fumee, gBoss, finBoss } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 1000) / 1000;
@@ -131,8 +132,17 @@ function frapperCorps(c, os, d, dir, main, pt, y, ext) { const q = impact(c, os,
 function refaire(c) { const v = c.pan, n = new Pantin({ va: c.va, s: c.s, M: c.M }, c.r, c.cou); n.z = c; c.pan = n; c.M = n.M; n.dort = false; }
 const osCorps = c => { if (c.osc === c.cou && c.osv !== undefined) return c.osv; let b = c.r >= 0 ? BITS[c.r] : (1 << NO) - 1; for (let j = 1; j < 17; j++) if (c.cou >> j & 1 && j !== c.r) b &= ~AUDELA[j]; if (c.bas) b &= ~BITS[1]; c.osc = c.cou; return c.osv = b & ~16; };
 /** prendre un cadavre ou un membre à la main */
-export function tenirCorps(h, c, os) { const i = os ?? (c.r > 4 ? ({ 5: 6, 6: 7, 7: 19, 8: 9, 9: 10, 10: 20, 11: 12, 12: 13, 13: 21, 14: 15, 15: 16, 16: 22 })[c.r] : 18); const o = { k: 'membre', c, i: c.r > 4 ? c.r : i, bout: { 5: 19, 6: 19, 7: 19, 8: 20, 9: 20, 10: 20, 11: 21, 12: 21, 13: 21, 14: 22, 15: 22, 16: 22, 3: 18 }[c.r] ?? 0, p: V(), q: new T.Quaternion(), s: c.s }; if (os !== undefined) o.i = os; c.pris = h; c.t = 0; c.pan.dort = false; c.pan.tenu = { i: o.i, p: h.ext }; h.objet = o; h.neuf = 1; Son.jouer('prise'); return o; }
-export function lacherCorps(o) { o.c.pris = null; o.c.pan.tenu = null; o.c.t = 0; const c = o.c, v = c.pan; for (let k = 0; k < 23; k++) { } }
+const POIDS = { 3: 4.5, 5: 3.2, 8: 3.2, 6: 1.6, 9: 1.6, 7: .6, 10: .6, 11: 8, 14: 8, 12: 3.6, 15: 3.6, 13: 1, 16: 1 }, qH = new T.Quaternion(), tH = V();
+/** ce qu'on empoigne suit la main, place et rotation, avec son poids ; le reste du corps pend et balance */
+export function tenirCorps(h, c, os) {
+  const pan = c.pan; let b = os === 4 ? 3 : os !== undefined && os < 18 ? os : c.r > 2 ? c.r === 4 ? 3 : c.r : 3; if (!(pan.b >> b & 1)) b = c.r >= 0 ? c.r : 2;
+  const x = V(), q = new T.Quaternion(), r = segZ(c, b, sa, sb) * c.s * .92; pan.M[b].decompose(x, q, w0); { const t = V().subVectors(sb, sa), k = clamp(V().subVectors(h.ext, sa).dot(t) / (t.lengthSq() + 1e-9), 0, 1), d = V().subVectors(h.ext, sa.clone().addScaledVector(t, k)), L = d.length(); if (L > r) x.addScaledVector(d, 1 - r / L); }
+  const inv = h.q.clone().invert(), kg = POIDS[c.r] ?? (c.r < 0 || c.r === 1 ? 40 : 4), wp = Math.max(15, 62 / (1 + .16 * kg)), wr = Math.max(9, 50 / (1 + .22 * kg)), o = { k: 'membre', c, i: b, b, kg, bout: { 5: 19, 6: 19, 7: 19, 8: 20, 9: 20, 10: 20, 11: 21, 12: 21, 13: 21, 14: 22, 15: 22, 16: 22, 3: 18 }[c.r] ?? 0, p: V(), q: new T.Quaternion(), s: c.s, m: pan.M[b].clone(), rp: x.clone().sub(h.ext).applyQuaternion(inv), rq: inv.multiply(q), ph: { x: V().setFromMatrixPosition(pan.M[b]), q: q.clone(), v: V(), w: V() } };
+  o.maj = (h, dt) => { if (dt <= 0) return; if (c.pan !== o.pan) { if (!(c.pan.b >> b & 1)) { lacherCorps(o); if (h.objet === o) { h.objet = null; h.neuf = 1; } return; } o.pan = c.pan; c.pan.empoigner(b, o.m); } tH.copy(o.rp).applyQuaternion(h.q).add(h.ext); tH.y -= Math.min(.05, 9.8 / (wp * wp)); ressort(o.ph, tH, qH.copy(h.q).multiply(o.rq), dt, wp, wr, .85); o.m.compose(o.ph.x, o.ph.q, vv.set(c.s, c.s, c.s)); };
+  c.pris = h; c.t = 0; pan.empoigner(b, o.m); o.pan = pan; h.objet = o; h.neuf = 1; Son.jouer('prise'); return o;
+}
+/** lâché, il garde l'élan de la main : il part et tourne comme on l'a lancé */
+export function lacherCorps(o) { const c = o.c, v = c.pan; c.pris = null; v.tenu = null; c.t = 0; v.dort = false; v.calme = 0; if (c.r < 3 || !o.ph) return; const { x, v: l, w } = o.ph, k = 1 + .25 * clamp((l.length() - 1.2) / 3.5, 0, 1), a = V(), e = V(); for (let i = 0; i < 23; i++) { if (!v.act[i]) continue; v.pt(i, a); e.crossVectors(w, V().subVectors(a, x)).add(l).multiplyScalar(k / 72); v.q[i * 3] = a.x - e.x; v.q[i * 3 + 1] = a.y - e.y; v.q[i * 3 + 2] = a.z - e.z; } }
 export function corpsPres(p, d) { let b = null; const a = V(), e = V(); for (const c of CORPS) { if (c.zone !== P.zone || c.pris) continue; const L = osCorps(c); for (let i = 0; i < NO; i++) if (L >> i & 1) { const r = segZ(c, i, a, e) * c.s, q = dSeg(p, a, e) - r; if (q < d) { d = q; b = { c, os: i }; } } } return b; }
 const dSeg = (p, a, b) => { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, t = clamp(((p.x - a.x) * x + (p.y - a.y) * y + (p.z - a.z) * z) / (x * x + y * y + z * z + 1e-9), 0, 1); return Math.hypot(p.x - a.x - x * t, p.y - a.y - y * t, p.z - a.z - z * t); };
 /* ================= géométrie d'impact ================= */

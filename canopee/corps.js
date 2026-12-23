@@ -2,7 +2,7 @@
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { appui, contact, lieu, normale, rayon, LEGER, ETANG, RIV } from './monde.js';
-import { Singe, VARIANTES, DECS, morceauDetache } from './persos.js';
+import { Singe, VARIANTES, DECS, morceauDetache, planBras } from './persos.js';
 import { N, diffuser, hote } from './reseau.js';
 import { gicler, goutter, jet, morceaux, organe, boyau, poserTache } from './sang.js';
 import { visiere } from './zombis.js';
@@ -71,7 +71,7 @@ function pose(c) {
   M[1].makeBasis(X, Y, Z); q1.setFromRotationMatrix(M[1]); const o = MI.addScaledVector(Y, -LOC[1][1]).addScaledVector(Z, -LOC[1][2]); M[1].scale(a4.set(EX, EX, EX)).setPosition(o); M[0].copy(M[1]).multiply(m1.makeTranslation(0, -D[1].y, -D[1].z)); for (const i of [7, 8, 9, 10]) M[i].copy(M[0]);
   /* la tête penche avec le cou */
   a1.set(0, .521 * EX, .035 * EX).applyQuaternion(q1).add(o); if (c.act[6]) { a2.set(...TETE).normalize().applyQuaternion(q1); a3.set(p[18], p[19], p[20]).sub(a1); a3.lengthSq() > 1e-6 ? q2.setFromUnitVectors(a2, a3.normalize()) : q2.identity(); M[2].makeRotationFromQuaternion(q2.multiply(q1)).setPosition(a1); } else M[2].makeRotationFromQuaternion(q1).setPosition(a1); s.tetePos = a1.clone(); s.ep = [];
-  for (let i = 0; i < 2; i++) { const k = i ? 5 : 3, b = 7 + 3 * i, e = V(), h = pt(c, b + 2, V()), po = V(...K.poignet[i]), a = s.ep[i] = V().copy(D[k]).applyMatrix4(M[1]); pt(c, b, e); /* la main reste dans l'axe du poignet */ a2.copy(po).normalize().applyQuaternion(c.hq[i]); a3.set(p[b * 3 + 3], p[b * 3 + 4], p[b * 3 + 5]).sub(h); if (a3.lengthSq() > 1e-6) c.hq[i].premultiply(q2.setFromUnitVectors(a2, a3.normalize())).normalize(); M[11 + i].makeRotationFromQuaternion(c.hq[i]).setPosition(h); po.applyMatrix4(M[11 + i]); os(M[k], a, e, K.long[k], Z, EX); os(M[k + 1], e, po, K.long[k + 1], a2.set(0, 1, 0).applyQuaternion(c.hq[i]), 1); }
+  for (let i = 0; i < 2; i++) { const k = i ? 5 : 3, b = 7 + 3 * i, e = V(), h = pt(c, b + 2, V()), po = V(...K.poignet[i]), a = s.ep[i] = V().copy(D[k]).applyMatrix4(M[1]); pt(c, b, e); /* la main reste dans l'axe du poignet */ a2.copy(po).normalize().applyQuaternion(c.hq[i]); a3.set(p[b * 3 + 3], p[b * 3 + 4], p[b * 3 + 5]).sub(h); if (a3.lengthSq() > 1e-6) c.hq[i].premultiply(q2.setFromUnitVectors(a2, a3.normalize())).normalize(); M[11 + i].makeRotationFromQuaternion(c.hq[i]).setPosition(h); po.applyMatrix4(M[11 + i]); const ha = V(0, 1, 0).applyQuaternion(c.hq[i]); os(M[k], a, e, K.long[k], planBras(k, a, e, po, ha, Z), EX); os(M[k + 1], e, po, K.long[k + 1], ha, 1); }
   s.perdu = c.perdu;
 }
 /* ================= mourir ================= */

@@ -1,6 +1,6 @@
 // Hard Monkey — partie à 4 max, liaison directe (WebRTC via PeerJS), l'hôte fait autorité ; se reconnecte seule
 import * as Son from './son.js';
-const PRE = 'hardmonkey-91-';
+const PRE = 'hardmonkey-93-';
 export const N = { hote: true, moi: 0, code: '', liens: new Map(), surMsg: () => { }, surArrivee: () => { }, surDepart: () => { }, surPerdu: () => { }, flux: null, peer: null, seul: true, max: 4 };
 const code = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.random() * 23 | 0]).join('');
 const attendre = p => new Promise((ok, ko) => { const m = setTimeout(() => ko(new Error('Service de connexion injoignable')), 12000); p.on('open', () => { clearTimeout(m); ok(); }); p.on('error', e => { clearTimeout(m); ko(e); }); });
