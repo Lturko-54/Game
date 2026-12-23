@@ -25,7 +25,7 @@ import { P, G, H, S, OPT, OBJ, autres, temps, nb, emettre, message, dire, choc, 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tn = V(), td = V(), tq = new T.Quaternion(), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 100) / 100, BIT = [1, 2, 4, 16, 32], xr = () => Rendu.xr.isPresenting;
 export const CUITS = ['couloirs', 'ecole', 'complexe'];
 export const NOMN = { arene: 'La canopée', couloirs: 'Backroom', ecole: 'Le collège', complexe: 'Le laboratoire', labo: 'L\'ancien labo' };
-export const JEUX = { histoire: ['Histoire', 'Zombies, labo, jungle, boss'], chabot: ['DARKMONKEY', 'Un monstre par carte vous chasse'], monstre: ['Monstre entre joueurs', 'L\'un de vous est DARKMONKEY'], contagion: ['Contagion', 'Attrapé, tu deviens monstre'], survie: ['Survie', 'Vagues de zombies'] };
+export const JEUX = { histoire: ['Histoire', 'Zombies, labo, jungle, boss'], chabot: ['DARKMONKEY', 'Un monstre par carte vous chasse'], monstre: ['Monstre entre joueurs', 'L\'un de vous est DARKMONKEY'], contagion: ['Contagion', 'Attrapé, tu deviens monstre'], survie: ['Survie', 'Vagues de zombies'], maison: ['Survie chez toi', 'Chez toi, vagues de zombies'] };
 export const enChasse = () => G.ph === 'chasse' && !!G.ch, estMonstre = id => enChasse() && G.ch.m.includes(id), enBot = () => enChasse() && G.ch.jeu === 'chabot';
 /** quel monstre chasse : celui de la carte, ou celui choisi par le VIP */
 export const genre = () => enBot() ? G.ch.monstre || 'gorille' : 'gorille'; const estGor = () => genre() === 'gorille', nomM = () => MONSTRES[genre()].nom;
