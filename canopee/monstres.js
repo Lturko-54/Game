@@ -1,7 +1,7 @@
 // Silverdread — les monstres à deux jambes : l'Écorché, la Traqueuse, le Recousu. Vrais mouvements d'acteurs, chair qui pend, membres guidés.
 import * as T from './lib/three.module.js';
 import { tex, donnees, desc } from './charge.js';
-import { appui } from './monde.js';
+import { appui, rayon, distance } from './monde.js';
 import { chargerMouv, CLIPS, lire, OSM } from './mouv.js';
 import { peau, Eclairage } from './peau.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Qn = () => new T.Quaternion(), clamp = T.MathUtils.clamp, doux = t => t * t * (3 - 2 * t), pal = (a, b, x) => doux(clamp((x - a) / (b - a), 0, 1));
@@ -88,7 +88,7 @@ export class Bete {
     dt = clamp(dt, .001, .1); this.t += dt; const t = this.t, e = o.e || 'rode', sol = appui(p.x, p.y + .3, p.z), s = this.s; if (e !== this.e0) { this.e0 = e; this.te = 0; } this.te += dt;
     if (!this.neuf && this.g.distanceTo(a0.set(p.x, sol, p.z)) > 2.5) this.neuf = 1; const av = this.g.clone(); if (this.neuf) { this.g.set(p.x, sol, p.z); this.v.set(0, 0, 0); this.y = Math.atan2(-f.x, -f.z); av.copy(this.g); } else { const k = 1 - Math.exp(-dt * 13); this.g.x += (p.x - this.g.x) * k; this.g.z += (p.z - this.g.z) * k; this.g.y += clamp(sol - this.g.y, -.6, .6) * (1 - Math.exp(-dt * 9)); }
     const mv = V().subVectors(this.g, av).setY(0).divideScalar(dt); if (mv.length() > 10) mv.setLength(10); this.v.lerp(mv, 1 - Math.exp(-dt * 9)); const v = this.v.length(), y0 = this.y; { let d = Math.atan2(-f.x, -f.z) - this.y; d = Math.atan2(Math.sin(d), Math.cos(d)); this.y += d * (1 - Math.exp(-dt * 7)); } this.vy = this.va('vy', clamp((this.y - y0) / dt, -4, 4), 6, dt);
-    this.F = V(-Math.sin(this.y), 0, -Math.cos(this.y)); this.Dr = V(Math.cos(this.y), 0, -Math.sin(this.y)); this.B = Ry(this.y); this.vit = v; this.pose(e, dt, t, v, o);
+    this.F = V(-Math.sin(this.y), 0, -Math.cos(this.y)); this.Dr = V(Math.cos(this.y), 0, -Math.sin(this.y)); this.B = Ry(this.y); this.vit = v; this.pose(e, dt, t, v, o); if (!o.prise) this.murs(dt);
     for (let i = 0; i < this.os.length; i++) { const n = this.o.os[i], k = this.ech?.[n] ?? 1; this.os[i].matrixWorld.compose(this.P[n], this.Q[n], c0.set(s * k, s * k, s * k)); }
     this.gv += (this.gueule - this.gv) * Math.min(1, dt * 12); this.tetePos.copy(this.P.tete).addScaledVector(Y, .12); this.bouche.copy(this.P.machoire).addScaledVector(V(0, 0, -1).applyQuaternion(this.Q.tete), .12); this.neuf = 0; this.m.visible = this.om.visible = true; this.om.position.set(this.g.x, this.g.y + .012, this.g.z); this.om.scale.set(1.5, 1, 1.5);
   }
@@ -123,6 +123,17 @@ export class Bete {
       if (m.u >= 1) { m.h = 0; const seuil = v > .15 ? am : .13 * s, trop = tr > seuil || la > .15 * s || er.length() > am + .16 * s; if (trop && (!occ[1 - l.g] || tr > am * 1.7 || er.length() > .55 * s)) { m.de.copy(m.p); m.u = 0; occ[l.g]++; } }
       if (m.u < 1) { m.u = Math.min(1, m.u + dt / dur); const u = doux(m.u), bu = V().copy(ho).addScaledVector(dir, v > .15 ? am * .92 : 0).addScaledVector(this.v, dur * (1 - m.u)); m.p.lerpVectors(m.de, bu, u); m.p.y = m.de.y + (sol(bu) - m.de.y) * u; m.h = Math.sin(Math.PI * m.u) * (l.h + .05 * Math.min(1, v / 3)) * s; if (m.u >= 1) { m.h = 0; m.p.y = sol(m.p); this.pas?.(m.p, v, l.n); } }
     } return M;
+  }
+  /** les bras se replient devant un mur au lieu de le traverser */
+  murs(dt) {
+    const NO = this.o.NO, Q = this.Q, P = this.P; for (const d of ['', '2']) for (const c of ['G', 'D']) {
+      const a = 'bras' + d + c, av = 'avant' + d + c, m = 'main' + d + c, bt = 'bouts' + d + c; if (NO[a] === undefined) continue; const A = P[a], lame = c === 'G' && !d && this.o.m.pointe, T_ = lame ? this.pt(m, this.PTE ||= V(...this.o.m.pointe)) : NO[bt] !== undefined ? V().copy(P[bt]).addScaledVector(d0.subVectors(P[bt], P[m]), .7) : P[m].clone(); T_.y = Math.max(T_.y, this.g.y + .16);
+      const r = V().subVectors(T_, A), L = r.length() || 1; r.divideScalar(L); const l = rayon(A, r, L + .03), k = this.va('mu' + d + c, l < L ? L - l + .03 : 0, 16, dt); if (k < .012) continue;
+      const rel = {}; for (const n of ['doigts', 'bouts', 'pouce']) { const o = n + d + c; if (NO[o] !== undefined) rel[o] = Q[m].clone().invert().multiply(Q[o]); } const rm = Q[av].clone().invert().multiply(Q[m]), but = V().copy(P[m]).addScaledVector(r, -k), co = V().subVectors(P[av], A); if (co.clone().addScaledVector(r, -co.dot(r)).lengthSq() < 1e-4) co.copy(Y).negate();
+      /* le coude cherche aussi la place : dehors, sinon vers le bas, sinon vers l'arrière */
+      let mi = null, md = -1; for (const p of [co, V(0, -1, 0), V().copy(this.F).negate(), V().copy(this.Dr).multiplyScalar(-SGN[c])]) { this.membre(a, av, m, but, p, 1); const e = P[av], q = distance(e.x, e.y, e.z); if (q > md) { md = q; mi = p; } if (q > .07) { mi = null; break; } } if (mi) this.membre(a, av, m, but, mi, 1);
+      Q[m].multiplyQuaternions(Q[av], rm); for (const o in rel) Q[o].multiplyQuaternions(Q[m], rel[o]); if (NO['doigts' + d + c] !== undefined) { this.bout('doigts' + d + c, m); if (NO[bt] !== undefined) this.bout(bt, 'doigts' + d + c); if (NO['pouce' + d + c] !== undefined) this.bout('pouce' + d + c, m); }
+    }
   }
   pose(e, dt, t, v, o) { POSES[this.k](this, e, dt, t, v, o); }
 }
