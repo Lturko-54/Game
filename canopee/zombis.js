@@ -8,6 +8,7 @@ import { chargerMouv, preparerZ, animer, secouer, Pantin, vitesses, segZ, osViva
 import { preparerSang, preparerOrganes, goutter, gicler, jet, boyau, cordesB, boyauPres, organe, organePres, morceaux, poserTache } from './sang.js';
 import { couche } from './labo.js';
 import { evt } from './succes.js';
+import { surCarte, guider, lumiereZ } from './survie.js';
 import { P, G, H, S, OPT, autres, ZS, ZJ, monde, temps, nb, hors, meubles, trous, joueurs, blesser, emettre, traiter, gagner, message, dire, choc, vibrer, prendre, lacher, cheminZ, fumee, gBoss, finBoss } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 1000) / 1000;
 export const chair = new Chair(), CORPS = [];
@@ -34,7 +35,7 @@ const sansBras = z => (z.cou & (1 << 5 | 1 << 6)) !== 0 && (z.cou & (1 << 8 | 1 
 /* ================= comportement (chez l'hôte, ou chacun dans son salon) ================= */
 const tp = V();
 export function simuler(L, zone, dt) {
-  const av = lieu.v; aller(zone); const cib = joueurs(zone), F = D();
+  const av = lieu.v; aller(zone); const cib = joueurs(zone), F = D(), carte = surCarte(zone);
   for (const z of L.values()) {
     if (z.zone !== zone || z.decor) continue; if (z.dort) { if (!cib.some(c => Math.hypot(c.p.x - z.x, c.p.z - z.z) < z.dort && Math.abs(c.p.y - z.y) < 3 && cheminZ(z, c.p, 1))) { z.t += dt; continue; } z.dort = 0; crier(z, 'cri'); for (const o of L.values()) if (o.dort && o !== z && Math.hypot(o.x - z.x, o.z - z.z) < 5) o.dort = Math.max(o.dort, 9); }
     z.t += dt; z.cad -= dt; if (z.choc > 0) z.choc -= dt; for (const o of [...z.tir]) if (!o.tenu && o.fin && (o.fin -= dt) < 0) couper(z, o.j, [0, -.3, 0], z.par ?? -1);
@@ -48,9 +49,10 @@ export function simuler(L, zone, dt) {
     if (z.mann) { const [mx, mz, my] = z.mann, dx = mx - z.x, dz = mz - z.z, d = Math.hypot(dx, dz), e0 = (d > .3 ? Math.atan2(dx, dz) : my) - z.yaw, e = Math.atan2(Math.sin(e0), Math.cos(e0)); z.et = 'm'; z.yaw += clamp(e, -3 * dt, 3 * dt); if (d > .3 && z.choc <= .1 && Math.abs(e) < .6) avancer(z, L, .8 * dt, zone); auSol(z, zone, dt); if (Math.random() < dt * .05) crier(z, 'rale'); continue; }
     let c = null, dm = 1e9; for (const j of cib) { const d = Math.hypot(j.p.x - z.x, j.p.z - z.z) + Math.abs(j.pieds - z.y) * 1.2 + (z.aimant === j.id ? -2 : 0); if (d < dm) { dm = d; c = j; } } if (!c) { z.et = 'm'; continue; }
     if (z.type === 'boss') { bossIA(z, c, cib, dt, F); continue; }
-    const rp = rampant(z), S_ = z.s, vit = z.vit * (rp ? (sansBras(z) ? .12 : z.vit > 2 ? .42 : .6) : z.boiteux ? .6 : 1); let gx = c.p.x, gz = c.p.z; const dh = c.pieds - z.y;
-    if (z.et === 'g') { z.y += dt * 1.5 * F.vit; const p = z.pf; z.yaw = Math.atan2(p.x - z.x, p.z - z.z); if (z.y > p.y + .1) { const d = Math.hypot(p.x - z.x, p.z - z.z), k = Math.min(1, dt * 1.6 / d); z.x += (p.x - z.x) * k; z.z += (p.z - z.z) * k; z.y = p.y + .12; if (d < 3) { z.et = 'm'; z.vy = 0; } } continue; }
-    const w = cheminZ(z, c.p); if (w) { gx = w[0]; gz = w[1]; }
+    let w; if (carte) { const g = guider(z, c, cib, dt, F); if (g.fait) continue; if (g.c) c = g.c; w = g.w; } else w = cheminZ(z, c.p);
+    const rp = rampant(z) || !!z.bas, S_ = z.s, vit = z.vit * (rp ? (sansBras(z) ? .12 : z.vit > 2 ? .42 : .6) : z.boiteux ? .6 : 1); let gx = c.p.x, gz = c.p.z; const dh = c.pieds - z.y;
+    if (z.et === 'g' && z.pf) { z.y += dt * 1.5 * F.vit; const p = z.pf; z.yaw = Math.atan2(p.x - z.x, p.z - z.z); if (z.y > p.y + .1) { const d = Math.hypot(p.x - z.x, p.z - z.z), k = Math.min(1, dt * 1.6 / d); z.x += (p.x - z.x) * k; z.z += (p.z - z.z) * k; z.y = p.y + .12; if (d < 3) { z.et = 'm'; z.vy = 0; } } continue; }
+    if (w) { gx = w[0]; gz = w[1]; }
     else if (zone === 'jungle') {
       const temple = gz < -25.5 && gz > -47 && Math.abs(gx) < 9 && c.pieds > 1.6; if (temple && z.y < c.pieds - .6) { if (z.z < -25.2 && Math.abs(z.x) > 1.25 && z.y < 1.5) { gx = Math.sign(z.x) * 10.5; gz = -23; if (Math.abs(z.x) > 9.8) gz = -22; } else if (z.z > -25 && (Math.abs(z.x) > .8 || z.z > -23)) { gx = 0; gz = -24; } else { gx = 0; gz = Math.max(gz, z.z - 1.5); } }
       else if (dh > 1.7 && !rp) { z.pat += dt; if (z.type === 'grimpeur' || z.type === 'coureur' && z.pat > 3 || z.pat > 7) { let p = null, b = 1e9; for (const q of monde.plates) { const d = Math.hypot(q.x - c.p.x, q.z - c.p.z) + Math.hypot(q.ex - z.x, q.ez - z.z) * .3; if (d < b) { b = d; p = q; } } if (Math.hypot(p.ex - z.x, p.ez - z.z) < .7) { z.et = 'g'; z.pf = p; z.x = p.ex; z.z = p.ez; continue; } gx = p.ex; gz = p.ez; } }
@@ -58,7 +60,7 @@ export function simuler(L, zone, dt) {
     const dx = gx - z.x, dz = gz - z.z, d = Math.hypot(dx, dz), but = Math.atan2(dx, dz); let e = but - z.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); z.yaw += clamp(e, -4 * dt, 4 * dt); const direct = !w && c.p.x === gx, port = (rp ? .62 : .72) * S_ + .18;
     if (z.et === 'a') { z.ta = z.bond ? .8 : .72; if (z.bond && z.t > .12 && z.t < .52) avancer(z, L, 6.2 * dt, zone); if (!z.frappe && z.t > (z.bond ? .4 : .4 / F.vit)) { z.frappe = 1; for (const j of cib) if (Math.hypot(j.p.x - z.x, j.p.z - z.z) < port + .34 && j.pieds - z.y < 1.6 * S_ && z.y - j.pieds < 1.6) { const br = sansBras(z) ? 0 : 2 - (z.cou >> 5 & 1 | z.cou >> 6 & 1) - (z.cou >> 8 & 1 | z.cou >> 9 & 1); if (!br && z.cou >> 3 & 1) continue; blesser(j.id, (z.bond ? 17 : 6 + 5 * br) * F.deg, tp.set(z.x, z.y + 1, z.z)); break; } } if (z.t > .85) { z.et = 'm'; z.t = 0; z.bond = 0; z.cad = al(.25, .8) / F.vit; } continue; }
     if (direct && Math.abs(dh) < 1.7 * S_ && z.cad < 0 && z.choc <= 0 && !z.tenuT) { const coureur = (z.type === 'coureur' || z.type === 'cobaye') && !rp && !z.boiteux; if (d < port) { z.et = 'a'; z.t = 0; z.frappe = 0; z.bond = 0; crier(z, Math.random() < .5 ? mot(z) : 'attaque'); } else if (coureur && d > 1.7 && d < 3.1 && Math.abs(e) < .3 && Math.random() < dt * 3.4) { z.et = 'a'; z.t = 0; z.frappe = 0; z.bond = 1; crier(z, 'cri'); } }
-    if (z.et === 'm' && d > port * .82 && z.choc <= .12 && !z.tenuT) avancer(z, L, vit * dt, zone); if (z.tenuT > 0) z.tenuT -= dt; else z.tenuT = 0; auSol(z, zone, dt);
+    if (z.et === 'm' && d > (w && carte ? .1 : port * .82) && z.choc <= .12 && !z.tenuT) avancer(z, L, vit * dt, zone); if (z.tenuT > 0) z.tenuT -= dt; else z.tenuT = 0; if (!z.gm) auSol(z, zone, dt);
     if (Math.random() < dt * .17) crier(z, Math.random() < .62 ? mot(z) : 'rale');
   } aller(av);
 }
@@ -162,11 +164,11 @@ export function dessiner(dt, ombre) {
     else { if (z.pan) { z.Mf = z.pan.M; z.mf = 0; z.pan = null; } if (z.terre) z.dy = -1 * Math.max(0, 1 - z.t / 1.1) * .55 * z.s; let cb = null; if (z.type !== 'bras') { let m = 1e9; for (const j of joueurs(z.zone)) { const d = Math.hypot(j.p.x - z.x, j.p.z - z.z); if (d < m) { m = d; cb = j.p; } } } if (z.type === 'bras') brasMur(z, dt); else if (z.decor) coucher(z); else animer(z, dt, temps + z.id, { cible: z.decor ? null : cb }); vitesses(z, dt);
       if (z.mf < 1) { z.mf += dt / .55; const k = Math.min(1, z.mf), e = k * k * (3 - 2 * k); for (let i = 0; i < NO; i++) { z.Mf[i].decompose(pa, qa, sc); z.M[i].decompose(pb, qb, sc2); pa.lerp(pb, e); qa.slerp(qb, e); z.M[i].compose(pa, qa, sc2); } } }
     if (z.terre && z.t > 1.2) { z.terre = 0; z.dy = 0; } if (z.terre && Math.random() < dt * 20) fumee(V(z.x + al(-.4, .4), z.y + .1, z.z + al(-.4, .4)), 1, '#4a3a28', .15, .6, .7, .4, .5);
-    chair.poser(z.va, z.M, z.cou, { pl: OPT.gore ? z.pl : null, tir: z.tir, racine: z.cou & 2 ? 1 : -1, solY: z.type === 'bras' || z.et === 'g' ? -99 : z.y, lueur: z.lueur || 0, flash: z.flash || 0 }, (z.id * .37) % 1, dc < (LEGER ? 7.5 : 13) || z.type === 'boss'); danger += clamp(1.3 - dc / 16, 0, 1) * (z.type === 'boss' ? 4 : 1); z.osc !== z.cou && (z.osc = undefined);
+    chair.poser(z.va, z.M, z.cou, { pl: OPT.gore ? z.pl : null, tir: z.tir, racine: z.cou & 2 ? 1 : -1, solY: z.type === 'bras' || z.et === 'g' ? -99 : z.y, lueur: z.lueur || 0, flash: z.flash || 0, lum: lumiereZ(z.x, z.z) }, (z.id * .37) % 1, dc < (LEGER ? 7.5 : 13) || z.type === 'boss'); danger += clamp(1.3 - dc / 16, 0, 1) * (z.type === 'boss' ? 4 : 1); z.osc !== z.cou && (z.osc = undefined);
     for (const o of z.tir) if (o.de > .4 && Math.random() < dt * 7) { const q = moignon(z, o.j); goutter(q.p, 2, null, .5); } if (!z.decor && ombre) ombre(z.x, z.y, z.z, z.s, z.et);
   }
   for (let i = Dq.length; i--;) { const c = Dq[i]; if (!c.pris) c.t += dt; if (c.zone !== P.zone && !c.pris) { if (c.t > 4) Dq.splice(i, 1); continue; } if (c.t > 50 && !c.garde) { Dq.splice(i, 1); continue; } if (c.pris) c.zone = P.zone; c.pan.pas(dt, c.zone === 'salon' ? meubles : null); if (c.pan.boum) { if (c.pan.boum > 1.8 && c.t < 6) { Son.jouer(c.r < 0 ? 'chute' : 'choc', c.pan.centre(V())); } c.pan.boum = 0; } if (c.pan.dort && !c.flaque && c.t > .8) { c.flaque = 1; const q = c.r >= 0 ? moignon(c, c.r, 1).p : c.pan.centre(V()), h = appuiZ(q); if (q.y - h < .8) { const n = P.zone === 'salon' ? V(0, 1, 0) : normale(q.x, h, q.z); poserTache(V(q.x, h + (P.zone === 'jungle' ? .02 : 0), q.z), n, c.r < 0 ? al(.95, 1.4) : al(.4, .7), 2, null, 6); } }
-    if (c.t > 46 && c.M && !c.garde) c.pan.p && (() => { for (let k = 1; k < 69; k += 3) c.pan.p[k] -= dt * .12; c.pan.matrices(); })(); const e = c.M[c.r >= 0 ? c.r : 0].elements, dc = Math.hypot(e[12] - cam.x, e[14] - cam.z); chair.poser(c.va, c.M, c.cou, { pl: OPT.gore ? c.pl : null, racine: c.r, solY: appuiZ(V(e[12], e[13], e[14])), tir: null }, c.graine, dc < (LEGER ? 5.5 : 9)); } return danger;
+    if (c.t > 46 && c.M && !c.garde) c.pan.p && (() => { for (let k = 1; k < 69; k += 3) c.pan.p[k] -= dt * .12; c.pan.matrices(); })(); const e = c.M[c.r >= 0 ? c.r : 0].elements, dc = Math.hypot(e[12] - cam.x, e[14] - cam.z); chair.poser(c.va, c.M, c.cou, { pl: OPT.gore ? c.pl : null, racine: c.r, solY: appuiZ(V(e[12], e[13], e[14])), tir: null, lum: lumiereZ(e[12], e[14]) }, c.graine, dc < (LEGER ? 5.5 : 9)); } return danger;
 }
 const appuiZ = q => P.zone === 'salon' ? 0 : appui(q.x, q.y + .2, q.z);
 /* cadavre sur sa table d'autopsie */

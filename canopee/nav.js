@@ -40,3 +40,37 @@ const VOI = []; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (l
 export function droit(N, a, b) { const d = a.distanceTo(b), m = Math.ceil(d / .22); for (let q = 1; q < m; q++) { const u = q / m, i = Math.floor((a.x + (b.x - a.x) * u - N.b[0]) / C), j = Math.floor((a.y + (b.y - a.y) * u - N.b[1]) / C), l = Math.floor((a.z + (b.z - a.z) * u - N.b[2]) / C); if (i < 0 || j < 0 || l < 0 || i >= N.n[0] || j >= N.n[1] || l >= N.n[2] || !N.t[(j * N.n[2] + l) * N.n[0] + i]) return false; } return true; }
 /** une case au hasard entre rmin et rmax d'un point */
 export function hasardPres(N, p, rmin, rmax, bas = .8) { const c = new T.Vector3(); let r = -1; for (let e = 0; e < 60; e++) { const a = Math.random() * 6.283, d = rmin + (rmax - rmin) * Math.random(); const k = caseDe(N, c.set(p.x + Math.cos(a) * d, Math.random() < bas ? p.y : p.y + (Math.random() - .3) * 5, p.z + Math.sin(a) * d), 2); if (k >= 0) { r = k; if (N.t[k] === 1 || Math.random() > bas) break; } } return r; }
+/* ================= la horde : une carte faite pour des morts debout, et un champ qui montre le chemin à tous ================= */
+const ZOM = {}; export const carteZ = z => ZOM[z];
+/** t : 1 debout, 2 à plat ventre (conduits), 3 paroi où grimper, 4 bord d'une ouverture au plafond ; h : hauteur de la case au-dessus de son sol, en demi-centimètres */
+export function batirZom(z) {
+  const N = NAV[z], av = lieu.v, n = N.t.length, t = new Uint8Array(n), h = new Uint8Array(n), p = new T.Vector3(), bas = new T.Vector3(0, -1, 0), haut = new T.Vector3(0, 1, 0); aller(z);
+  for (let k = 0; k < n; k++) if (N.t[k]) { centre(N, k, p); const b = rayon(p, bas, 1.3); if (b < 1.06) { const s = b + rayon(p, haut, 1.7); if (s > 1.72 && distance(p.x, p.y - b + 1.4, p.z) > .19) t[k] = 1; else if (s > .6) t[k] = 2; h[k] = Math.round(b * 200); } else t[k] = N.t[k] === 2 ? 3 : 4; } aller(av); return { t, h };
+}
+export async function chargerZom(z) { if (ZOM[z]) return ZOM[z]; const N = await chargerNav(z); let q; try { const r = await fetch(B + 'zom_' + z + '.bin'); if (!r.ok) throw 0; const a = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()), n = N.t.length; if (a.length !== 2 * n) throw 0; q = { t: a.subarray(0, n), h: a.subarray(n) }; } catch (e) { q = batirZom(z); } return ZOM[z] = relier(q, N.n, N.b); }
+const PRIX = [0, 1, 1.6, 1.8, 3.4];
+/** cases numérotées et voisines reliées : 1 pour ceux qui marchent, 2 pour ceux qui grimpent et rampent */
+function relier({ t, h }, n, b) {
+  const [nx, ny, nz] = n, L = nx * nz, id = new Int32Array(t.length).fill(-1), cel = []; for (let k = 0; k < t.length; k++) if (t[k]) { id[k] = cel.length; cel.push(k); } const m = cel.length, P = new Float32Array(m * 3), g = [0, 1].map(() => ({ d: new Int32Array(m + 1), v: [], c: [] })), sol = k => b[1] + ((k / L | 0) + .5) * C - h[k] / 200;
+  for (let i = 0; i < m; i++) {
+    const k = cel[i], x = k % nx, z = (k / nx | 0) % nz, y = k / L | 0, tk = t[k]; P[i * 3] = b[0] + (x + .5) * C; P[i * 3 + 1] = tk > 2 ? b[1] + (y + .5) * C - .75 : sol(k); P[i * 3 + 2] = b[2] + (z + .5) * C;
+    const T_ = (a, e, c) => { const X = x + a, Z = z + c, Y = y + e; return X >= 0 && X < nx && Z >= 0 && Z < nz && Y >= 0 && Y < ny ? t[(Y * nz + Z) * nx + X] : 0; };
+    for (const [a, e, c, w] of VOI) { const tv = T_(a, e, c); if (!tv) continue; const v = k + a + c * nx + e * L; let o = 1; if (w > 1) for (const q of [a && T_(a, 0, 0), e && T_(0, e, 0), c && T_(0, 0, c)]) if (q === 0 && !(e && tk < 3 && tv < 3)) o = 0; const dh = tk < 3 && tv < 3 ? Math.abs(sol(k) - sol(v)) : 0;
+      if (tk === 1 && tv === 1 && dh <= .75 && o && (w === 1 || !(a && c) || T_(a, 0, 0) === 1 && T_(0, 0, c) === 1)) { g[0].v.push(id[v]); g[0].c.push(Math.round(w * 10)); } if (o && dh < 1.3) { g[1].v.push(id[v]); g[1].c.push(Math.round(w * 10 * PRIX[tv])); } }
+    for (const q of g) q.d[i + 1] = q.v.length;
+  }
+  for (const q of g) { q.v = Int32Array.from(q.v); q.c = Uint8Array.from(q.c); }
+  /* le plus grand ensemble où l'on marche : c'est là que la horde vit */
+  const co = new Int32Array(m).fill(-1); let gros = -1, best = 0; for (let s = 0; s < m; s++) if (co[s] < 0 && t[cel[s]] === 1) { const l = [s]; co[s] = s; for (let a = 0; a < l.length; a++) for (let e = g[0].d[l[a]]; e < g[0].d[l[a] + 1]; e++) { const v = g[0].v[e]; if (co[v] < 0) { co[v] = s; l.push(v); } } if (l.length > best) { best = l.length; gros = s; } }
+  const sols = []; for (let i = 0; i < m; i++) if (co[i] === gros) sols.push(i); return { t, n, b, id, cel, m, P, g, co, gros, sols, ty: i => t[cel[i]], grand: i => co[i] === gros };
+}
+/** numéro de la case la plus proche ; f : types voulus */
+export function caseZ(M, x, y, z, R = 3, f = 0) { const n = M.n, b = M.b, i0 = Math.floor((x - b[0]) / C), j0 = Math.floor((y - b[1]) / C), l0 = Math.floor((z - b[2]) / C); let m = -1, d0 = 1e9; for (let r = 0; r <= R; r++) { for (let j = Math.max(0, j0 - r); j <= Math.min(n[1] - 1, j0 + r); j++) for (let l = Math.max(0, l0 - r); l <= Math.min(n[2] - 1, l0 + r); l++) for (let i = Math.max(0, i0 - r); i <= Math.min(n[0] - 1, i0 + r); i++) { if (Math.max(Math.abs(i - i0), Math.abs(j - j0), Math.abs(l - l0)) !== r) continue; const k = (j * n[2] + l) * n[0] + i, t = M.t[k]; if (!t || f && t !== f) continue; const d = (b[0] + (i + .5) * C - x) ** 2 + (b[1] + (j + .5) * C - y) ** 2 + (b[2] + (l + .5) * C - z) ** 2; if (d < d0) { d0 = d; m = M.id[k]; } } if (m >= 0) return m; } return m; }
+/** champ de distances : chaque case sait à combien est le joueur le plus proche, et lequel */
+export class Champ {
+  constructor(M, g) { this.M = M; this.g = M.g[g]; this.d = new Uint16Array(M.m).fill(65535); this.q = new Uint8Array(M.m); this.B = Array.from({ length: 64 }, () => []); }
+  viser(S) { const { d, q, B } = this, { d: D, v: W, c: K } = this.g; d.fill(65535); let r = 0; for (const [i, s] of S) if (i >= 0) { d[i] = 0; q[i] = s; B[0].push(i); r++; } for (let c = 0; r > 0; c++) { const l = B[c & 63]; for (let a = 0; a < l.length; a++) { const i = l[a]; r--; if (d[i] !== c) continue; for (let e = D[i]; e < D[i + 1]; e++) { const v = W[e], w = c + K[e]; if (w < d[v]) { d[v] = w; q[v] = q[i]; B[w & 63].push(v); r++; } } } l.length = 0; } }
+  suivant(i) { const { d, g } = this; let b = -1, m = d[i]; for (let e = g.d[i]; e < g.d[i + 1]; e++) { const v = g.v[e], w = d[v]; if (w < m) { m = w; b = v; } } return b; }
+}
+/** peut-on marcher tout droit d'un point à l'autre ? */
+export function droitZ(M, ax, ay, az, bx, by, bz) { const d = Math.hypot(bx - ax, by - ay, bz - az), m = Math.ceil(d / .2), n = M.n, b = M.b; for (let q = 1; q <= m; q++) { const u = q / m, i = Math.floor((ax + (bx - ax) * u - b[0]) / C), j = Math.floor((ay + (by - ay) * u - b[1]) / C), l = Math.floor((az + (bz - az) * u - b[2]) / C); if (i < 0 || j < 0 || l < 0 || i >= n[0] || j >= n[1] || l >= n[2] || M.t[(j * n[2] + l) * n[0] + i] !== 1) return false; } return true; }
