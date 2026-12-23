@@ -1,7 +1,7 @@
 // Hard Monkey — les personnages : pelages, combinaisons et accessoires, tous à nous
 import * as T from './lib/three.module.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), C = c => new T.Color(c), M4 = () => new T.Matrix4(), PI = Math.PI;
-/* poil, poil2 : pelage et zones claires ; motif : 1 poitrail et épaules, 2 mousse, 3 combinaison, 4 squelette qui luit, 5 bras droit mécanique ; peau : visage et mains ; long : longueur du pelage */
+/* poil, poil2 : pelage et zones claires ; ras : sous cette hauteur, pas de poil (il passerait à travers la tenue) ; motif : 1 poitrail et épaules, 2 mousse, 3 combinaison, 4 squelette qui luit, 5 bras droit mécanique ; peau : visage et mains ; long : longueur du pelage */
 export const SKINS = [
   { id: 'classique', n: 'Classique', t: 'Le singe du début', poil2: 0xc79a62, motif: 6, peau: 0xe6c596, main: 0x4b443d, long: 1.15 },
   { id: 'givre', n: 'Givre', t: 'Yéti des cimes', poil: 0xe6eef4, poil2: 0x6fa9d2, motif: 1, peau: 0x5b9ccb, long: 2.1 },
@@ -9,7 +9,7 @@ export const SKINS = [
   { id: 'mousse', n: 'Mousse', t: 'Esprit de la forêt', poil: 0x46702a, poil2: 0x9cc04e, motif: 2, peau: 0xb9c98a, main: 0x46582f, long: 1.5 },
   { id: 'cosmo', n: 'Cosmo', t: 'Perdu en orbite', poil: 0xe4e1d6, poil2: 0xe0642a, motif: 3, peau: 0xeed3a8, main: 0x23272c, long: .4 },
   { id: 'boulon', n: 'Boulon', t: 'Bras mécanique', poil: 0x1b1e22, poil2: 0x40464c, motif: 5, peau: 0x8d9298, main: 0x3a3f45, long: 1.1 },
-  { id: 'onsen', n: 'Onsen', t: 'Macaque des neiges', poil: 0xa9a49c, poil2: 0xe9e4d8, motif: 1, peau: 0xe08c80, main: 0x5d5652, long: 1.8 },
+  { id: 'onsen', n: 'Onsen', t: 'Macaque des neiges', poil: 0xa9a49c, poil2: 0xe9e4d8, motif: 1, peau: 0xe08c80, main: 0x5d5652, long: 1.8, ras: .985 },
   { id: 'neon', n: 'Néon', t: 'Squelette qui luit', poil: 0x07080b, poil2: 0x35ff9a, motif: 4, peau: 0x2a2f35, main: 0x101214, long: .7 }
 ];
 for (const s of SKINS) if (s.peau !== undefined) { const q = c => C(c).convertLinearToSRGB(); s.a = q(s.poil2); s.b = q(s.peau); s.m = q(s.main ?? s.peau); }
@@ -38,9 +38,9 @@ const FAB = {
   },
   cosmo() {
     const b = '#e4e1d6', o = '#e0642a', g = '#30353b', t = new Tas(), m = new Tas(), h = new Tas(), l = new Tas(), v = new Tas();
-    m.a(tor(.138, .016, 36), '#b9bcc0', [0, 1.485, .035], deg(PI / 2 + .1)); t.a(tor(.142, .009, 36), o, [0, 1.466, .035], deg(PI / 2 + .1)); t.a(arr(.27, .34, .12, .04), b, [0, 1.27, -.165]).a(arr(.19, .1, .03, .02), g, [0, 1.34, -.235]).a(box(.2, .018, .012), o, [0, 1.22, -.232]); for (const s of [-1, 1]) { m.a(cyl(.032, .032, .25, 14), '#c9ccd0', [s * .085, 1.13, -.225]).a(sph(.032, 14, 8), '#c9ccd0', [s * .085, 1.255, -.225]); t.a(tube([[s * .1, 1.42, -.17], [s * .17, 1.5, -.08], [s * .15, 1.47, .05], [s * .09, 1.4, .15]], .013, 22, 8), g).a(box(.036, .3, .012), o, [s * .098, 1.29, .165], deg(-.06, 0, 0)); }
+    m.a(tor(.138, .016, 36), '#b9bcc0', [0, 1.485, .035], deg(PI / 2 + .1)); t.a(tor(.142, .009, 36), o, [0, 1.466, .035], deg(PI / 2 + .1)); t.a(arr(.27, .34, .12, .04), b, [0, 1.27, -.15]).a(arr(.19, .1, .03, .02), g, [0, 1.34, -.22]).a(box(.2, .018, .012), o, [0, 1.22, -.217]); for (const s of [-1, 1]) { m.a(cyl(.032, .032, .25, 14), '#c9ccd0', [s * .085, 1.13, -.21]).a(sph(.032, 14, 8), '#c9ccd0', [s * .085, 1.255, -.21]); t.a(tube([[s * .1, 1.42, -.17], [s * .17, 1.5, -.08], [s * .15, 1.47, .05], [s * .09, 1.4, .15]], .013, 22, 8), g).a(box(.036, .3, .012), o, [s * .098, 1.29, .165], deg(-.06, 0, 0)); }
     t.a(arr(.15, .1, .045, .014), '#c9c5b8', [0, 1.21, .185]); for (let i = 0; i < 4; i++) l.a(sph(.0085, 8, 6), ['#ff4a2a', '#ffc23a', '#3aff8a', '#4ab8ff'][i], [-.048 + i * .032, 1.232, .211]); m.a(cyl(.016, .016, .014, 14), '#8d9298', [-.035, 1.195, .211], deg(PI / 2)).a(cyl(.016, .016, .014, 14), '#8d9298', [.035, 1.195, .211], deg(PI / 2)); v.a(sph(.196, 36, 24), '#ffffff', [0, 1.63, .04]);
-    m.a(tor(.162, .011, 32), '#b9bcc0', [0, .99, .03], deg(PI / 2), [1.02, .86, 1]); const br = i => { const r = new Tas(); r.a(tor(.052, .009, 20), o, [0, -.235, 0], deg(PI / 2)).a(tor(.05, .012, 20), g, [0, -.262, 0], deg(PI / 2)); return { os: i, m: 'mat', g: r.geo() }; }, hb = i => { const r = new Tas(); r.a(tor(.068, .009, 20), o, [0, -.1, 0], deg(PI / 2)).a(tor(.066, .01, 20), g, [0, -.235, 0], deg(PI / 2)); return { os: i, m: 'mat', g: r.geo() }; };
+    m.a(tor(.158, .011, 32), '#b9bcc0', [0, .99, .039], deg(PI / 2), [1, .77, 1]); const br = i => { const r = new Tas(); r.a(tor(.052, .009, 20), o, [0, -.235, 0], deg(PI / 2)).a(tor(.05, .012, 20), g, [0, -.262, 0], deg(PI / 2)); return { os: i, m: 'mat', g: r.geo() }; }, hb = i => { const r = new Tas(); r.a(tor(.068, .009, 20), o, [0, -.1, 0], deg(PI / 2)).a(tor(.066, .01, 20), g, [0, -.235, 0], deg(PI / 2)); return { os: i, m: 'mat', g: r.geo() }; };
     return [{ os: 1, m: 'mat', g: t.geo() }, { os: 1, m: 'metal', g: m.geo() }, { os: 1, m: 'lueur', g: l.geo() }, { os: 2, m: 'verre', g: v.geo() }, br(4), br(6), hb(3), hb(5)];
   },
   boulon() {
@@ -53,7 +53,7 @@ const FAB = {
   },
   onsen() {
     const b = new Tas(), blanc = '#f3efe6';
-    const R_ = (a, r, y) => [Math.cos(a) * r * .172, y, .028 + Math.sin(a) * r * .138]; for (const [y, r] of [[1.0, 1.02], [.98, 1.05]]) for (let i = 0; i < 34; i++) { const a = i / 34 * 2 * PI, p = R_(a, r, y); b.a(sph(.0125, 6, 5), i % 2 ? '#c9a566' : '#a98448', p, deg(.6, -a, .5), [1.25, .8, .9]); } b.a(sph(.024, 9, 7), '#b8935a', [.03, .985, .178]); for (const s of [-1, 1]) b.a(tube([[.03, .985, .182], [.03 + s * .03, .94, .195], [.03 + s * .04, .89, .19]], .009, 10, 6), '#c9a566').a(con(.013, .03, 7), '#d9bb80', [.03 + s * .041, .878, .189]);
+    const R_ = (a, r, y) => [Math.cos(a) * r * .166, y, .037 + Math.sin(a) * r * .128]; for (const [y, r] of [[1.0, 1.02], [.98, 1.05]]) for (let i = 0; i < 34; i++) { const a = i / 34 * 2 * PI, p = R_(a, r, y); b.a(sph(.0125, 6, 5), i % 2 ? '#c9a566' : '#a98448', p, deg(.6, -a, .5), [1.25, .8, .9]); } b.a(sph(.024, 9, 7), '#b8935a', [.03, .985, .178]); for (const s of [-1, 1]) b.a(tube([[.03, .985, .182], [.03 + s * .03, .94, .195], [.03 + s * .04, .89, .19]], .009, 10, 6), '#c9a566').a(con(.013, .03, 7), '#d9bb80', [.03 + s * .041, .878, .189]);
     const pr = [[.97, .985], [1.06, .93], [1.07, .87], [.98, .81], [.8, .775]], n = 40, g = new T.BufferGeometry(), P = [], I = []; pr.forEach(([r, y], j) => { for (let i = 0; i <= n; i++) { const a = i / n * 2 * PI, w = 1 + .025 * j * Math.sin(a * 9); P.push(...R_(a, r * w, y)); } }); for (let j = 0; j < pr.length - 1; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, c = a + n + 1; I.push(a, a + 1, c, a + 1, c + 1, c); } g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setIndex(I); g.computeVertexNormals(); b.a(g, '#23406e', [0, 0, 0], deg(), [1, 1, 1], .12); b.a(arr(.1, .17, .012, .008), '#2d5f96', [0, .895, .178], deg(.12)).a(tor(.022, .004, 20), blanc, [0, .905, .186], deg(.12)); return [{ os: 0, m: 'mat', g: b.geo() }];
   },
   neon() { const l = new Tas(); for (const s of [-1, 1]) l.a(sph(.0233, 20, 14), '#35ff9a', [s * .037, 1.657, .0985]).a(sph(.0085, 12, 8), '#02140a', [s * .0395, 1.6565, .1175], deg(), [1, 1.25, .5]); return [{ os: 2, m: 'lueur', g: l.geo() }]; },

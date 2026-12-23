@@ -11,8 +11,8 @@ import { bruit } from './chasse.js';
 import { P, H, OPT, OBJ, autres, temps, meubles, message, vibrer, emettre, presents, Rendu, lacher, prendre, moi, mainVue, retirer, eclabousse } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 100) / 100, rm = x => Math.round(x * 1000) / 1000, xr = () => Rendu.xr.isPresenting;
 /* points : 0 bas du tronc, 1 et 2 épaules, 3 ventre, 4 dos, 5 cou, 6 tête, puis coude, poignet, main : 7 8 9 à gauche, 10 11 12 à droite */
-const NP = 13, PAS = 1 / 72, EX = 1.05, LOC = [[0, -.09, .05], [.189, .375, .047], [-.189, .375, .047], [0, .2, .1], [0, .25, 0], [0, .521, .035]].map(v => v.map(x => x * EX)), TETE = [0, .1, .025];
-const RAY = [.125, .07, .07, .09, .085, .06, .112, .052, .042, .045, .052, .042, .045], FLOT = [1.3, 1.25, 1.25, 1.45, 1.45, 1, 1.02, .97, .97, .97, .97, .97, .97], L1 = .2686, L2 = .2991, L3 = .0778;
+const NP = 13, PAS = 1 / 72, EX = 1.05, LOC = [[0, -.09, .062], [.189, .375, .047], [-.189, .375, .047], [0, .2, .09], [0, .25, .02], [0, .521, .035]].map(v => v.map(x => x * EX)), TETE = [0, .1, .025];
+const RAY = [.116, .07, .07, .086, .082, .06, .112, .052, .042, .045, .052, .042, .045], FLOT = [1.3, 1.25, 1.25, 1.45, 1.45, 1, 1.02, .97, .97, .97, .97, .97, .97], L1 = .2686, L2 = .2991, L3 = .0778;
 /** morceaux du corps : [point, point, rayon, ce qui s'arrache quand on tire dessus]. 0 et 1 mains, 2 tête, 3 et 4 bras, 7 ventre */
 const SEG = [[0, 5, .125, 7], [1, 2, .09, 7], [5, 6, .11, 2], [1, 7, .055, 3], [7, 8, .045, 0], [8, 9, .045, 0], [2, 10, .055, 4], [10, 11, .045, 1], [11, 12, .045, 1]], BIT = [1, 2, 4, 16, 32], NOMS = ['la main gauche', 'la main droite', 'la tête', 'le bras gauche', 'le bras droit'];
 const dL = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), LIENS = []; for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) LIENS.push([i, j, dL(LOC[i], LOC[j])]); LIENS.push([5, 6, Math.hypot(...TETE)], [1, 7, L1], [7, 8, L2], [8, 9, L3], [2, 10, L1], [10, 11, L2], [11, 12, L3]);
@@ -214,5 +214,5 @@ export function majCorps(horde, dt) {
     const d = p.distanceTo(P.tete.p); if (d > 1.5 && a2.subVectors(p, P.tete.p).dot(f) < -.7 || d > (LEGER ? 22 : 45)) { s.ranger(); continue; } s.solT = sol(p.x, p.y + .15, p.z); vus.push([d, c]);
   }
   /* les plus proches ont tout leur poil, les autres un peu moins */
-  vus.sort((a, b) => a[0] - b[0]).forEach(([d, c], i) => { const s = c.s; s.couches = LEGER ? i < 2 && d < 5 ? 3 - i : 1 : i > 3 ? 2 : d < 3.5 ? 6 : d < 8 ? 4 : 2; s.dessiner(horde); if (c.vide) { const w = plaieV(c, 0); horde.moignon(w.p.addScaledVector(w.d, -.02), w.d, .085); } });
+  vus.sort((a, b) => a[0] - b[0]).forEach(([d, c], i) => { const s = c.s; s.couches = LEGER ? i < 2 && d < 5 ? 3 - i : 1 : i > 3 ? 2 : d < 3.5 ? 6 : d < 8 ? 4 : 2; s.vide = c.vide; s.dessiner(horde); });
 }
