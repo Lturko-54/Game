@@ -3,6 +3,7 @@ import * as T from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { tex, objet } from './charge.js';
 import { Singe, VARIANTES } from './persos.js';
+import { lueurs, airForet, semence, sort } from './foret.js';
 
 let graine = 11;
 export const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
@@ -171,6 +172,8 @@ export function construire(scene) {
   aller('jungle'); const at = atelier(scene, true), { G, lots, lampes, flammes, mettre, peindre, bloc, corde, lampe, feuillage, touffe, placer, mur, finir, dansOmbre, M4, Q, E, U } = at, tx = TEX;
   /* arbres */
   const MOUSSE = lin('#5f7a34'), ECORCE = lin('#7a6250');
+  /* feuillage en nappes inclinées plutôt qu'en boules ; hasard à part : rien d'autre ne bouge */
+  semence(99); const pli = k => (sort() - .5) * k, nappe = (x, y, z, R, c) => { touffe(x, y, z, R * .92, c, .46 + .18 * sort(), pli(.5), pli(.5)); if (sort() < .62) { const a = sort() * 6.283; touffe(x + Math.cos(a) * R * .72, y + R * (.15 + .3 * sort()), z + Math.sin(a) * R * .72, R * (.5 + .2 * sort()), sort(), .5, pli(.6), pli(.6)); } };
   function arbre(x, z, r, h, geant) {
     const y = sol(x, z), an = [], pen = entre(-.03, .03), pn = entre(-.03, .03), N = geant ? 16 : 9;
     for (let i = 0; i <= N; i++) { const t = i / N, ev = 1 + 1.3 * Math.pow(1 - t, 9) - .35 * t; an.push([pen * h * t * t, h * t, pn * h * t * t, r * ev, r * ev]); }
@@ -178,8 +181,8 @@ export function construire(scene) {
     mettre('ecorce', g, x, y - .3, z);
     cyl(x, z, r * .97, y - 2, y + h * .9, { arbre: 1 });
     const nr = geant ? 9 : 5; for (let i = 0; i < nr; i++) { const a = i / nr * 6.283 + entre(-.2, .2), L = r * entre(1.7, 2.9), pts = []; for (let j = 0; j <= 6; j++) { const t = j / 6, d = r * .75 + L * t, w = a + .35 * Math.sin(t * 3 + i), px = Math.cos(w) * d, pz = Math.sin(w) * d; pts.push(V(x + px, Math.max(sol(x + px, z + pz) + r * .16 * (1 - t) - .05, y + r * 1.1 * Math.pow(1 - t, 3.2)), z + pz)); } const c = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 12, r * .2, 6), p = c.attributes.position; for (let k = 0; k < p.count; k++) { const t = Math.floor(k / 7) / 12, m = pts[Math.min(6, Math.round(t * 6))]; p.setXYZ(k, m.x + (p.getX(k) - m.x) * (1 - .55 * t), m.y + (p.getY(k) - m.y) * (1 - .55 * t), m.z + (p.getZ(k) - m.z) * (1 - .55 * t)); } mettre('ecorce', peindre(c, '#5d5a35', .3)); }
-    const nb = geant ? 7 : 4; for (let i = 0; i < nb; i++) { const a = i * 2.4 + entre(0, 1), y0 = y + h * entre(.66, .92), L = (geant ? 5.5 : 2.4) * entre(.7, 1.15), b = V(x + Math.cos(a) * L, y0 + L * .42, z + Math.sin(a) * L), g2 = new T.TubeGeometry(new T.CatmullRomCurve3([V(x, y0 - .5, z), V(x + Math.cos(a) * L * .45, y0 + L * .1, z + Math.sin(a) * L * .45), b]), 7, r * (geant ? .2 : .24), 6); mettre('ecorce', peindre(g2, '#5a4030')); for (let k = 0; k < (geant ? 4 : 2); k++) touffe(b.x + entre(-1, 1) * r * 1.6, b.y + entre(-.2, 1.1) * r, b.z + entre(-1, 1) * r * 1.6, (geant ? 2.5 : 1.7) * entre(.8, 1.2), alea()); if (geant && i % 2) liane(b.x * .8 + x * .2, b.z * .8 + z * .2, y0 + L * .2); }
-    touffe(x, y + h * 1.02, z, geant ? 3.4 : 2, alea());
+    const nb = geant ? 7 : 4; for (let i = 0; i < nb; i++) { const a = i * 2.4 + entre(0, 1), y0 = y + h * entre(.66, .92), L = (geant ? 5.5 : 2.4) * entre(.7, 1.15), b = V(x + Math.cos(a) * L, y0 + L * .42, z + Math.sin(a) * L), g2 = new T.TubeGeometry(new T.CatmullRomCurve3([V(x, y0 - .5, z), V(x + Math.cos(a) * L * .45, y0 + L * .1, z + Math.sin(a) * L * .45), b]), 7, r * (geant ? .2 : .24), 6); mettre('ecorce', peindre(g2, '#5a4030')); for (let k = 0; k < (geant ? 4 : 2); k++) nappe(b.x + entre(-1, 1) * r * 1.6, b.y + entre(-.2, 1.1) * r, b.z + entre(-1, 1) * r * 1.6, (geant ? 2.5 : 1.7) * entre(.8, 1.2), alea()); if (geant && i % 2) liane(b.x * .8 + x * .2, b.z * .8 + z * .2, y0 + L * .2); }
+    { const c = alea(), R = geant ? 3.1 : 1.9; for (let i = 0; i < 3; i++) nappe(x + pli(R * 1.1), y + h * (.98 + .05 * i), z + pli(R * 1.1), R * (1 - .16 * i), i ? sort() : c); }
   }
   function liane(x, z, y1) { const y0 = sol(x, z) + .7; if (y1 - y0 < 2) return; const pts = []; for (let i = 0; i <= 8; i++) pts.push(V(x + Math.sin(i * 1.3) * .07, y0 + (y1 - y0) * i / 8, z + Math.cos(i * 1.7) * .07)); mettre('ecorce', peindre(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 18, .045, 5), '#6d8a35')); cyl(x, z, .1, y0, y1, { liane: 1 }); }
 
@@ -245,11 +248,13 @@ export function construire(scene) {
   /* sol */
   { const n = 170, mel = [], g = new T.PlaneGeometry(136, 136, n, n).rotateX(-Math.PI / 2), p = g.attributes.position, u = g.attributes.uv, c = new Float32Array(p.count * 3), a = lin('#6b5236'), b = lin('#4f7a2e'), m = lin('#7a7462'), k = new T.Color(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = sol(x, z), r = Math.hypot(x, z); p.setY(i, y); u.setXY(i, x * .27, z * .27); const chemin = Math.max(1 - liss(r, 2.5, 6), (1 - liss(Math.abs(x + Math.sin(z * .4) * .8), .8, 2)) * liss(-z, -1, 3) * (1 - liss(-z, 27, 31)), (1 - liss(Math.abs(z + Math.sin(x * .3)), .8, 2.1)) * liss(-x, 0, 4)); mel.push(clamp(chemin * .95, 0, 1), liss(r, 46.5, 50)); const v = 1.5 + .5 * bruit(x * .3, z * .3); k.setRGB(v, v, v * .96); c.set([k.r, k.g, k.b], i * 3); } g.computeVertexNormals(); g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('mel', new T.Float32BufferAttribute(mel, 2)); (lots.terre = []).push(g.toNonIndexed()); }
 
+  /* champignons qui luisent : au pied des géants, le long du chemin du temple et au bord de l'eau */
+  const LU = []; A.forEach(([x, z], i) => [0, 1].forEach(k => { const a = plates[i].ae + 1.9 + k * 2.3; LU.push([x + Math.cos(a) * 2.1, z + Math.sin(a) * 2.1, (i + k) % 3 === 2 ? '#7a8cff' : '#35ffc4']); })); for (let i = 0; i < 5; i++) LU.push([(i % 2 ? 1 : -1) * (2.7 + .8 * sort()), -8 - i * 3.4, i % 3 === 1 ? '#7a8cff' : '#35ffc4']); LU.push([ETANG.x - 7.9, ETANG.z + 1.5, '#7a8cff'], [ETANG.x - 6.6, ETANG.z - 5.2, '#35ffc4']); const caps = lueurs(at, sol, LU);
   finir();
   const temps = { value: 0 }, semer = vegetal(at, temps, { sol, libre: (x, z) => !(Math.hypot(x - ETANG.x, z - ETANG.z) < 6.9 || (Math.abs(x) < 9 && z < -26.5 && z > -46.5) || (Math.abs(x + Math.sin(z * .4) * .8) < 1.5 && z < 0) || (Math.abs(z + Math.sin(x * .3)) < 1.5 && x < 0) || A.some(o => Math.hypot(x - o[0], z - o[1]) < 1.5)) });
   semer('fougere', 330 * dens, 5, 46 * (.6 + .4 * dens), .8, 1.7); semer('calathea', 80 * dens, 5, 40, 1, 2.1, .03); semer('anthurium', 55 * dens, 6, 44, 1.1, 2.2, .04); semer('arbuste', 24, 10, 46, .8, 1.3, .03); semer('pachira', 16, 9, 45, 1.3, 2.3, .02);
 
-  G.add(faireCiel());
+  G.add(faireCiel()); airForet(at, temps, { sol, R: 34, rais: 13, feuilles: 60, caps, libre: (x, z) => Math.hypot(x, z) > 5 && Math.hypot(x - ETANG.x, z - ETANG.z) > 7 && !(Math.abs(x) < 10 && z < -26) });
 
   /* flammes, halos, lucioles, eau */
   const quad = new T.PlaneGeometry(1, 1), pan = (coul, sub) => `mat4 m=instanceMatrix;vec3 c=(modelMatrix*vec4(m[3].xyz,1.)).xyz;vec3 f=cameraPosition-c;f.y=0.;f=normalize(f+1e-4);vec3 r=vec3(f.z,0.,-f.x);float s=length(m[1].xyz);vec3 w=c+r*position.x*s+vec3(0.,1.,0.)*position.y*s*${sub};`;

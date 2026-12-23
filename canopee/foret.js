@@ -4,7 +4,7 @@ import * as T from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { LUNE, TEX, LEGER } from './monde.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z); let gr = 4242; const al = () => (gr = (gr * 16807) % 2147483647) / 2147483647, en = (a, b) => a + (b - a) * al();
-export const semence = n => { gr = n; };
+export const semence = n => { gr = n; }; export const sort = al;
 /** branche qui s'affine, le long de points */
 function rameau(at, pts, r0, r1, n, coul, seg = 7) { const co = new T.CatmullRomCurve3(pts), g = new T.TubeGeometry(co, n, r0, seg), p = g.attributes.position, u = g.attributes.uv, m = V(), L = co.getLength(); for (let i = 0; i <= n; i++) { const t = i / n, k = 1 + (r1 / r0 - 1) * t ** .8; co.getPointAt(t, m); for (let j = 0; j <= seg; j++) { const q = i * (seg + 1) + j; p.setXYZ(q, m.x + (p.getX(q) - m.x) * k, m.y + (p.getY(q) - m.y) * k, m.z + (p.getZ(q) - m.z) * k); u.setXY(q, j / seg * .8, t * L * .45); } } g.computeVertexNormals(); at.mettre('ecorce', at.peindre(g, coul, .28)); return co; }
 /** une vraie couronne : grosses branches qui montent en s'ouvrant, feuillage en nappes le long, lichens qui pendent */
