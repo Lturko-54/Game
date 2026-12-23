@@ -69,6 +69,7 @@ export function lacherArme(h, o, elan) {
   if (o.g?.h !== h) return; h.objet = null; h.neuf = 1; if (o.g2) { const b = o.g2.h, v = o.v.clone(), w = o.w.clone(); o.g2 = null; b.objet = null; o.et = 'passe'; empoigner(b, o, 1); b.ferme = b.grip ? 1 : 0; o.v.copy(v); o.w.copy(w); return; }
   if (o.pl) { o.g = null; laisserPlante(o); Son.jouer('prise'); return; }
   const F = fer(o), l = o.hv || []; let v = o.v.clone(), w = o.w.clone(); if (elan) { v = elan.v; w = elan.w; } else if (l.length > 2) { const t = l.slice(-4); v.set(0, 0, 0); w.set(0, 0, 0); for (const e of t) { v.add(e.v); w.add(e.w); } v.divideScalar(t.length); w.divideScalar(t.length); if (o.v.length() > v.length()) v.lerp(o.v, .6); }
+  if (!elan) { /* arme coincée contre un corps ou un mur : elle part avec le geste de la main, pas avec la tension */ const e = clamp((o.x.distanceTo(h.ext) - .05) / .09, 0, 1); if (e) { v.lerp(c1.copy(h.v).clampLength(0, 6), e); w.multiplyScalar(1 - e * .8); } }
   o.g = null; if (o.pl) degager(o); o.et = 'libre'; o.t = 0; o.repos = 0; o.calme = 0; o.tl = temps; o.dl = h.i; o.touche = new Set(); v.add(c1.crossVectors(w, r1.copy(F.C).applyQuaternion(o.q).add(o.p).sub(o.x))); const L = v.length(); v.multiplyScalar(1 + .28 * clamp((L - 1.2) / 3.5, 0, 1)); o.v.copy(v).clampLength(0, 15); o.w.copy(w).clampLength(0, 24); if (L > 2.2) Son.jouer('air', o.p); annoncer(o, 1);
 }
 /** poignée et arme restent ensemble : x, la main sur le manche ; p, l'arme */

@@ -9,6 +9,7 @@ import { FER, AX, TR, tourne, caler, ranger, prevenir, partir } from './poigne.j
 import { testerZ, frapperZ, osCorps, CORPS, MORTS, planNet } from './zombis.js';
 import { toucherCorps, frapperCorps, corpsJ } from './corps.js';
 import { gicler, goutter, jet } from './sang.js';
+import { appui } from './monde.js';
 import { P, OPT, ZJ, autres, temps, Rendu, vibrer, listeArmes, degats, salirArme } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, rd = x => Math.round(x * 1000) / 1000, U1 = V(1, 1, 1);
 /** ce qu'il faut d'énergie pour trancher net, os par os */
@@ -59,7 +60,7 @@ function cogner(h, o, F, C, t, vb, M, xr) {
 }
 /** contact lent : l'arme s'appuie sur le corps, le corps recule */
 function repousser(o, F, t, dt) {
-  const e = Math.min(.08, t.e); if (e <= 0) return; r1.subVectors(t.w, o.x); c1.crossVectors(r1, n); const wp = .12, k2 = .5, W = wp + c1.lengthSq() / k2, un = v.dot(n); o.x.addScaledVector(n, e * wp / W); tourne(o.q, u1.copy(c1).multiplyScalar(e / W / k2), 1); if (un < 0) { const j = -un / W; o.v.addScaledVector(n, j * wp); o.w.addScaledVector(c1, j / k2); } caler(o); pousserZ(t.z, t.p, u1.copy(n).negate(), e, dt);
+  const e = Math.min(.032, t.e); if (e <= 0) return; r1.subVectors(t.w, o.x); c1.crossVectors(r1, n); const wp = .12, k2 = .5, W = wp + c1.lengthSq() / k2, un = v.dot(n); o.x.addScaledVector(n, e * wp / W); tourne(o.q, u1.copy(c1).multiplyScalar(e / W / k2), 1); if (un < 0) { const j = -un / W; o.v.addScaledVector(n, j * wp); o.w.addScaledVector(c1, j / k2); } caler(o); pousserZ(t.z, t.p, u1.copy(n).negate(), e, dt);
 }
 /** un corps poussé ou tiré : l'os cède, puis tout le corps suit */
 export function pousserZ(z, os, d, e, dt, f = .5) {
@@ -73,7 +74,7 @@ export function coupsVol(o, dt) {
     x.lerpVectors(C.a, a, i / N_); y.lerpVectors(C.b, b, i / N_); let t = testerZ(x, y, F.fr + .03, 0, C.ig), s = 0; if (!t) { const q = toucherCorps(x, y, F.fr + .03); if (q && !C.ig.has(q.c)) { t = singe(q); s = 1; } } if (!t) { u1.copy(F.a0).applyQuaternion(o.q).add(o.p); t = testerZ(u1, x, .03, 0, C.ig); if (t) t.manche = 1; } if (!t) continue;
     const z = t.z, A = ARMES[o.a]; vitesse(o, t.w, s ? null : z, t.p); lire(o, t); const Lv = v.length(), M = F.m, va = v.dot(ax) / Lv, vt = v.dot(tr) / Lv, dir = v.clone().normalize(); reculer(o, C, i / N_); let mode = -1;
     if (z.type !== 'bras' && Lv > 3) { if (F.es && t.s > .6 && va > .5 && !t.manche) mode = 1; else if (F.tr && F.co >= .4 && vt > .3 && !t.manche) mode = 0; else if ((F.es || F.co) && Lv > 5 && Math.random() < .55) { /* un bon lancer mérite de se planter : la lame finit de se retourner */ mode = F.co >= .6 ? 0 : 1; q1.setFromUnitVectors(mode ? ax : tr, dir); o.q.premultiply(q1); u1.copy(mode ? F.fb : F.fm).applyQuaternion(o.q); o.p.copy(t.pt).sub(u1); t.w.copy(t.pt); t.s = 1; lire(o, t); } }
-    const pl = !s && mode === 0 ? planNet(z, t.p, t.pt, V().crossVectors(ax, dir).normalize()) : null, lame = mode === 0, d = degats(o) * 1.3 * clamp(Lv / 6, .4, 1.8) * (mode < 0 && F.tr ? .3 : 1); if (s) frapperCorps(t.q, d, dir, mode === 1 ? 'estoc' : lame ? A.y : A.contond ? A.y : 'plat'); else if (mode !== 1) frapperZ(z, t.p, d, dir, 1, t.pt, lame ? A.y : A.contond ? A.y : 'plat', 1, { kf: .5 * M * Lv * Lv * F.tr / DUR[t.p] * (pl?.p ? pl.c : .25), im: M * Lv, pl: pl?.p, fe: pl && { n: pl.n, r: .07, p: .8, o: .22 } });
+    const pl = !s && mode === 0 ? planNet(z, t.p, t.pt, V().crossVectors(ax, dir).normalize()) : null, lame = mode === 0, d = degats(o) * 1.3 * clamp(Lv / 6, .4, 1.8) * (mode < 0 && F.tr ? .3 : 1); if (s) frapperCorps(t.q, lame ? assez(t.q, .5 * M * Lv * Lv * F.tr / (DURS[t.q.os] || 20), d) : d, dir, mode === 1 ? 'estoc' : lame ? A.y : A.contond ? A.y : 'plat'); else if (mode !== 1) frapperZ(z, t.p, d, dir, 1, t.pt, lame ? A.y : A.contond ? A.y : 'plat', 1, { kf: .5 * M * Lv * Lv * F.tr / DUR[t.p] * (pl?.p ? pl.c : .25), im: M * Lv, pl: pl?.p, fe: pl && { n: pl.n, r: .07, p: .8, o: .22 } });
     gicler(t.pt, 14, dir, 2.8); Son.jouer(mode < 0 ? 'choc' : 'coupe', t.pt); if (o.sa) o.sa.value = Math.min(1, o.sa.value + .16);
     if (mode >= 0) { planter(null, o, t, mode, M * 2.2, Lv, .6, d); return noter(o, F, C); }
     C.ig.set(z, .4); const w = v.dot(n); if (w < 0) o.v.addScaledVector(n, -1.3 * w); o.v.multiplyScalar(.55); o.w.multiplyScalar(-.4); prevenir(o); break;
@@ -81,12 +82,14 @@ export function coupsVol(o, dt) {
 }
 /* ================= corps d'un joueur ================= */
 const OSS = [1, 1, 2, 3, 4, 11, 5, 6, 12]; // segment touché → os du singe
+/** résistance des morceaux d'un singe : avant-bras, tête, bras, ventre (joules) */
+const DURS = { 0: 9, 1: 9, 2: 20, 3: 12, 4: 12, 7: 58 }, assez = (q, K, d) => K >= 1 ? Math.max(d, (q.c.pv[q.os] || 0) + .1) : d;
 const singe = q => ({ z: q.c, p: q.seg, pt: q.pt, w: q.w, c: q.ax, s: q.s, e: q.e, q, singe: 1 });
 function heurterSinge(h, o, F, C, q, k, xr) {
   const t = singe(q), c = q.c; vitesse(o, t.w, null, 0); lire(o, t); const L = v.length(), va = v.dot(ax), vt = v.dot(tr), vn = -v.dot(n), M = masse(F, o), dir = v.clone().normalize();
   if (!C.t.has(c) && L > .9) {
     if (xr && F.es && t.s > .8 && va > 1.05 && va > .6 * L) { reculer(o, C, k); planter(h, o, t, 1, M, va); return 1; }
-    const vc = xr ? vt : L; if (F.tr && vc > 1.5 && (!xr || vt > .5 * L)) { const En = .5 * M * vc * vc; frapperCorps(q, degats(o) * clamp(vc / 5, .25, 1.9), dir, ARMES[o.a].y); Son.jouer('coupe', q.pt); salirArme(h, .14); vibrer2(h, o, .45 + En / 70, 80); if (xr && En < 26 && Math.random() < F.co * .7) { reculer(o, C, k); planter(h, o, t, 0, M, vc, .5); return 1; } o.v.multiplyScalar(.5); o.w.multiplyScalar(.5); o.frein = temps + .09; C.ig.set(c, .27); return 1; }
+    const vc = xr ? vt : L; if (F.tr && vc > 1.5 && (!xr || vt > .5 * L)) { const En = .5 * M * vc * vc, K = En * F.tr / (DURS[q.os] || 20); frapperCorps(q, assez(q, K, degats(o) * clamp(vc / 5, .25, 1.9)), dir, ARMES[o.a].y); Son.jouer('coupe', q.pt); salirArme(h, .14); vibrer2(h, o, .45 + En / 70, 80); if (xr && K < 1 && En < 26 && Math.random() < F.co * .7) { reculer(o, C, k); planter(h, o, t, 0, M, vc, .5); return 1; } o.v.multiplyScalar(.5); o.w.multiplyScalar(.5); o.frein = temps + .09; C.ig.set(c, .27); return 1; }
     const vb = xr ? vn : L; if (vb > 1.4) { if (xr) reculer(o, C, k); frapperCorps(q, degats(o) * clamp(vb / 5, .2, 1.9) * (F.tr ? .22 : 1), dir, F.tr ? 'plat' : ARMES[o.a].y); Son.jouer('choc', q.pt); salirArme(h, .08); vibrer2(h, o, .4 + vb * .08, 70); if (xr) { rebond(o, 1.2 * vb); o.frein = temps + .09; C.t.set(c, .2); } else C.ig.set(c, .27); return 1; }
   } return 0;
 }
@@ -108,6 +111,10 @@ export function planter(h, o, t, pointe, M, vit, K = .5, deg) {
 const l1 = V(), l2 = V(), loin = (p, s, e) => { l1.subVectors(e, s); const k = clamp(l2.subVectors(p, s).dot(l1) / (l1.lengthSq() + 1e-9), 0, 1); return l2.copy(s).addScaledVector(l1, k).distanceTo(p); };
 /** le choc fait tourner l'arme autour du poing, sans s'emballer */
 const rebond = (o, k) => { c1.crossVectors(r1, n); const L = c1.length(); if (L > 1e-4) o.w.addScaledVector(c1, Math.min(k / (L * L + .01), 16 / L)); };
+/** le corps est couché : le manche ne passe pas sous le sol, il se pose dessus. d : de la garde à la plaie, dans l'arme */
+function surSol(F, p, q, d) {
+  if (!F.a0) return; u1.copy(F.a0).applyQuaternion(q).add(p); const h = (P.zone === 'salon' ? 0 : appui(u1.x, Math.max(E.y, u1.y) + .25, u1.z)) + .03; if (!(u1.y < h) || E.y < h - .35) return; u1.sub(E); const L = u1.length(), y = h - E.y, k = Math.hypot(u1.x, u1.z); if (L < .05 || Math.abs(y) > L) return; const m = Math.sqrt(L * L - y * y) / Math.max(k, 1e-3); u2.set(k < 1e-3 ? m : u1.x * m, y, k < 1e-3 ? 0 : u1.z * m); q.premultiply(q2.setFromUnitVectors(u1.divideScalar(L), u2.normalize())); p.copy(E).sub(u1.copy(d).applyQuaternion(q));
+}
 /** l'arme à sa place dans la chair ; E : l'entrée de la plaie */
 function poserPl(o, pl, X) { X.decompose(bp, bq, bs); E.copy(pl.lE).applyMatrix4(X); o.q.copy(bq); if (pl.fl) o.q.multiply(pl.fl); o.q.multiply(pl.lq); u1.copy(pl.ow).multiplyScalar(pl.prof).add(pl.ec).applyQuaternion(o.q); o.p.copy(E).sub(u1); }
 /** main sur une arme plantée : elle pivote un peu dans la plaie, glisse si on tire assez, s'enfonce si on pousse. Rend 1 tant qu'elle tient */
@@ -119,13 +126,13 @@ export function tirerPlante(o, dt, tx, tq, rG) {
   /* le poignet tord un peu la lame */ { const qh = q1.copy(q2).multiply(o.q); qh.slerp(tq, .12); q2.copy(qh).multiply(bq.copy(o.q).invert()); } X.decompose(bp, bq, bs); pl.fl = bq.clone().invert().multiply(q2).multiply(bq); poserPl(o, pl, X); g.copy(rG).applyQuaternion(o.q).add(o.p); const D = V().subVectors(tx, g), out = u2.copy(pl.ow).applyQuaternion(o.q).clone(), t_ = D.dot(out), la = V().copy(D).addScaledVector(out, -t_).length(), dur = pl.pointe ? .022 + .04 * pl.prof / pl.max : .06, s = t_ + Math.max(0, la - .2) * .8 - dur;
   if (s > 0) { const d = Math.min(s * 16, 5) * dt; pl.prof -= d; pl.but = Math.min(pl.but, pl.prof); pl.fr = (pl.fr || 0) + d; vibrer2(h, o, .25 + s * 3, 20); if (pl.fr > .045) { pl.fr = 0; Son.jouer('tend', E); goutter(E, 6, out, 1.1); } } else if (t_ < -.045 && pl.pointe && pl.prof < pl.max) { const d = Math.min((-t_ - .045) * 14, 4) * dt; pl.prof = Math.min(pl.max, pl.prof + d); pl.but = Math.max(pl.but, pl.prof); pl.en = (pl.en || 0) + d; vibrer2(h, o, .4, 20); if (pl.en > .1) { pl.en = 0; const q = ax.copy(AX).applyQuaternion(o.q).clone(); if (!pl.singe) frapperZ(z, pl.os, degats(o) * .45, q, h.i, E.clone(), 'estoc', 1, { kf: 0, im: 3 }); Son.jouer('tripes', E); gicler(E, 10, q.negate(), 1.6); } }
   if (pl.prof < (pl.pointe ? .018 : .012) || D.length() > .75) { sortir(o, out); return 0; }
-  const e = D.length(); if (e > .015) { D.divideScalar(e); if (pl.singe) tirerSinge(pl, D, e, dt); else pousserZ(z, pl.os, D, e * (z.mort ? 1.6 : 1), dt, D.dot(out) > .5 ? .12 : .4); }
-  o.x.copy(g); o.v.subVectors(g, p0).divideScalar(Math.max(dt, .004)).clampLength(0, 6); o.w.set(0, 0, 0); o.tx0.copy(tx); o.tq0.copy(tq); (o.hv ||= []).push({ v: o.v.clone(), w: V() }); if (o.hv.length > 6) o.hv.shift(); return 1;
+  const e = D.length(); if (e > .015) { D.divideScalar(e); if (pl.singe) tirerSinge(pl, D, e * (D.dot(out) > .5 ? .2 : 1), dt); else pousserZ(z, pl.os, D, e * (z.mort ? 1.6 : 1), dt, D.dot(out) > .5 ? .12 : .4); }
+  o.x.copy(g); o.v.subVectors(g, p0).divideScalar(Math.max(dt, .004)).clampLength(0, 3); o.w.set(0, 0, 0); o.tx0.copy(tx); o.tq0.copy(tq); (o.hv ||= []).push({ v: o.v.clone(), w: V() }); if (o.hv.length > 6) o.hv.shift(); return 1;
 }
 const tirerSinge = (pl, d, e, dt) => { const c = pl.z; c.dort = 0; c.calme = 0; c.fin = 0; const k = Math.min(1.6, e * 12) / 72; for (let i = 0; i < 6; i++) { c.q[i * 3] -= d.x * k; c.q[i * 3 + 1] -= d.y * k; c.q[i * 3 + 2] -= d.z * k; } };
 /** la lame sort : ça gicle */
 function sortir(o, out) {
-  const pl = o.pl, h = o.g?.h, X = porteur(pl), p = E.clone(); suivi(o).ig.set(pl.z, .4); o.pl = null; o.v.addScaledVector(out, 1.2); if (o.g) { o.vient = .12; o.tx0 = null; } gicler(p, pl.pointe ? 26 : 12, out, 2.6); Son.jouer('coupe', p); Son.jouer('tripes', p); if (h) vibrer2(h, o, .8, 70);
+  const pl = o.pl, h = o.g?.h, X = porteur(pl), p = E.clone(); suivi(o).ig.set(pl.z, .4); o.pl = null; o.hv = []; o.v.clampLength(0, 2.2).addScaledVector(out, 1.1); o.w.set(0, 0, 0); if (o.g) { o.vient = .12; o.tx0 = null; } gicler(p, pl.pointe ? 26 : 12, out, 2.6); Son.jouer('coupe', p); Son.jouer('tripes', p); if (h) vibrer2(h, o, .8, 70);
   if (pl.pointe && X && !pl.singe) { const q = { ...pl, fl: null }, d = out.clone(); jet(() => { const Y = porteur(q); return Y && { p: V().copy(q.lE).applyMatrix4(Y), d }; }, 1.8, 1.5, .6); if (!pl.z.mort) frapperZ(pl.z, pl.os, degats(o) * .3, d, h ? h.i : 1, null, 'estoc', 1, { kf: 0, im: 4 }); }
 }
 /** un morceau au bout de la lame suit l'arme ; un geste sec le fait voler */
@@ -139,11 +146,11 @@ export function laisserPlante(o) { const pl = o.pl; if (pl.br) { pl.z.pan.tenu =
 /** après le mouvement des corps : les armes plantées suivent leur os, sans retard */
 export function majPlantees(dt) {
   for (const o of listeArmes()) { const pl = o.pl; if (!pl) continue; if (o.et !== 'plante' && o.et !== 'main') { degager(o); continue; } if (pl.br) continue; const X = porteur(pl); if (!X) { if (o.et === 'plante') { o.pl = null; partir(o); } else degager(o); continue; }
-    if (o.et === 'plante') { pl.prof += (pl.but - pl.prof) * (1 - Math.exp(-dt * 26)); if ((o.t += dt) > 90 || o.p.distanceTo(P.tete.p) > 16) { ranger(o); continue; } if (Math.random() < dt * 1.4) goutter(E, 1, null, .4); } poserPl(o, pl, X); if (o.et === 'main') caler(o, 1); }
+    if (o.et === 'plante') { pl.prof += (pl.but - pl.prof) * (1 - Math.exp(-dt * 26)); if ((o.t += dt) > 90 || o.p.distanceTo(P.tete.p) > 16) { ranger(o); continue; } if (Math.random() < dt * 1.4) goutter(E, 1, null, .4); } poserPl(o, pl, X); if (o.et === 'main') caler(o, 1); else surSol(FER[o.a], o.p, o.q, u2.copy(pl.ow).multiplyScalar(pl.prof).add(pl.ec).clone()); }
 }
 /* ---------- les autres voient la même arme au même endroit ---------- */
 const l3 = q => q.toArray().map(rd);
 function annoncerPl(o) { const pl = o.pl, z = pl.z; diffuser({ k: 'pla', i: o.i, a: o.a, z: P.zone, c: pl.singe ? 'c' : 'z', id: pl.singe ? z.id : z.ori ?? z.id, os: pl.os, e: l3(pl.lE), q: l3(pl.fl ? q1.copy(pl.fl).multiply(pl.lq) : pl.lq), d: l3(u1.copy(pl.ow).multiplyScalar(pl.but).add(pl.ec)) }); }
 /** fantôme planté : { z, os, singe, e, q, d } ; rend 0 quand son porteur a disparu */
 export function lierFantome(m) { const z = m.c === 'c' ? corpsJ().find(c => c.id === m.id) : ZJ.get(m.id) || MORTS.get(m.id); return z ? { z, singe: m.c === 'c', os: m.os | 0, e: V(...m.e), lq: new T.Quaternion(...m.q).normalize(), d: V(...m.d) } : null; }
-export function suivreFantome(f) { const pl = f.pl, X = porteur(pl); if (!X) return 0; X.decompose(bp, bq, bs); f.q.copy(bq).multiply(pl.lq); f.p.copy(pl.e).applyMatrix4(X).sub(u1.copy(pl.d).applyQuaternion(f.q)); return 1; }
+export function suivreFantome(f) { const pl = f.pl, X = porteur(pl); if (!X) return 0; X.decompose(bp, bq, bs); f.q.copy(bq).multiply(pl.lq); E.copy(pl.e).applyMatrix4(X); f.p.copy(E).sub(u1.copy(pl.d).applyQuaternion(f.q)); surSol(f.F, f.p, f.q, pl.d); return 1; }
