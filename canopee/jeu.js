@@ -245,6 +245,8 @@ function tasser(dt) { const xr = R.xr.isPresenting, av = P.tasse || 0, f = pieds
 const loc = V(), dep = V(), somme = V(), tenuV = V();
 /** la main part de la tête et s'arrête au premier mur : elle ne réapparaît jamais de l'autre côté */
 function mainLibre(h) { const c = vv.copy(P.tete.p), q = V().subVectors(h.p, c), n = Math.max(1, Math.ceil(q.length() / .07)); q.divideScalar(n); for (let i = 0; i < n; i++) { c.add(q); pousser(c, .075); } h.ext.copy(c); }
+/** la main vient de toucher : on l'entend et on le sent si elle arrive vraiment, pas si elle tremble au même endroit */
+function contactMain(h, q, v) { if (v < .3 || temps - (h.finT ?? -9) < .12) return; h.coup = v; vibrer(h, clamp(.08 + v * .1, 0, .45), 18); Son.jouer(DUR() ? 'pasd' : 'pas', q, clamp(.3 + v * .3, .3, 1.25)); }
 function bouger(dt, frame) {
   const xr = R.xr.isPresenting, qy = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), rig.rotation.y); let sx = 0, sy = 0, rx = 0, saut = false;
   if (xr && frame) { const ref = R.xr.getReferenceSpace(), vp = frame.getViewerPose(ref); if (vp) { P.loc = V().copy(vp.transform.position); P.locq = new T.Quaternion().copy(vp.transform.orientation); calerTaille(dt); }
@@ -271,7 +273,9 @@ function bouger(dt, frame) {
     let nT = 0; const poussee = V();
     if (nP) { dep.copy(somme).divideScalar(nP); P.sol = false; }
     else if (singe) {
-      for (const h of H) { if (h.saut || h.ext.distanceTo(h.p) > .9) { mainLibre(h); h.nv = h.ext.clone(); h.saut = 0; h.touche = false; h.bute = 1; continue; } h.bute = 0; const de = V().subVectors(h.p, h.ext), n = Math.max(1, Math.ceil(de.length() / .05)), av = h.ext.clone(); let t = false; const q = h.ext.clone(); for (let i = 0; i < n; i++) { q.addScaledVector(de, 1 / n); if (pousser(q, .075)) t = true; } if (P.perdu & 1 << h.i) t = false; if (t) { const cible = h.touche ? av : q; const e = V().subVectors(cible, h.p); poussee.add(e); nT++; h.nv = cible.clone(); if (!h.touche) { vibrer(h, .3, 25); Son.jouer(DUR() ? 'pasd' : 'pas', q); } h.touche = true; } else { h.touche = false; h.nv = q; } }
+      for (const h of H) { if (h.saut || h.ext.distanceTo(h.p) > .9) { mainLibre(h); h.nv = h.ext.clone(); h.saut = 0; h.touche = false; h.bute = 1; continue; } h.bute = 0; const de = V().subVectors(h.p, h.ext), n = Math.max(1, Math.ceil(de.length() / .05)), av = h.ext.clone(); let t = false; const q = h.ext.clone(); for (let i = 0; i < n; i++) { q.addScaledVector(de, 1 / n); if (pousser(q, .075)) t = true; } if (P.perdu & 1 << h.i) t = false;
+        /* une main posée reste posée : tant qu'elle n'est pas levée d'un bon centimètre, ni bruit, ni vibration, ni secousse */
+        const jeu_ = distance(q.x, q.y, q.z), pose = !t && h.touche && !(P.perdu & 1 << h.i) && jeu_ < .09; if (t || pose) { const cible = h.touche ? av : q, e = V().subVectors(cible, h.p); normale(q.x, q.y, q.z, vv2); if (pose) { const k = e.dot(vv2); if (k < 0) { e.addScaledVector(vv2, -k); cible.addScaledVector(vv2, -k); } if (vv2.y > .5) e.y -= Math.min(jeu_ - .075, .35 * dt); /* le corps se repose dessus tout doucement */ } poussee.add(e); nT++; h.nv = cible.clone(); if (!h.touche) contactMain(h, q, -de.dot(vv2) / Math.max(dt, .004)); h.touche = true; } else { if (h.touche) h.finT = temps; h.touche = false; h.nv = q; } }
       if (nT) { dep.copy(poussee).divideScalar(nT).multiplyScalar(.3 + .7 * forme()); if (dep.length() > .4) dep.setLength(.4); }
     }
     const tenu = nP || nT;
