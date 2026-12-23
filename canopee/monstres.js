@@ -10,7 +10,7 @@ export const MPAR = { couloirs: 'ecorche', ecole: 'traqueuse', arene: 'gorille',
 export const MONSTRES = {
   gorille: { nom: 'DARKMONKEY', t: 'Aveugle, il entend tout. Il dévore.', debut: 'DARKMONKEY est aveugle, mais il entend tout. Doucement.' },
   ecorche: { nom: 'L\'Écorché', t: 'Ses côtes s\'ouvrent, ses lianes attrapent de loin.', debut: 'L\'Écorché te voit et t\'entend. Quand ses côtes s\'ouvrent, écarte-toi !', h: 2.05 },
-  traqueuse: { nom: 'La Traqueuse', t: 'Rapide. Elle hurle, puis elle fonce.', debut: 'La Traqueuse court très vite, mais pas longtemps. Quand elle hurle, mets un mur entre vous !', h: 1.9 },
+  traqueuse: { nom: 'La Traqueuse', t: 'Rapide. Elle hurle, puis elle fonce.', debut: 'La Traqueuse court très vite, mais pas longtemps. Quand elle hurle, mets un mur entre vous !', h: 1.9, s: 1.16 },
   recousu: { nom: 'Le Recousu', t: 'Ses décharges te paralysent.', debut: 'Le Recousu est lent, mais ses décharges te paralysent. Quand il se charge, sors de sa vue !', h: 2.05 }
 };
 const MOD = {}, X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), a0 = V(), b0 = V(), c0 = V(), d0 = V(), M1 = new T.Matrix4(), M2 = new T.Matrix4(), q0 = Qn(), q1 = Qn(), q2 = Qn(), q3 = Qn();
@@ -28,9 +28,16 @@ let ombM = null; const ombre = () => { if (!ombM) { const c = document.createEle
 const mkQ = () => Array.from({ length: 18 }, Qn), qA = mkQ(), qB = mkQ(), pA = V(), pB = V(), SGN = { G: -1, D: 1 };
 /** repère dont l'axe y suit d, et z penche vers p */
 const base = (M, d, p) => { const y = a0.copy(d).normalize(), z = b0.copy(p).addScaledVector(y, -p.dot(y)); if (z.lengthSq() < 1e-6) z.set(.01, .02, 1).addScaledVector(y, -z.dot(y)); z.normalize(); return M.makeBasis(c0.crossVectors(y, z), y, z); };
+/** halos de lumière : la machine, les bobines, les yeux */
+let haloT = null; export class Halos {
+  constructor(S, n) { if (!haloT) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,255,255,.42)'); g.addColorStop(.45, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); haloT = new T.CanvasTexture(c); } this.l = Array.from({ length: n }, () => { const m = new T.Sprite(new T.SpriteMaterial({ map: haloT, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); m.visible = false; m.frustumCulled = false; m.renderOrder = 5; S.add(m); return m; }); }
+  cacher() { for (const m of this.l) m.visible = false; }
+  mettre(i, p, t, c, k) { const m = this.l[i]; m.visible = k > .01; m.position.copy(p); m.scale.set(t, t, 1); m.material.color.copy(c).multiplyScalar(k); }
+}
+const BLEU = new T.Color(.10, .74, 1), BRAISE = new T.Color(1, .16, .03), BLANC = new T.Color(.70, .85, 1);
 export class Bete {
   constructor(S, k) {
-    const o = this.o = MOD[k], D = this.D = MONSTRES[k]; this.k = k; this.s = 1; this.S = S; this.os = o.J.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = false; b.matrixWorldAutoUpdate = false; return b; });
+    const o = this.o = MOD[k], D = this.D = MONSTRES[k]; this.k = k; this.s = D.s || 1; this.S = S; this.os = o.J.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = false; b.matrixWorldAutoUpdate = false; return b; });
     this.mat = peau(o, o.NO.tete, o.NO.machoire); this.U = this.mat.uniforms; this.lum = this.U.uLum; this.ecl = new Eclairage();
     this.m = new T.SkinnedMesh(o.g, this.mat); this.m.frustumCulled = false; this.m.matrixAutoUpdate = false; this.m.bind(new T.Skeleton(this.os, o.I.map(q => q.clone())), new T.Matrix4()); this.m.visible = false; S.add(this.m); this.om = ombre(); S.add(this.om);
     this.Q = {}; this.P = {}; this.QF = {}; for (const n of o.os) { this.Q[n] = Qn(); this.P[n] = V(); } for (const n in IDX) this.QF[n] = Qn();
@@ -41,7 +48,9 @@ export class Bete {
     this.R0 = {}; for (const n in IDX) { const c = n.slice(-1), r = n.slice(0, -1), f = FIN[r]; let d = null; if (f && o.NO[f + c] !== undefined) d = V().subVectors(J(f + c), J(n)); else if (r === 'main' && o.NO['doigts' + c] !== undefined) d = V().subVectors(J('doigts' + c), J(n)); else if (r === 'main') d = V().subVectors(J(n), J('avant' + c)); this.R0[n] = Qn(); if (d) { d.set(-d.x, d.y, -d.z).normalize(); this.R0[n].setFromUnitVectors(a0.set(0, -1, 0), d).invert(); } }
     this.LJ = (J('cuisseG').distanceTo(J('tibiaG')) + J('tibiaG').distanceTo(J('piedG'))) * this.s; this.hc = J('piedG').y; this.init?.();
   }
-  cacher() { this.m.visible = this.om.visible = false; this.fx?.cacher(); this.neuf = 1; this.ecl.prem = 1; }
+  cacher() { this.m.visible = this.om.visible = false; this.fx?.cacher(); this.hal?.cacher(); this.neuf = 1; this.ecl.prem = 1; }
+  /** rend la mémoire graphique ; tout revient seul au prochain affichage */
+  liberer() { this.cacher(); for (const n of ['map', 'nor', 'orm']) this.U[n].value?.dispose(); }
   /** lumière du niveau à l'endroit du monstre */
   eclairer(p, zone, dt, sec) { this.ecl.maj(this.U, p, zone, dt, sec); }
   /** valeur qui rejoint son but en douceur */
@@ -69,9 +78,9 @@ export class Bete {
     for (const n in IDX) { const q = this.QF[n].multiplyQuaternions(W[IDX[n]], this.R0[n]); q.set(-q.x, q.y, -q.z, q.w); } return pA;
   }
   /** ce qui pend : ressort entre la position de repos du bout et la gravité ; tip : bout au repos (repère du corps) */
-  pendule(n, par, tip, k, am, gr, dt, on) {
+  pendule(n, par, tip, k, am, gr, dt, on, ob, vent) {
     if (this.o.NO[n] === undefined) return; this.bout(n, par); const e = this.cib['p' + n] ||= { x: V(), v: V(), L: 0 }, T_ = V().copy(tip).multiplyScalar(this.s).applyQuaternion(this.Q[par]); if (on) T_.applyQuaternion(on); const P = this.P[n], L = e.L = T_.length(), but = V().addVectors(P, T_); if (this.neuf || e.x.distanceToSquared(but) > 4) { e.x.copy(but); e.v.set(0, 0, 0); }
-    const m = Math.min(4, Math.ceil(dt / .012)), h = Math.min(dt, .05) / m; for (let i = 0; i < m; i++) { e.v.addScaledVector(b0.subVectors(but, e.x), k * h); e.v.y -= gr * h; e.v.multiplyScalar(Math.exp(-am * h)); e.x.addScaledVector(e.v, h); const d = c0.subVectors(e.x, P); const l = d.length() || 1e-4; e.x.copy(P).addScaledVector(d, L / l); }
+    const m = Math.min(4, Math.ceil(dt / .012)), h = Math.min(dt, .05) / m; for (let i = 0; i < m; i++) { e.v.addScaledVector(b0.subVectors(but, e.x), k * h); e.v.y -= gr * h; if (vent) e.v.addScaledVector(vent, h); e.v.multiplyScalar(Math.exp(-am * h)); e.x.addScaledVector(e.v, h); if (ob) for (const o of ob) { const w = c0.subVectors(e.x, o.c), l = w.length(); if (l < o.r && l > 1e-4) { w.divideScalar(l); e.x.addScaledVector(w, o.r - l); const q = e.v.dot(w); if (q < 0) e.v.addScaledVector(w, -q); } } const d = c0.subVectors(e.x, P); const l = d.length() || 1e-4; e.x.copy(P).addScaledVector(d, L / l); }
     this.Q[n].setFromUnitVectors(a0.copy(T_).normalize(), b0.subVectors(e.x, P).normalize()).multiply(on ? q0.multiplyQuaternions(on, this.Q[par]) : this.Q[par]);
   }
   /** p : son point au sol ; f : vers où il regarde ; o : { e : état, regard, prise : { t, m }, te } */
@@ -103,6 +112,18 @@ export class Bete {
   machoire(a) { this.suit('machoire', 'tete', Rx(-a)); }
   /** plie les doigts : c = 0 ouverts, 1 fermés */
   doigts(c, k, dt, suf = '') { const n = suf + c, pm = this.o.m.paume?.[n]; if (!pm || this.o.NO['doigts' + n] === undefined) return; const kk = this.va('dg' + n, k, 10, dt), ax = this.AX ||= {}; const q = ax[n] ||= { a: V(...pm.a), p: V(...(pm.p || pm.a)) }; this.suit('doigts' + n, 'main' + n, Qn().setFromAxisAngle(q.a, kk * 1.25)); this.suit('bouts' + n, 'doigts' + n, Qn().setFromAxisAngle(q.a, .10 + kk * 1.35)); this.suit('pouce' + n, 'main' + n, Qn().setFromAxisAngle(q.p, kk * .8)); }
+  /** oriente une main : doigts vers d, paume vers n ; w : force */
+  paume(n, d, nor, w = 1) { const h = 'main' + n, pm = this.o.m.paume?.[n]; if (!pm) return; const c = this.PM ||= {}, r = c[n] ||= (() => { const df = V().subVectors(this.J_('bouts' + n), this.J_('doigts' + n)).normalize(), a = V(...pm.a); return { d: df, n: V().crossVectors(a, df).normalize() }; })(); base(M1, r.d, r.n); M2.copy(M1).invert(); base(M1, d, nor); q1.setFromRotationMatrix(M1.multiply(M2)); if (w >= 1) this.Q[h].copy(q1); else this.Q[h].slerp(q1, w); }
+  /** marche posée : chaque membre reste planté au sol, puis fait un pas quand le corps l'a dépassé */
+  marche(L, dt, v) {
+    const s = this.s, M = this.MB ||= {}, dir = v > .1 ? V().copy(this.v).divideScalar(v) : this.F, dur = clamp(.34 - v * .048, .085, .34), occ = [0, 0]; for (const l of L) { const m = M[l.n]; if (m && m.u < 1) occ[l.g]++; }
+    for (const l of L) {
+      const m = M[l.n] ||= { p: V(), de: V(), u: 1, h: 0 }, ho = V().copy(this.g).addScaledVector(this.Dr, l.x * s).addScaledVector(this.F, l.z * s), sol = q => { const y = appui(q.x, this.g.y + .55, q.z); return Math.abs(y - this.g.y) < .5 ? y : this.g.y; }; if (this.neuf || m.p.distanceToSquared(ho) > 4) { m.p.copy(ho); m.p.y = sol(ho); m.u = 1; m.h = 0; }
+      const am = Math.min(l.a * s, v * dur * 1.35 + .05), er = V().subVectors(m.p, ho).setY(0), tr = -er.dot(dir), la = Math.sqrt(Math.max(0, er.lengthSq() - tr * tr));
+      if (m.u >= 1) { m.h = 0; const seuil = v > .15 ? am : .13 * s, trop = tr > seuil || la > .15 * s || er.length() > am + .16 * s; if (trop && (!occ[1 - l.g] || tr > am * 1.7 || er.length() > .55 * s)) { m.de.copy(m.p); m.u = 0; occ[l.g]++; } }
+      if (m.u < 1) { m.u = Math.min(1, m.u + dt / dur); const u = doux(m.u), bu = V().copy(ho).addScaledVector(dir, v > .15 ? am * .92 : 0).addScaledVector(this.v, dur * (1 - m.u)); m.p.lerpVectors(m.de, bu, u); m.p.y = m.de.y + (sol(bu) - m.de.y) * u; m.h = Math.sin(Math.PI * m.u) * (l.h + .05 * Math.min(1, v / 3)) * s; if (m.u >= 1) { m.h = 0; m.p.y = sol(m.p); this.pas?.(m.p, v, l.n); } }
+    } return M;
+  }
   pose(e, dt, t, v, o) { POSES[this.k](this, e, dt, t, v, o); }
 }
 /** point autour de l'épaule : dehors, bas, devant, en longueurs de bras */
@@ -131,12 +152,65 @@ const POSES = {
     const h = g.va('li', tend ? 1 : jet ? .6 : ch ? .35 : 0, tend ? 6 : 2.5, dt); for (const [k, sg, bas] of [['lHG', -1, 0], ['lHD', 1, 0], ['lBG', -1, 1], ['lBD', 1, 1]]) for (let i = 0; i < 3; i++) { const n = k + i, par = i ? k + (i - 1) : 'torse', J0 = g.J_(n), J1 = i < 2 ? g.J_(k + (i + 1)) : null, tip = (g.TIP ||= {})[n] ||= (J1 ? V().subVectors(J1, J0) : V().subVectors(J0, g.J_(k + 1))).clone(), ph = t * (1.1 + .25 * bas) + sg * 1.3 + bas * 2.1 - i * .9, am = .07 + .05 * i + .10 * h, on = Qn().setFromEuler(EU.set(am * Math.sin(ph) + (bas ? .30 : .16) * h, am * Math.cos(ph * .83), sg * (am * Math.sin(ph * 1.21) + (bas ? .32 : .14) * h) + h * .06 * Math.sin(t * 21 + i))); g.pendule(n, par, tip, 150, 7, 1.5, dt, q3.copy(g.Q[par]).multiply(on).multiply(q2.copy(g.Q[par]).invert()).clone()); }
     /* boyaux et peau qui pendent */
     for (let i = 0; i < 4; i++) { const n = 'boyau' + i, J0 = g.J_(n), J1 = i < 3 ? g.J_('boyau' + (i + 1)) : null; g.pendule(n, i ? 'boyau' + (i - 1) : 'dos', (g.TIP[n] ||= J1 ? V().subVectors(J1, J0) : V(0, -.11, 0)), i ? 10 : 40, 2.6, 9, dt); } jupes(g, dt, t, v);
-    g.lum.value = .55 + .55 * puls * .6 + (ch ? .35 : 0) + (tend ? 1.4 * pal(0, .6, te) + .5 * Math.sin(t * 26) : 0) + (jet ? .9 : 0); g.U.uYe.value = 2.2 + (ch || tend ? 1.6 : 0) + .25 * Math.sin(t * 9);
+    g.lum.value = .55 + .55 * puls * .6 + (ch ? .35 : 0) + (tend ? 1.4 * pal(0, .6, te) + .5 * Math.sin(t * 26) : 0) + (jet ? .9 : 0); g.U.uYe.value = 2.2 + (ch || tend ? 1.6 : 0) + .25 * Math.sin(t * 9); { const h = g.hal ||= new Halos(g.S, 1); h.mettre(0, V().copy(g.P.coeur).addScaledVector(g.F, .09), .55 + .25 * ou, BRAISE, (.10 + .55 * ou) * (.7 + .5 * puls)); }
+  },
+  /* ================= La Traqueuse : accroupie, elle détale à six pattes, puis se dresse et hurle ================= */
+  traqueuse(g, e, dt, t, v, o) {
+    const s = g.s, pr = o.prise, ch = e === 'chasse', tend = e === 'tend', fat = e === 'fatigue', fou = e === 'fouille' || e === 'enquete', mange = e === 'mange', ec = e === 'ecoute', son = e === 'sonne', te = g.te, B = g.B, Q = g.Q, J = n => g.J_(n);
+    const six = g.va('six', pr || tend ? 0 : ch ? 1 : mange ? .95 : fat ? .7 : fou && v > .2 || v > 2 ? .85 : fou ? .45 : son ? .5 : 0, ch ? 9 : 4.5, dt), lev = g.va('lev', tend ? pal(0, .3, te) : pr ? .45 : 0, tend ? 13 : 5, dt), souf = Math.sin(t * (fat ? 7 : ch ? 8 : 1.6));
+    const cahot = six * Math.min(1, v / 3) * .022 * Math.sin(t * 31), H = (J('bassin').y * (1 - six) + .455 * six) * (1 - lev) + .87 * lev + .006 * souf - (fat ? .05 : 0) - (son ? .1 : 0) + cahot, L = (.70 * six - (fat ? .16 : 0) + (mange ? .10 : 0)) * (1 - lev) - (pr ? .10 : .52) * lev + .02 * souf, rec = (-.20 * (1 - six) - .20 * six) * (1 - lev) - .02 * lev, lac = .10 * Math.min(1, v / 1.2) * Math.sin(t * (4 + v * 2.2)), rou = .07 * Math.min(1, v / 2) * Math.sin(t * (4 + v * 2.2) + 1.3), vib = tend ? Math.sin(t * 61) * .012 * pal(.15, .4, te) : 0;
+    g.P.bassin.copy(g.g).addScaledVector(Y, H * s).addScaledVector(g.F, rec * s); const os = (n, a, y, z, par) => { Q[n].copy(B).multiply(Ry(y)).multiply(Rx(-a)).multiply(Rz(z)); if (par) g.bout(n, par); }; os('bassin', L * .5, lac, rou); os('dos', L * .8, -lac * .3, rou * .3 + vib, 'bassin'); os('torse', L, -lac * .9, -rou * .6 - vib, 'dos'); os('cou', L * .45 - lev * .2, -lac * .4, 0, 'torse'); g.bout('tete', 'cou');
+    /* tête : gestes secs d'oiseau ; elle tremble quand elle hurle */
+    if ((g.tq = (g.tq ?? 0) - dt) < 0) { g.tq = ec ? .5 + Math.random() * .9 : ch ? .4 + Math.random() * .8 : .7 + Math.random() * 2.4; g.tx = [(Math.random() - .5) * (o.regard ? .3 : 1.7), (Math.random() - .5) * .5, (Math.random() - .5) * (ec ? 1.7 : fou ? 1.1 : .7) * (ch ? .5 : 1)]; } const tx = g.tx || [0, 0, 0], hy = g.va('hy', tx[0], 26, dt), hp = g.va('hp', tx[1], 26, dt), hr = g.va('hr', tend ? .10 : tx[2], 24, dt), sec = tend ? pal(.2, .4, te) * .075 : ec && Math.sin(t * 1.9) > .8 ? .05 : 0;
+    const cible = o.regard || V().copy(g.P.tete).addScaledVector(g.F, 3).addScaledVector(g.Dr, hy * 3).addScaledVector(Y, -.14 + hp); g.regarder(cible, .96, dt, { inc: hr + sec * Math.sin(t * 83), ht: .24 + (tend ? .22 * pal(.15, .4, te) : 0) - (mange ? .55 - .15 * Math.sin(t * 10) : 0), vit: ch ? 9 : 16, lac: 1.35, tan: 1.05 }); if (sec) Q.tete.multiply(Ry(sec * Math.sin(t * 97))); g.machoire(-.47 + g.gv * .88 + (ch ? .05 * Math.sin(t * 17) : 0));
+    /* pieds et mains plantés au sol */
+    const L6 = []; for (const c of ['G', 'D']) { const sg = SGN[c], k = c === 'G' ? 0 : 1; L6.push({ n: 'pied' + c, g: k, x: (Math.abs(J('pied' + c).x) * (1 - lev * .45) + .07 * six) * sg, z: -J('pied' + c).z * (1 - six) - .36 * six + (k ? .05 : -.04) * (1 - six), a: .30 + .20 * six, h: .09 }); if (six > .05) { L6.push({ n: 'main' + c, g: 1 - k, x: .45 * sg, z: .66, a: .46, h: .13 }); L6.push({ n: 'main2' + c, g: k, x: .37 * sg, z: .20, a: .40, h: .10 }); } } const M = g.marche(L6, dt, v);
+    for (const c of ['G', 'D']) { const sg = SGN[c]; g.suit('cuisse' + c, 'bassin'); const m = M['pied' + c], b = V().copy(m.p).addScaledVector(Y, g.hc * s + m.h), lv = m.h > .01 ? .5 : 0; g.membre('cuisse' + c, 'tibia' + c, 'pied' + c, b, V().copy(g.F).multiplyScalar(.75).addScaledVector(g.Dr, sg * (.85 - .5 * lev)).addScaledVector(Y, .55 * (1 - lev)), 1, 1.04); const tal = g.va('ta' + c, (six * .45 + lv) * (1 - lev), 18, dt); Q['pied' + c].copy(B).multiply(Ry(-sg * .10)).multiply(Rx(-tal)); g.P['pied' + c].addScaledVector(Y, tal * .05 * s); g.suit('orteils' + c, 'pied' + c, Rx(tal * .8)); }
+    /* quatre bras */
+    for (const c of ['G', 'D']) {
+      const sg = SGN[c]; g.suit('epaule' + c, 'torse', Rz(sg * (.03 * souf - .22 * lev))); for (const d of ['', '2']) {
+        const a = 'bras' + d, av = 'avant' + d, mn = 'main' + d, bas = d ? 1 : 0; g.suit(a + c, d ? 'torse' : 'epaule' + c); g.suit(av + c, a + c); g.suit(mn + c, av + c);
+        const LA = (J(a + c).distanceTo(J(av + c)) + J(av + c).distanceTo(J(mn + c))) * s, A = g.P[a + c], pt = l => V().copy(A).addScaledVector(g.Dr, sg * l[0] * LA).addScaledVector(Y, -l[1] * LA).addScaledVector(g.F, l[2] * LA), f = t * 1.7 + bas * 2 + sg; let but, r = 9, cr, pole = V().copy(g.Dr).multiplyScalar(sg * (.9 + .3 * six)).addScaledVector(Y, .30 + .85 * six).addScaledVector(g.F, -.45);
+        if (pr) { r = 15; cr = .9; if (!d) but = V().copy(pr.t).addScaledVector(g.Dr, sg * .15).addScaledVector(Y, -.02).addScaledVector(g.F, .04); else { const m = pr.m && sg * b0.subVectors(pr.m, pr.t).dot(g.Dr) >= 0 ? pr.m : null; but = m ? V().copy(m) : V().copy(pr.t).addScaledVector(g.Dr, sg * .18).addScaledVector(Y, -.42); } }
+        else if (tend) { const k = pal(.05, .32, te), y = .05 * Math.sin(t * 47 + f * 3); but = pt(d ? [.88, .16 - .1 * k + y, .34] : [.80, -.50 * k + y, .22]); r = 16; cr = .06; pole.copy(g.Dr).multiplyScalar(sg * .5).addScaledVector(Y, -.6).addScaledVector(g.F, -.5); }
+        else { const lib = g.pt('torse', J(mn + c)); lib.addScaledVector(g.F, .05 * Math.sin(f * .9) + (d ? -.06 : .06) * Math.sin(t * (4 + v * 2.2) + (sg > 0 ? 0 : Math.PI)) * Math.min(1, v)).addScaledVector(Y, .035 * Math.sin(f * 1.3)).addScaledVector(g.Dr, sg * .03 * Math.sin(f * .7)); but = lib; const sol = g.g.y + .115 * s; if (but.y < sol) but.y = sol; const m = M[mn + c]; if (m && six > .05) but.lerp(d0.copy(m.p).addScaledVector(Y, .078 * s + m.h), pal(.15, .75, six)); r = six > .5 ? 60 : 10; cr = six > .5 ? .10 + (m?.h > .01 ? .35 : 0) : .06 + .26 * Math.max(0, Math.sin(f * 2.3) * Math.sin(f * .61)); }
+        but = doucement(g, mn + c, but, dt, r); g.membre(a + c, av + c, mn + c, but, pole, 1, pr ? 1.22 : 1.06); Q[mn + c].copy(Q[av + c]); const po = pal(.35, .8, six) * (pr || tend ? 0 : 1); if (po > 0) g.paume(d + c, V().copy(g.F).multiplyScalar(.85).addScaledVector(g.Dr, sg * .35).addScaledVector(Y, -.42), V(0, -1, 0).addScaledVector(g.F, -.35), po); else if (tend) { const k = pal(.05, .3, te); g.paume(d + c, V().copy(g.Dr).multiplyScalar(sg * .75).addScaledVector(Y, d ? .05 : .75).addScaledVector(g.F, .25), V().copy(g.F), k); } g.doigts(c, cr, dt, d);
+      }
+    }
+    /* cheveux : ils tombent droit, volent quand elle court, s'écartent quand elle hurle */
+    const tc = V(0, .085, -.02).multiplyScalar(s).applyQuaternion(Q.tete).add(g.P.tete), ob = [{ c: tc, r: .108 * s }, { c: V(0, -.03, .015).multiplyScalar(s).applyQuaternion(Q.tete).add(g.P.tete), r: .07 * s }], ob2 = [...ob, { c: V(0, .12, .02).multiplyScalar(s).applyQuaternion(Q.torse).add(g.P.torse), r: .125 * s }], cri = tend ? pal(.2, .4, te) : 0, TI = g.TIP ||= {};
+    for (const [k, sx] of [['mG', -1], ['mD', 1], ['nG', -1], ['nD', 1], ['nu', 0]]) { const av = k[0] === 'm', vent = V().addScaledVector(g.Dr, sx * (av ? 34 * cri + 2.4 + 1.0 * Math.sin(t * 2.1 + sx) : 8 * cri)).addScaledVector(Y, 9 * cri * (1 + .6 * Math.sin(t * 23 + sx * 2))).addScaledVector(g.F, -cri * 9 + .8 * Math.sin(t * 1.7 + sx)); for (let i = 0; i < 3; i++) { const n = k + i, tip = TI[n] ||= (i < 2 ? V().subVectors(J(k + (i + 1)), J(n)) : V().subVectors(J(n), J(k + 1))); g.pendule(n, i ? k + (i - 1) : 'tete', tip, i ? 3 : 26, 2.4, 11, dt, null, av ? ob : ob2, vent); } }
+    /* robe */
+    { const av = Math.max(...['G', 'D'].map(c => a0.subVectors(g.P['tibia' + c], g.P['cuisse' + c]).normalize().dot(g.F))); for (const [n, sg] of [['jupeA', 1], ['jupeR', -1]]) { const tip = TI[n] ||= V(0, -.36, 0); g.pendule(n, 'bassin', tip, 5, 2.6, 9, dt); void sg; } g.x.avj = av; }
+    g.lum.value = 1; g.U.uYe.value = 1.5 + (ch || tend ? 1.4 : 0) + .15 * Math.sin(t * 13);
+  },
+  /* ================= Le Recousu : il boite, il grésille, il se charge ; sa mâchoire se décroche pour dévorer ================= */
+  recousu(g, e, dt, t, v, o) {
+    const s = g.s, Q = g.Q, B = g.B, pr = o.prise, ch = e === 'chasse', tend = e === 'tend', jet = e === 'lance', mange = e === 'mange', te = g.te, bouge = v > .12, gr = g.grand || 0, souf = Math.sin(t * (ch ? 3.6 : 1.5)); g.U.uMe.value = 1;
+    /* un court-circuit de temps en temps : tout le corps sursaute */
+    if ((g.cc = (g.cc ?? 2) - dt) < 0) { g.cc = (ch ? 1.2 : 2.2) + Math.random() * 4; g.cj = 1; g.cs = (Math.random() - .5) * 2; } g.cj = (g.cj || 0) * Math.exp(-dt * 7); const cj = g.cj * (pr || mange ? .3 : 1), sec = cj * Math.sin(t * 58);
+    const nom = pr || mange ? 'attente' : !bouge ? (tend || jet || e === 'sonne' ? 'attente' : 'colere') : v > 1.9 ? 'lourdc' : e === 'fouille' ? 'lourd' : 'boite', c_ = g.va('ch', tend ? pal(0, 1.05, te) : 0, tend ? 9 : 5, dt), pen = g.va('pen', mange ? .62 : tend ? -.16 : jet ? .34 : pr ? .10 - .14 * gr : ch ? .24 : e === 'fouille' ? .26 : e === 'sonne' ? .42 : .06, tend ? 6 : jet ? 15 : 4, dt), acc = g.va('acc', mange ? .34 : tend ? .13 : pr ? .05 : .03, 5, dt), tor = g.va('tor', e === 'fouille' ? .35 * Math.sin(t * 1.1) : e === 'ecoute' ? .2 * Math.sin(t * .8) : 0, 3, dt), trem = c_ * .022 * Math.sin(t * 57);
+    g.corps(nom, v, dt, { pen: pen + trem + .05 * sec, acc, bras: .20, tor: tor + .05 * cj * g.cs, lent: .7 }); Q.torse.multiply(Rx(.024 * souf)); g.bout('cou', 'torse'); g.bout('tete', 'cou');
+    const inc = g.va('inc', e === 'ecoute' ? .3 * Math.sin(t * .9) : .10 * Math.sin(t * .5), 5, dt) + cj * .5 * (g.cs || 0) + .12 * sec; g.regarder(o.regard, tend ? .55 : pr ? 1 : o.regard ? .9 : .55, dt, { inc: inc + trem * 2, ht: .20 + .30 * gr, tan: 1 }); const pq = a => q0.copy(B).multiply(Rx(a)).multiply(q1.copy(B).invert()); if (tend) Q.tete.premultiply(pq(.40 * c_)); if (mange) Q.tete.premultiply(pq(-.25 + .12 * Math.sin(t * 7.5)));
+    g.machoire(-.26 + g.gv * .52 + gr * .72 + .02 * Math.sin(t * 5) + .10 * sec); g.P.machoire.addScaledVector(V(0, -1, .1).applyQuaternion(Q.tete), .055 * gr * s);
+    for (const c of ['G', 'D']) { const sg = SGN[c]; g.suit('epaule' + c, 'torse', Rz(sg * (.04 * souf + .14 * c_))); g.bout('bras' + c, 'epaule' + c); g.bout('avant' + c, 'bras' + c); g.bout('main' + c, 'avant' + c); }
+    for (const c of ['G', 'D']) {
+      const sg = SGN[c], fer = c === 'D'; let l = null, w = 0, but = null, cr = fer ? .35 : .25 + .1 * Math.sin(t * 1.1), pole = V().copy(g.F).multiplyScalar(-.7).addScaledVector(g.Dr, sg * .85).addScaledVector(Y, -.25);
+      if (pr) { but = V().copy(pr.t).addScaledVector(g.Dr, sg * .14).addScaledVector(Y, -.13).addScaledVector(g.F, -.02); w = 1; cr = .72; pole.addScaledVector(Y, -.3); } else if (tend) { l = [.62, .20 - .28 * c_, .34 + .06 * trem]; w = 1; cr = .85; } else if (jet) { l = [.40, .02, .88]; w = 1; cr = .0; } else if (mange) { l = [.12, .60 + .06 * Math.sin(t * 7.5 + sg), .66]; w = 1; cr = .7; } else if (ch) { const b = .10 * Math.sin(g.ph * 6.283 + (fer ? 0 : 3.1)); l = fer ? [.16, .10 + b, .84] : [.26, .42 + b, .66]; w = fer ? .9 : .7; cr = fer ? .12 : .3; } else if (e === 'fouille') { l = [.30, .56, .52 + .1 * Math.sin(t * 1.9 + sg)]; w = .6; }
+      if (l) but = autour(g, 'bras', c, l); const wk = g.va('w' + c, w, 7, dt); if (but || wk > .01) { but ||= g.P['main' + c].clone(); if (cj > .05) but.addScaledVector(Y, .10 * sec); but = doucement(g, 'm' + c, but, dt, pr ? 14 : jet ? 16 : 7); g.membre('bras' + c, 'avant' + c, 'main' + c, but, pole, wk, pr ? 1.18 : 1); Q['main' + c].slerp(Q['avant' + c], wk * .85); }
+      g.doigts(c, cr + cj * .4, dt);
+    }
+    for (const c of ['G', 'D']) g.suit('bobine' + c, 'torse', Rx(.03 * souf + .02 * sec + .02 * Math.sin(t * 9 + SGN[c]))); g.tour = (g.tour || 0) + dt * (2.5 + 26 * c_ + (ch ? 5 : 0)); g.suit('coeur', 'torse', Ry(g.tour)); jupes(g, dt, t, v);
+    const gre = .5 + .5 * Math.sin(t * 9) * Math.sin(t * 5.3); g.charge = c_; g.lum.value = .55 + .45 * gre + 1.1 * cj + c_ * (2.2 + 1.2 * Math.sin(t * 41)) + (jet ? 3.4 * Math.max(0, 1 - te * 2.2) : 0); g.U.uYe.value = 1.9 + (ch || tend ? 1.3 : 0) + .5 * gre + cj; g.U.uEp.value.copy(g.pt('torse', g.DY ||= V(...g.o.m.dynamo))).addScaledVector(g.F, .10); g.U.uEc.value = .050 + .035 * gre + .14 * cj + c_ * (.35 + .18 * Math.sin(t * 41)) + (jet ? 1.1 * Math.max(0, 1 - te * 2.2) : 0) + (pr ? .12 : 0);
+    { const h = g.hal ||= new Halos(g.S, 3), L_ = g.lum.value; h.mettre(0, a0.copy(g.U.uEp.value).addScaledVector(g.F, .05).clone(), .62 + .25 * c_, BLEU, Math.min(1.6, .30 + .30 * L_)); const PO = g.PO ||= g.o.m.poles.map(p => V(...p)); h.mettre(1, g.pt('bobineG', PO[0]), .24 + .22 * c_, BLEU, .32 + .26 * L_); h.mettre(2, g.pt('bobineD', PO[1]), .24 + .22 * c_, BLEU, .32 + .26 * L_); }
   }
 };
 const EU = new T.Euler();
 /** pans de peau ou de tissu autour des hanches : ils suivent les cuisses et la vitesse */
-function jupes(g, dt, t, v) { if (g.o.NO.jupeA === undefined) return; const lev = Math.max(0, ...['G', 'D'].map(c => V(0, -1, 0).applyQuaternion(q0.multiplyQuaternions(g.Q['cuisse' + c], q1.copy(g.B).invert())).dot(V(0, 0, 0)) || 0)), av = Math.max(...['G', 'D'].map(c => a0.subVectors(g.P['tibia' + c], g.P['cuisse' + c]).normalize().dot(g.F))), ar = Math.max(...['G', 'D'].map(c => -a0.subVectors(g.P['tibia' + c], g.P['cuisse' + c]).normalize().dot(g.F))); void lev; for (const [n, sg, m] of [['jupeA', 1, av], ['jupeR', -1, ar]]) { g.pendule(n, 'bassin', (g.TIP ||= {})[n] ||= V(0, -.34, 0), 6, 3, 9, dt); const d = a0.set(0, -1, 0).applyQuaternion(q2.copy(g.Q[n]).multiply(q1.copy(g.Q.bassin).invert())), cur = d.dot(g.F) * sg, mn = clamp(m, 0, .95) * .92; if (cur < mn) { const an = Math.asin(mn) - Math.asin(clamp(cur, -1, 1)); g.Q[n].premultiply(q0.copy(g.B).multiply(Rx(sg * an)).multiply(q1.copy(g.B).invert())); } } }
+function jupes(g, dt) { // les pans du pagne pendent, mais restent toujours devant (et derrière) les cuisses et le bassin
+  if (g.o.NO.jupeA === undefined) return; const an = q => { a0.set(0, -1, 0).applyQuaternion(q); return Math.atan2(a0.dot(g.F), -a0.y); }, cG = an(g.Q.cuisseG), cD = an(g.Q.cuisseD), ba = an(g.Q.bassin);
+  for (const [n, sg] of [['jupeA', 1], ['jupeR', -1]]) { g.pendule(n, 'bassin', (g.TIP ||= {})[n] ||= V(0, -.34, 0), 6, 3, 9, dt); const cur = sg * an(g.Q[n]), mn = Math.min(1.35, Math.max(sg * cG, sg * cD, sg * ba * .9) + .05); if (cur < mn) g.Q[n].premultiply(q0.copy(g.B).multiply(Rx(sg * (mn - cur))).multiply(q1.copy(g.B).invert())); }
+}
 /* ================= les lianes qui jaillissent de la poitrine : chair torsadée, pointe d'os ================= */
 const NR = 36, NC = 7, NLI = 5, NPO = 7; let MLI = null;
 export class Lianes {

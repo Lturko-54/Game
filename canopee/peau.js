@@ -20,19 +20,19 @@ vT=(abs(skinIndex.x-uTe0)<.5||abs(skinIndex.x-uTe1)<.5)?1.:0.;
 vec4 mvPosition=viewMatrix*vec4(P,1.);gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`;
-const FS = `uniform sampler2D map,nor,orm,uPl;uniform vec3 uAmb,uL[${NL}],uC[${NL}],uTeinte;uniform vec4 uTp[2],uTd[2],uA;uniform float uLum,uYe,uH,uGl,uK,uSg,uEc;uniform vec3 uEp;varying vec2 u;varying vec3 P,N;varying float vT;
+const FS = `uniform sampler2D map,nor,orm,uPl;uniform vec3 uAmb,uL[${NL}],uC[${NL}],uTeinte;uniform vec4 uTp[2],uTd[2],uA;uniform float uLum,uYe,uH,uGl,uK,uSg,uEc,uMe;uniform vec3 uEp;varying vec2 u;varying vec3 P,N;varying float vT;
 #include <common>
 #include <fog_pars_fragment>
-vec3 D,S,Ve,N1;float r,a2,nv,sc;
-void eclat(vec3 l,vec3 c){float d=dot(N1,l);vec3 w=vec3(.42,.10,.07)*sc,k=clamp((d+w)/(1.+w),0.,1.);D+=c*mix(k,k*k*(3.-2.*k),.35);if(d>0.){vec3 h=normalize(l+Ve);float nh=clamp(dot(N1,h),0.,1.),lh=clamp(dot(l,h),.08,1.),q=nh*nh*(a2-1.)+1.;S+=c*min(d*a2/(q*q*max(.1,lh*lh)*(r*4.+2.)),7.)*(.045+.955*pow(1.-lh,5.));}}
+vec3 D,S,Ve,N1,F0;float r,a2,nv,sc;
+void eclat(vec3 l,vec3 c){float d=dot(N1,l);vec3 w=vec3(.42,.10,.07)*sc,k=clamp((d+w)/(1.+w),0.,1.);D+=c*mix(k,k*k*(3.-2.*k),.35);if(d>0.){vec3 h=normalize(l+Ve);float nh=clamp(dot(N1,h),0.,1.),lh=clamp(dot(l,h),.08,1.),q=nh*nh*(a2-1.)+1.;S+=c*min(d*a2/(q*q*max(.1,lh*lh)*(r*4.+2.)),7.)*(F0+(1.-F0)*pow(1.-lh,5.));}}
 void main(){vec4 te=texture2D(map,u);vec3 o=texture2D(orm,u).rgb;vec3 N0=normalize(N);if(!gl_FrontFacing)N0=-N0;vec3 nt=texture2D(nor,u).xyz*2.-1.;vec3 p1=dFdx(P),p2=dFdy(P);vec2 t1=dFdx(u),t2=dFdy(u);vec3 q1=cross(p2,N0),q2=cross(N0,p1),Tg=q1*t1.x+q2*t2.x,Bg=q1*t1.y+q2*t2.y;float iv=inversesqrt(max(max(dot(Tg,Tg),dot(Bg,Bg)),1e-12));N1=normalize(Tg*iv*nt.x*1.15+Bg*iv*nt.y*1.15+N0*max(nt.z,.25));
-Ve=normalize(cameraPosition-P);r=clamp(o.r,.13,1.);sc=o.b;nv=clamp(dot(N1,Ve),0.,1.);a2=r*r*r*r;D=vec3(0.);S=vec3(0.);float ao=o.g;
+Ve=normalize(cameraPosition-P);r=clamp(o.r,.13,1.);vec3 al=mix(vec3(dot(te.rgb,vec3(.30,.59,.11))),te.rgb,.86)*uTeinte;float me=uMe*smoothstep(.34,.10,o.b);sc=uMe>0.?smoothstep(.55,.95,o.b):o.b;F0=mix(vec3(.045),al*1.5,me);nv=clamp(dot(N1,Ve),0.,1.);a2=r*r*r*r;D=vec3(0.);S=vec3(0.);float ao=o.g;
 D+=uAmb*(.42+.40*N1.y+.10*N1.y*N1.y)*(.30+.70*ao);
 for(int i=0;i<${NL};i++)eclat(uL[i],uC[i]*(.45+.55*ao));
 for(int i=0;i<2;i++){if(uTp[i].w<=0.)continue;vec3 d=uTp[i].xyz-P;float k=dot(d,d),q=sqrt(k);d/=q;float c=dot(-d,uTd[i].xyz),s=smoothstep(uTd[i].w,1.,c);eclat(d,vec3(1.,.93,.80)*uTp[i].w*(s*s*(.55+.45*smoothstep(.955,.985,c))+.02)*.82/(1.+k*.18));}
-if(uEc>0.){vec3 d=uEp-P;float k=dot(d,d);eclat(d/sqrt(k),vec3(.35,.70,1.)*uEc/(.25+k));}
-vec3 R=reflect(-Ve,N1);float f=.04+.60*pow(1.-nv,5.)*(1.-r);if(uGl>0.&&R.y>.03){float h=(uH-P.y)/R.y;vec3 e=texture2D(uPl,(P.xz+R.xz*h-uA.xy)*uA.zw,r*6.5).rgb;S+=e*e*uGl*f*exp(-h*.10)*ao*1.6;}S+=uAmb*f*(.35+.65*max(R.y,0.))*ao;
-vec3 al=mix(vec3(dot(te.rgb,vec3(.30,.59,.11))),te.rgb,.86)*uTeinte;al=mix(al,al*vec3(.42,.05,.05),uSg);vec3 c=al*D+S;float lu=clamp((1.-te.a)*1.28,0.,1.);c+=te.rgb*lu*(vT>.5?uYe:uLum);
+if(uEc>0.){vec3 d=uEp-P;float k=dot(d,d);eclat(d/sqrt(k),vec3(.28,.80,1.)*uEc/(.25+k));}
+vec3 R=reflect(-Ve,N1);vec3 f=F0*.9+(.60*pow(1.-nv,5.)*(1.-r));if(uGl>0.&&R.y>.03){float h=(uH-P.y)/R.y;vec3 e=texture2D(uPl,(P.xz+R.xz*h-uA.xy)*uA.zw,r*6.5).rgb;S+=e*e*uGl*f*exp(-h*.10)*ao*1.6;}S+=uAmb*f*(.35+.65*max(R.y,0.))*ao;
+al=mix(al,al*vec3(.42,.05,.05),uSg);vec3 c=al*D*(1.-me*.72)+S;float lu=clamp((1.-te.a)*1.28,0.,1.);c+=te.rgb*lu*(vT>.5?uYe:uLum);
 gl_FragColor=vec4(c*uK,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -41,7 +41,7 @@ gl_FragColor=vec4(c*uK,1.);
 let vide; const rien = () => { if (!vide) { vide = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); vide.needsUpdate = true; } return vide; };
 /** t0, t1 : numéros des os de la tête (leurs lueurs — les yeux — ne faiblissent jamais) */
 export function peau({ d, n, o }, t0 = -1, t1 = -1) {
-  const U = { ...T.UniformsUtils.clone(T.UniformsLib.fog), map: { value: d }, nor: { value: n }, orm: { value: o }, uPl: { value: rien() }, uAmb: { value: V(.1, .1, .1) }, uL: { value: Array.from({ length: NL }, () => V(0, 1, 0)) }, uC: { value: Array.from({ length: NL }, () => V()) }, uTeinte: { value: V(1, 1, 1) }, uTp: LUM.uTp, uTd: LUM.uTd, uA: { value: new T.Vector4(0, 0, 1, 1) }, uLum: { value: 1 }, uYe: { value: 2 }, uH: { value: 3 }, uGl: { value: 0 }, uK: { value: 1 }, uSg: { value: 0 }, uEc: { value: 0 }, uEp: { value: V() }, uTe0: { value: t0 }, uTe1: { value: t1 } };
+  const U = { ...T.UniformsUtils.clone(T.UniformsLib.fog), map: { value: d }, nor: { value: n }, orm: { value: o }, uPl: { value: rien() }, uAmb: { value: V(.1, .1, .1) }, uL: { value: Array.from({ length: NL }, () => V(0, 1, 0)) }, uC: { value: Array.from({ length: NL }, () => V()) }, uTeinte: { value: V(1, 1, 1) }, uTp: LUM.uTp, uTd: LUM.uTd, uA: { value: new T.Vector4(0, 0, 1, 1) }, uLum: { value: 1 }, uYe: { value: 2 }, uH: { value: 3 }, uGl: { value: 0 }, uK: { value: 1 }, uSg: { value: 0 }, uEc: { value: 0 }, uEp: { value: V() }, uMe: { value: 0 }, uTe0: { value: t0 }, uTe1: { value: t1 } };
   return new T.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, fog: true });
 }
 /** choisit les lampes qui voient vraiment le monstre et répartit la lumière mesurée à cet endroit */
