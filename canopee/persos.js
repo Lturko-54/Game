@@ -152,7 +152,7 @@ export const ARMES = {
   batte: { nom: 'Batte', niv: 0, y: 'batte', lame: [.2, .64], deg: 2.2, contond: 1, tr: () => X4(tr(0, .1, 0), rx(INCL)) },
   machette: { nom: 'Machette', niv: 0, y: 'lame', lame: [.08, .56], deg: 3, tr: () => X4(tr(0, .06, 0), ry(TOUR.machette), rx(INCL)) },
   pistolet: { nom: 'Pistolet', niv: 0, deg: 2, cad: .2, char: 12, plombs: 1, disp: .008, recul: .5, bout: [0, .055, -.2], tr: () => X4(tr(.02, .03, 0), ry(Math.PI / 2)) },
-  pied: { nom: 'Pied-de-biche', niv: 1, y: 'lame', lame: [.15, .44], deg: 2.6, tr: () => X4(tr(0, .18, 0), ry(TOUR.pied), rx(INCL)) },
+  pied: { nom: 'Pied-de-biche', niv: 1, y: 'pied', lame: [.15, .44], deg: 2.6, contond: 1, tr: () => X4(tr(0, .18, 0), ry(TOUR.pied), rx(INCL)) },
   pompe: { nom: 'Fusil à pompe', niv: 1, deg: 1.5, cad: .8, char: 6, plombs: 9, disp: .055, recul: 1, bout: [0, .062, -.62] },
   hache: { nom: 'Hache', niv: 2, y: 'hache', lame: [.36, .56], deg: 5, tr: () => X4(tr(0, .16, 0), ry(TOUR.hache), rx(INCL)) },
   katana: { nom: 'Katana', niv: 2, y: 'lame', lame: [.1, .74], deg: 4.5, tr: () => X4(tr(0, .12, 0), ry(TOUR.katana), rx(INCL)) },
