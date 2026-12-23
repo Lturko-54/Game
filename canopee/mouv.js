@@ -4,12 +4,12 @@ import { donnees, desc } from './charge.js';
 import { ZV, ZDEC, PLAN, PAR, ORDRE, BITS, AUDELA, NO } from './chair.js';
 import { contact, LEGER } from './monde.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp;
-const OSM = [0, 1, 2, 17, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], C = {};
-export async function chargerMouv() { const [m, b] = await Promise.all([desc('mouv.json'), donnees('mouv.bin')]); for (const k in m) { const c = m[k]; C[k] = { n: c.n, v: c.v, f: c.f, q: new Int16Array(b, c.o, c.n * 68), p: new Float32Array(b.slice(c.o + c.n * 136, c.o + c.n * 148)) }; } }
+export const OSM = [0, 1, 2, 17, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], C = {};
+export async function chargerMouv(f = 'mouv') { const [m, b] = await Promise.all([desc(f + '.json'), donnees(f + '.bin')]); for (const k in m) { const c = m[k]; C[k] = { n: c.n, v: c.v, f: c.f, q: new Int16Array(b, c.o, c.n * 68), p: new Float32Array(b.slice(c.o + c.n * 136, c.o + c.n * 148)) }; } }
 export const CLIPS = C;
 /* ---------- échantillonnage ---------- */
 const mkQ = () => Array.from({ length: NO }, () => new T.Quaternion()), qA = mkQ(), qB = mkQ(), pA = V(), pB = V(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), v1 = V(), v2 = V(), v3 = V(), v4 = V(), v5 = V(), U1 = V(1, 1, 1);
-function lire(nom, t, Q, P) {
+export function lire(nom, t, Q, P) {
   const c = C[nom]; let f = t * 30; if (c.f) f = ((f % c.n) + c.n) % c.n; else f = clamp(f, 0, c.n - 1); const a = f | 0, b = c.f ? (a + 1) % c.n : Math.min(c.n - 1, a + 1), u = f - a, q = c.q, oa = a * 68, ob = b * 68;
   for (let i = 0; i < 17; i++) { const k = i * 4, x0 = q[oa + k], y0 = q[oa + k + 1], z0 = q[oa + k + 2], w0 = q[oa + k + 3]; let x1 = q[ob + k], y1 = q[ob + k + 1], z1 = q[ob + k + 2], w1 = q[ob + k + 3]; if (x0 * x1 + y0 * y1 + z0 * z1 + w0 * w1 < 0) { x1 = -x1; y1 = -y1; z1 = -z1; w1 = -w1; } Q[OSM[i]].set(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z0 + (z1 - z0) * u, w0 + (w1 - w0) * u).normalize(); }
   const p = c.p; P.set(p[a * 3] + (p[b * 3] - p[a * 3]) * u, p[a * 3 + 1] + (p[b * 3 + 1] - p[a * 3 + 1]) * u, p[a * 3 + 2] + (p[b * 3 + 2] - p[a * 3 + 2]) * u);

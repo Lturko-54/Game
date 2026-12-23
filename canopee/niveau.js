@@ -4,6 +4,8 @@ import { tex, objet, donnees, desc, suivi } from './charge.js';
 import { aller, lieu, boite, cyl, ouvrirLieu } from './monde.js';
 import { poserCuves, poserVoyants } from './cuves.js';
 const uTe = { value: 0 }, uFl = { value: 1 }, uPa = { value: new T.Vector4() }, uTp = { value: [new T.Vector4(), new T.Vector4()] }, uTd = { value: [new T.Vector4(0, 0, -1, .86), new T.Vector4(0, 0, -1, .86)] };
+/** lumières partagées avec la peau des monstres */
+export const LUM = { uFl, uPa, uTp, uTd };
 /** les néons s'éteignent autour de (x, z) sur r mètres ; k = 0 : tout marche */
 export const panne = (x, z, r, k) => uPa.value.set(x, z, r, k), eteint = (x, z) => { const p = uPa.value, d = Math.hypot(x - p.x, z - p.y), u = Math.min(1, Math.max(0, (p.z + 3 - d) / 3)); return p.w * u * u * (3 - 2 * u); };
 /** lampe de poche i (0 : la mienne, 1 : la plus proche d'un ami) ; force 0 = éteinte */
@@ -84,7 +86,7 @@ async function construire(nom, S) {
   const av = lieu.v; ouvrirLieu(nom); aller(nom); { const B = A('b', Float32Array); for (let i = 0; i < B.length; i += 7) boite(B[i], B[i + 1], B[i + 2], B[i + 3], B[i + 4], B[i + 5], B[i + 6], B[i + 1] + B[i + 4] < .03 ? { sol: 1 } : {}); const C = A('c', Float32Array); for (let i = 0; i < C.length; i += 5) cyl(C[i], C[i + 1], C[i + 2], C[i + 3], C[i + 4]); } aller(av);
   // lumière ambiante mesurée sur une grille : sert à éclairer singes et monstres
   const so = m.sondes, Q = so && A('s', Uint8Array), lum = new T.Color(); const lumiere = (x, z) => { if (!so) return lum.setRGB(1, 1, 1); const i = Math.max(0, Math.min(so[3] - 1, Math.round((x - so[0]) / so[2]))), j = Math.max(0, Math.min(so[4] - 1, Math.round((z - so[1]) / so[2]))), k = (j * so[3] + i) * 4, f = v => v * v / 65025 * m.M; const fl = f(Q[k + 3]) * uFl.value; lum.setRGB(f(Q[k]) + fl, f(Q[k + 1]) + fl * .95, f(Q[k + 2]) + fl * .8); return uPa.value.w ? lum.multiplyScalar(1 - .97 * eteint(x, z)) : lum; };
-  G.visible = false; S.add(G); const lampes = m.lampes.map(l => ({ x: l[0], y: l[1], z: l[2], c: new T.Color(l[3], l[4], l[5]), r: 8, fl: l[6] })); return NIVEAUX[nom] = { nom, groupe: G, lampes, pts: m.pts, meta: m, lumiere, k: uK, temps: uTe, coque, dec: m.lots.findIndex(l => l[0] === 'decal') };
+  G.visible = false; S.add(G); const lampes = m.lampes.map(l => ({ x: l[0], y: l[1], z: l[2], c: new T.Color(l[3], l[4], l[5]), r: 8, fl: l[6] })); return NIVEAUX[nom] = { nom, groupe: G, lampes, pts: m.pts, meta: m, lumiere, k: uK, temps: uTe, coque, plaf: { t: pl, a: new T.Vector4(m.pl[0], m.pl[1], 1 / (m.pl[2] - m.pl[0]), 1 / (m.pl[3] - m.pl[1])), h: m.H }, dec: m.lots.findIndex(l => l[0] === 'decal') };
 }
 /** envoie textures et programmes à la carte graphique pendant l'écran noir : aucun à-coup à l'arrivée */
 export async function prechauffer(k, R, cam, S) { const n = NIVEAUX[k]; if (!n) return; n.libre = 0; const v = n.groupe.visible; n.groupe.visible = true; const l = new Set(); textures(n.groupe, t => l.add(t)); let i = 0; for (const t of l) { try { R.initTexture(t); } catch (e) { } if (++i % 5 === 0) await new Promise(f => setTimeout(f)); } try { await Promise.race([R.compileAsync(n.groupe, cam, S), new Promise(f => setTimeout(f, 3500))]); } catch (e) { } n.groupe.visible = v; }
