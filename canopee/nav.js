@@ -3,7 +3,7 @@ import * as T from './lib/three.module.js';
 import { aller, lieu, distance, normale, rayon } from './monde.js';
 const C = .5, NAV = {}, B = new URL('mod/', import.meta.url).href;
 /** limites de chaque lieu : x0, y0, z0, x1, y1, z1 */
-export const BORNES = { couloirs: [-24, -1, -24, 24, 4.5, 24], complexe: [-24.3, -.5, -22.3, 24.3, 6.6, 22.3], ecole: [-38, 0, -17, 20, 7, 20], arene: [-26, -2, -26, 26, 15, 26], labo: [-20, 0, -38, 20, 3.5, 6] };
+export const BORNES = { couloirs: [-32, -1, -32, 32, 6.5, 32], complexe: [-24.3, -.5, -22.3, 24.3, 6.6, 22.3], ecole: [-38, 0, -17, 20, 7, 20], arene: [-26, -2, -26, 26, 15, 26], labo: [-20, 0, -38, 20, 3.5, 6] };
 /** calcule la carte d'un lieu (fait une fois, hors du jeu ; secours si le fichier manque) */
 export function batirNav(z, b = BORNES[z]) { const av = lieu.v, n = [0, 1, 2].map(i => Math.ceil((b[i + 3] - b[i]) / C)), t = new Uint8Array(n[0] * n[1] * n[2]), o = new T.Vector3(); aller(z); let k = 0; for (let j = 0; j < n[1]; j++) for (let l = 0; l < n[2]; l++) for (let i = 0; i < n[0]; i++, k++) { const x = b[0] + (i + .5) * C, y = b[1] + (j + .5) * C, w = b[2] + (l + .5) * C, d = distance(x, y, w); if (d < .26 || d > .98) continue; normale(x, y, w, o); t[k] = o.y > .6 ? 1 : o.y < -.6 ? 3 : 2; } aller(av); return NAV[z] = garder(z, t, n, b); }
 /* on ne garde que le plus grand ensemble relié : jamais de monstre coincé dans un recoin */

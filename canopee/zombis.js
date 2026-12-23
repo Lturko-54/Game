@@ -43,6 +43,8 @@ export function simuler(L, zone, dt) {
     if (z.et === 'r') { if (z.t > z.rt) { if (rampant(z)) { z.et = 'm'; z.t = 0; z.cad = .8; } else seRelever(z); } continue; }
     if (z.et === 'l') { if (z.t > z.lt) { z.et = 'm'; z.t = 0; z.cad = .3; z.dy = 0; if (z.faux) { z.faux = 0; crier(z, 'cri'); } } continue; }
     if (z.et === 's') { if (z.trou) { const k = dt * 1.05 * F.vit; z.x += z.trou.d.x * k; z.z += z.trou.d.z * k; if (z.t > 3.7 / F.vit) { z.et = 'm'; z.t = 0; } } else { z.et = 'l'; z.leve = Math.random() < .6 ? 'levV' : 'levD'; z.lt = 2.6; z.t = 0; z.terre = 1; } continue; }
+    /* mannequin d'entraînement : il encaisse, se relève et retourne à sa place */
+    if (z.mann) { const [mx, mz, my] = z.mann, dx = mx - z.x, dz = mz - z.z, d = Math.hypot(dx, dz), e0 = (d > .3 ? Math.atan2(dx, dz) : my) - z.yaw, e = Math.atan2(Math.sin(e0), Math.cos(e0)); z.et = 'm'; z.yaw += clamp(e, -3 * dt, 3 * dt); if (d > .3 && z.choc <= .1 && Math.abs(e) < .6) avancer(z, L, .8 * dt, zone); auSol(z, zone, dt); if (Math.random() < dt * .05) crier(z, 'rale'); continue; }
     let c = null, dm = 1e9; for (const j of cib) { const d = Math.hypot(j.p.x - z.x, j.p.z - z.z) + Math.abs(j.pieds - z.y) * 1.2 + (z.aimant === j.id ? -2 : 0); if (d < dm) { dm = d; c = j; } } if (!c) { z.et = 'm'; continue; }
     if (z.type === 'boss') { bossIA(z, c, cib, dt, F); continue; }
     const rp = rampant(z), S_ = z.s, vit = z.vit * (rp ? (sansBras(z) ? .12 : z.vit > 2 ? .42 : .6) : z.boiteux ? .6 : 1); let gx = c.p.x, gz = c.p.z; const dh = c.pieds - z.y;
@@ -111,7 +113,7 @@ export const EFFETS = {
     jet(() => source(z, j), j === 3 ? 6 : 4.2, j === 3 ? 3.6 : 2.6, j === 3 ? 1.6 : 1); if (c && j !== 1) jet(() => CORPS.includes(c) ? moignon(c, j, 1) : null, 2.4, 1.5, .7); morceaux(q.p, 5, d, 2, z.zone); if (P.tete.p.distanceTo(q.p) < 1.3) visiere(.6); Son.jouer('coupe', q.p); Son.jouer('dechire', q.p); if (m.par === N.moi) { P.coupes++; gagner(30); for (const h of H) if (h.tenu && h.tenu.z === z) { const bon = h.tenu.j === j; h.tenu = null; if (bon && !h.objet) tenirCorps(h, c); } } },
   mort(m) { const z = trouver(m); if (!z) return; z.fini = 1; const pz = V(z.x, z.y + 1.2, z.z), mine = m.par === N.moi; if (mine) { P.tues++; gagner(m.t ? 100 : 60); } else if (m.zo) gagner(15); for (const h of H) if (h.tenu?.z === z) h.tenu = null; if (z.M && z.type !== 'bras') { const c = creerCorps(z, z.cou & 2 ? 1 : -1, z.cou, { d: VD(m.dir), o: m.os ?? 2, f: m.f }); z.cad_ = c; c.tir = z.tir; if (z.pan) { c.pan = z.pan; c.pan.z = c; c.M = c.pan.M; c.pan.impulsion(2, VD(m.dir), m.f); } } if (visible(m, z)) { Son.jouer('mortz', pz); setTimeout(() => Son.jouer('chute', pz), 520); } if (z.zone !== 'salon') ZJ.delete(z.id); if (m.par === N.moi) butin(); }
 };
-export let butin = () => { }; export const surButin = f => butin = f;
+export let butin = () => { }; export const surButin = f => butin = () => G.ph !== 'planque' && f();
 const visible = (m, z) => z.zone === P.zone;
 /** suit un zombie, ou son cadavre s'il vient de mourir */
 const vivantDe = z => z.fini ? (z.cad_ && CORPS.includes(z.cad_) ? z.cad_ : null) : z; const source = (z, j) => { const q = vivantDe(z); return q && (q.cou >> j & 1 || j === 3) ? moignon(q, j) : null; }, pointZ = (z, os, a) => { const q = vivantDe(z); return q?.M ? versMondeZ(q, os, a, V()) : null; };

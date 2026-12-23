@@ -3,11 +3,13 @@ import * as T from './lib/three.module.js';
 import { tex, objet, donnees, desc, suivi } from './charge.js';
 import { aller, lieu, boite, cyl, ouvrirLieu } from './monde.js';
 import { poserCuves, poserVoyants } from './cuves.js';
-const uTe = { value: 0 }, uFl = { value: 1 }, uTp = { value: [new T.Vector4(), new T.Vector4()] }, uTd = { value: [new T.Vector4(0, 0, -1, .86), new T.Vector4(0, 0, -1, .86)] };
+const uTe = { value: 0 }, uFl = { value: 1 }, uPa = { value: new T.Vector4() }, uTp = { value: [new T.Vector4(), new T.Vector4()] }, uTd = { value: [new T.Vector4(0, 0, -1, .86), new T.Vector4(0, 0, -1, .86)] };
+/** les néons s'éteignent autour de (x, z) sur r mètres ; k = 0 : tout marche */
+export const panne = (x, z, r, k) => uPa.value.set(x, z, r, k), eteint = (x, z) => { const p = uPa.value, d = Math.hypot(x - p.x, z - p.y), u = Math.min(1, Math.max(0, (p.z + 3 - d) / 3)); return p.w * u * u * (3 - 2 * u); };
 /** lampe de poche i (0 : la mienne, 1 : la plus proche d'un ami) ; force 0 = éteinte */
 export const lampePoche = (i, p, d, k) => { if (k) { uTp.value[i].set(p.x, p.y, p.z, k); uTd.value[i].set(d.x, d.y, d.z, .86); } else uTp.value[i].w = 0; };
 /** couleur d'un texel : albédo x lumière du niveau, relief de la photo, reflets des néons sur les sols lisses */
-const ENTETE = `uniform sampler2D map,nor,uLm,uLv,uPl;uniform float uM,uK,uFl,uGl,uH,uTe;uniform vec4 uA,uTp[2],uTd[2];uniform vec3 uAm,uTi;varying vec2 u,l;varying vec3 P,N;
+const ENTETE = `uniform sampler2D map,nor,uLm,uLv,uPl;uniform float uM,uK,uFl,uGl,uH,uTe;uniform vec4 uA,uPa,uTp[2],uTd[2];float pa(vec2 p){return 1.-uPa.w*smoothstep(uPa.z+3.,uPa.z,distance(p,uPa.xy));}uniform vec3 uAm,uTi;varying vec2 u,l;varying vec3 P,N;
 #include <common>
 #include <fog_pars_fragment>
 vec3 torches(vec3 p,vec3 n){vec3 o=vec3(0.);for(int i=0;i<2;i++){if(uTp[i].w<=0.)continue;vec3 d=uTp[i].xyz-p;float k=dot(d,d),r=sqrt(k);d/=r;float c=dot(-d,uTd[i].xyz),s=smoothstep(uTd[i].w,1.,c);o+=vec3(1.,.93,.80)*uTp[i].w*(s*s*(.55+.45*smoothstep(.955,.985,c))+.02)*max(0.,dot(n,d)*.85+.15)/(1.+k*.16);}return o;}
@@ -26,7 +28,7 @@ const FS = ENTETE + `void main(){vec4 te=texture2D(map,u);te.rgb*=uTi;vec4 t=tex
 #ifdef VACILLE
 float va=texture2D(uLv,l).r;L+=vec3(1.,.95,.8)*(va*va*uM*uFl);
 #endif
-vec3 N0=normalize(N),N1=relief(N0,u,1.25),Ve=normalize(cameraPosition-P);vec3 hau=vec3(.28,.9,.33);float a0=.62+.38*dot(N0,hau),a1=.62+.38*dot(N1,hau);float rel=clamp((a1+.1)/(a0+.1),.4,1.75)*(.7+.3*max(0.,dot(N1,Ve))/max(.3,dot(N0,Ve)));vec3 c=te.rgb*(L*rel+uAm*(.6+.4*N1.y)+torches(P,N1));
+L*=pa(P.xz);vec3 N0=normalize(N),N1=relief(N0,u,1.25),Ve=normalize(cameraPosition-P);vec3 hau=vec3(.28,.9,.33);float a0=.62+.38*dot(N0,hau),a1=.62+.38*dot(N1,hau);float rel=clamp((a1+.1)/(a0+.1),.4,1.75)*(.7+.3*max(0.,dot(N1,Ve))/max(.3,dot(N0,Ve)));vec3 c=te.rgb*(L*rel+uAm*(.6+.4*N1.y)+torches(P,N1));
 #ifdef LISSE
 vec3 Nr=normalize(mix(N0,N1,.16)),R=reflect(-Ve,Nr);if(R.y>.02){float h=(uH-P.y)/R.y;vec2 q=(P.xz+R.xz*h-uA.xy)*uA.zw;vec3 e=texture2D(uPl,q).rgb;float fr=.045+.75*pow(1.-max(dot(N0,Ve),0.),4.);c+=e*e*uGl*fr*exp(-h*.09)*(.35+.65*smoothstep(.02,.3,te.g))*smoothstep(0.,.15,max(L.r,L.g));}
 #endif
@@ -35,8 +37,8 @@ gl_FragColor=vec4(c*uK,1.);
 const VI = `attribute float ao;attribute vec4 iQ;attribute vec4 iP;attribute vec4 iU;attribute vec4 iC;uniform vec3 uC;varying vec2 u,l;varying vec3 P,N,Lu;
 #include <common>
 #include <fog_pars_vertex>
-vec3 to(vec3 v){return v+2.*cross(iQ.xyz,cross(iQ.xyz,v)+iQ.w*v);}uniform float uFl;
-void main(){u=uv;l=vec2(ao,0.);P=to((position-uC)*iP.w)+iP.xyz;N=normalize(to(normal));vec3 a=iU.rgb+vec3(1.,.95,.8)*iU.a*uFl,b=iC.rgb+vec3(1.,.95,.8)*iC.a*uFl;Lu=(N.y>0.?mix(b,a,N.y):b*(1.+.45*N.y))*(.12+.88*ao);vec4 mvPosition=viewMatrix*vec4(P,1.);gl_Position=projectionMatrix*mvPosition;
+vec3 to(vec3 v){return v+2.*cross(iQ.xyz,cross(iQ.xyz,v)+iQ.w*v);}uniform float uFl;uniform vec4 uPa;
+void main(){u=uv;l=vec2(ao,0.);P=to((position-uC)*iP.w)+iP.xyz;N=normalize(to(normal));vec3 a=iU.rgb+vec3(1.,.95,.8)*iU.a*uFl,b=iC.rgb+vec3(1.,.95,.8)*iC.a*uFl;Lu=(N.y>0.?mix(b,a,N.y):b*(1.+.45*N.y))*(.12+.88*ao)*(1.-uPa.w*smoothstep(uPa.z+3.,uPa.z,distance(P.xz,uPa.xy)));vec4 mvPosition=viewMatrix*vec4(P,1.);gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`;
 const FI = ENTETE + `varying vec3 Lu;void main(){vec4 te=texture2D(map,u);
@@ -58,12 +60,12 @@ export function chargerNiveau(nom, S) { return cours[nom] ||= construire(nom, S)
 async function construire(nom, S) {
   const [m, b, lm, pl, at, lv] = await Promise.all([desc(nom + '.json'), donnees(nom + '.bin'), tex(nom + '_l.webp', false), tex(nom + '_p.webp', true), desc(nom + '.json').then(j => j.dec ? tex(nom + '_a.webp', true) : null), desc(nom + '.json').then(j => j.fl ? tex(nom + '_v.webp', false) : null)]); if (lv) { lv.format = T.RedFormat; lv.minFilter = lv.magFilter = T.LinearFilter; lv.generateMipmaps = false; lv.flipY = false; lv.colorSpace = T.NoColorSpace; lv.anisotropy = 1; }
   const A = (k, C) => new C(b, m.ent[k][0], m.ent[k][1]), G = new T.Group(); lm.minFilter = lm.magFilter = T.LinearFilter; lm.generateMipmaps = false; lm.flipY = false; lm.colorSpace = T.NoColorSpace; pl.minFilter = T.LinearMipmapLinearFilter;
-  const uK = { value: 1 }, com = o => ({ ...T.UniformsUtils.clone(T.UniformsLib.fog), uLm: { value: lm }, uLv: { value: lv }, uPl: { value: pl }, uM: { value: m.M }, uK, uFl, uTe, uTp, uTd, uAm: { value: new T.Vector3(...(m.sombre || [.02, .02, .02])) }, uH: { value: m.H }, uA: { value: new T.Vector4(m.pl[0], m.pl[1], 1 / (m.pl[2] - m.pl[0]), 1 / (m.pl[3] - m.pl[1])) }, uGl: { value: 0 }, ...o });
+  const uK = { value: 1 }, com = o => ({ ...T.UniformsUtils.clone(T.UniformsLib.fog), uLm: { value: lm }, uLv: { value: lv }, uPl: { value: pl }, uM: { value: m.M }, uK, uFl, uTe, uTp, uTd, uPa, uAm: { value: new T.Vector3(...(m.sombre || [.02, .02, .02])) }, uH: { value: m.H }, uA: { value: new T.Vector4(m.pl[0], m.pl[1], 1 / (m.pl[2] - m.pl[0]), 1 / (m.pl[3] - m.pl[1])) }, uGl: { value: 0 }, ...o });
   // coque : un seul maillage, une matière par lot
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(A('p', Float32Array), 3)); g.setAttribute('normal', new T.BufferAttribute(A('n', Int8Array), 4, true)); g.setAttribute('uv', new T.BufferAttribute(A('u', Float32Array), 2)); g.setAttribute('uvl', new T.BufferAttribute(A('l', Uint16Array), 2, true)); g.setIndex(new T.BufferAttribute(A('i', m.ent.p[1] / 3 > 65535 ? Uint32Array : Uint16Array), 1));
   const mats = await Promise.all(m.lots.map(async ([mt, d, n], i) => {
-    g.addGroup(d, n, i); if (mt === 'neon') return new T.ShaderMaterial({ fog: true, uniforms: com({ map: { value: toile(64, 32, (x, w, h) => { x.fillStyle = '#cfcab8'; x.fillRect(0, 0, w, h); for (const y of [6, 16, 26]) { const q = x.createLinearGradient(0, y - 5, 0, y + 5); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.5, '#fff'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(2, y - 5, w - 4, 10); } }) }, nor: { value: null } }), vertexShader: VS, fragmentShader: ENTETE + `void main(){vec3 c=texture2D(map,fract(u)).rgb;float f=u.x>1.5?uFl:1.;gl_FragColor=vec4(c*c*2.3*uK*f*vec3(${(m.neon || [1, .95, .78]).map(q => q.toFixed(3)).join()})+.02,1.);\n` + FIN + '}' });
-    if (mt === 'decal') return new T.ShaderMaterial({ fog: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: com({ map: { value: at } }), vertexShader: VS, fragmentShader: ENTETE + 'void main(){vec4 te=texture2D(map,u);if(te.a<.02)discard;vec4 t=texture2D(uLm,l);' + (m.fl ? 'float va=texture2D(uLv,l).r;' : 'float va=0.;') + 'gl_FragColor=vec4(te.rgb*(uAm+torches(P,normalize(N))+t.rgb*t.rgb*uM+vec3(1.,.95,.8)*va*va*uM*uFl)*uK,te.a);\n' + FIN + '}' });
+    g.addGroup(d, n, i); if (mt === 'neon') return new T.ShaderMaterial({ fog: true, uniforms: com({ map: { value: toile(64, 32, (x, w, h) => { x.fillStyle = '#cfcab8'; x.fillRect(0, 0, w, h); for (const y of [6, 16, 26]) { const q = x.createLinearGradient(0, y - 5, 0, y + 5); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.5, '#fff'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(2, y - 5, w - 4, 10); } }) }, nor: { value: null } }), vertexShader: VS, fragmentShader: ENTETE + `void main(){vec3 c=texture2D(map,fract(u)).rgb;float f=u.x>1.5?uFl:1.;float q_=pa(P.xz);gl_FragColor=vec4(c*c*2.3*uK*f*(.012+.988*q_)*vec3(${(m.neon || [1, .95, .78]).map(q => q.toFixed(3)).join()})+.02*q_+.004,1.);\n` + FIN + '}' });
+    if (mt === 'decal') return new T.ShaderMaterial({ fog: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: com({ map: { value: at } }), vertexShader: VS, fragmentShader: ENTETE + 'void main(){vec4 te=texture2D(map,u);if(te.a<.02)discard;vec4 t=texture2D(uLm,l);' + (m.fl ? 'float va=texture2D(uLv,l).r;' : 'float va=0.;') + 'gl_FragColor=vec4(te.rgb*(uAm+torches(P,normalize(N))+(t.rgb*t.rgb*uM+vec3(1.,.95,.8)*va*va*uM*uFl)*pa(P.xz))*uK,te.a);\n' + FIN + '}' });
     if (mt === 'vitre') return new T.ShaderMaterial({ fog: true, uniforms: com({}), vertexShader: VS, fragmentShader: ENTETE + 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}void main(){vec2 q=u;float v=q.y;vec3 c=mix(vec3(.10,.17,.27),vec3(.018,.035,.06),smoothstep(0.,1.,v));c+=vec3(.25,.33,.42)*exp(-7.*length((q-vec2(.68,.27))*vec2(1.,1.2)))*.5;float g=step(.985,h(floor(q*vec2(70.,24.)+vec2(0.,-uTe*7.))))*.09;gl_FragColor=vec4((c+g)*1.6,1.);\n' + FIN + '}' });
     const { d: map, n: nor } = await matiere(mt), gl = LISSES[mt] || 0; return new T.ShaderMaterial({ fog: true, defines: { ...(m.fl ? { VACILLE: 1 } : {}), ...(gl ? { LISSE: 1 } : {}) }, uniforms: com({ map: { value: map }, nor: { value: nor }, uGl: { value: gl }, uTi: { value: new T.Vector3(...(m.teintes?.[mt] || [1, 1, 1])) }, uH: { value: m.hauts?.[mt] || m.H } }), vertexShader: VS, fragmentShader: FS });
   })); const coque = new T.Mesh(g, mats); coque.frustumCulled = false; coque.matrixAutoUpdate = false; G.add(coque);
@@ -81,7 +83,7 @@ async function construire(nom, S) {
   // collisions
   const av = lieu.v; ouvrirLieu(nom); aller(nom); { const B = A('b', Float32Array); for (let i = 0; i < B.length; i += 7) boite(B[i], B[i + 1], B[i + 2], B[i + 3], B[i + 4], B[i + 5], B[i + 6], B[i + 1] + B[i + 4] < .03 ? { sol: 1 } : {}); const C = A('c', Float32Array); for (let i = 0; i < C.length; i += 5) cyl(C[i], C[i + 1], C[i + 2], C[i + 3], C[i + 4]); } aller(av);
   // lumière ambiante mesurée sur une grille : sert à éclairer singes et monstres
-  const so = m.sondes, Q = so && A('s', Uint8Array), lum = new T.Color(); const lumiere = (x, z) => { if (!so) return lum.setRGB(1, 1, 1); const i = Math.max(0, Math.min(so[3] - 1, Math.round((x - so[0]) / so[2]))), j = Math.max(0, Math.min(so[4] - 1, Math.round((z - so[1]) / so[2]))), k = (j * so[3] + i) * 4, f = v => v * v / 65025 * m.M; const fl = f(Q[k + 3]) * uFl.value; return lum.setRGB(f(Q[k]) + fl, f(Q[k + 1]) + fl * .95, f(Q[k + 2]) + fl * .8); };
+  const so = m.sondes, Q = so && A('s', Uint8Array), lum = new T.Color(); const lumiere = (x, z) => { if (!so) return lum.setRGB(1, 1, 1); const i = Math.max(0, Math.min(so[3] - 1, Math.round((x - so[0]) / so[2]))), j = Math.max(0, Math.min(so[4] - 1, Math.round((z - so[1]) / so[2]))), k = (j * so[3] + i) * 4, f = v => v * v / 65025 * m.M; const fl = f(Q[k + 3]) * uFl.value; lum.setRGB(f(Q[k]) + fl, f(Q[k + 1]) + fl * .95, f(Q[k + 2]) + fl * .8); return uPa.value.w ? lum.multiplyScalar(1 - .97 * eteint(x, z)) : lum; };
   G.visible = false; S.add(G); const lampes = m.lampes.map(l => ({ x: l[0], y: l[1], z: l[2], c: new T.Color(l[3], l[4], l[5]), r: 8, fl: l[6] })); return NIVEAUX[nom] = { nom, groupe: G, lampes, pts: m.pts, meta: m, lumiere, k: uK, temps: uTe, coque, dec: m.lots.findIndex(l => l[0] === 'decal') };
 }
 /** envoie textures et programmes à la carte graphique pendant l'écran noir : aucun à-coup à l'arrivée */

@@ -7,7 +7,7 @@ const V = () => new T.Vector3(), q = V(), d = V(), clamp = T.MathUtils.clamp;
 export function combler(x0, z0, x1, z1, y0, y1, vides) { const X = [...new Set([x0, x1, ...vides.flatMap(v => [v[0], v[2]])].filter(x => x >= x0 && x <= x1))].sort((a, b) => a - b); for (let i = 0; i + 1 < X.length; i++) { const a = X[i], b = X[i + 1], m = (a + b) / 2; let l = [[z0, z1]]; for (const v of vides) if (v[0] < m && m < v[2]) l = l.flatMap(([p, r]) => [[p, Math.min(r, v[1])], [Math.max(p, v[3]), r]].filter(w => w[1] - w[0] > .001)); for (const [p, r] of l) boite(m, (y0 + y1) / 2, (p + r) / 2, (b - a) / 2, (y1 - y0) / 2, (r - p) / 2, 0, { sol: 1 }); } }
 /** plafond invisible des lieux à ciel ouvert, au-dessus du sol du centre */
 export const PLAFOND = { jungle: 27, arene: 20 }, RAYON = { jungle: 53, arene: 27 };
-const BO = { ...BORNES, planque: [-8.2, -.4, -5.2, 6.2, 3.6, 14.2] };
+const BO = { ...BORNES, planque: [-27.1, -.4, -5.2, 6.2, 6.4, 23.6] };
 /** à quel point ce point est-il interdit ? 0 : permis ; en mètres sinon */
 export function hors(z, p) {
   if (RAYON[z]) return Math.max(0, Math.hypot(p.x, p.z) - RAYON[z] - .6, p.y - PLAFOND[z] - .6, (z === 'arene' ? solA(p.x, p.z) : sol(p.x, p.z)) - p.y - .25); const b = BO[z]; if (!b) return 0; let m = Math.max(0, b[0] - p.x, p.x - b[3], b[1] - p.y, p.y - b[4] - .3, b[2] - p.z, p.z - b[5]); if (z === 'labo') m = Math.max(m, -p.y, p.y - 3.1); return Math.max(m, -distance(p.x, p.y, p.z) - .02);

@@ -1,7 +1,7 @@
 // Silverdread — partie à 4 max, liaison directe (WebRTC via PeerJS), l'hôte fait autorité ; se reconnecte seule
 import * as Son from './son.js';
-const PRE = 'silverdread-71-';
-export const N = { hote: true, moi: 0, code: '', liens: new Map(), surMsg: () => { }, surArrivee: () => { }, surDepart: () => { }, surPerdu: () => { }, flux: null, peer: null, seul: true };
+const PRE = 'silverdread-72-';
+export const N = { hote: true, moi: 0, code: '', liens: new Map(), surMsg: () => { }, surArrivee: () => { }, surDepart: () => { }, surPerdu: () => { }, flux: null, peer: null, seul: true, max: 4 };
 const code = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.random() * 23 | 0]).join('');
 const attendre = p => new Promise((ok, ko) => { const m = setTimeout(() => ko(new Error('Service de connexion injoignable')), 12000); p.on('open', () => { clearTimeout(m); ok(); }); p.on('error', e => { clearTimeout(m); ko(e); }); });
 export async function micro() { try { N.flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { N.flux = null; } return !!N.flux; }
@@ -21,20 +21,24 @@ function appels() { N.peer.on('call', a => { a.answer(N.flux || undefined); ente
 export async function creer() {
   for (let i = 0; i < 4; i++) { N.code = code(); const p = new Peer(PRE + N.code); try { await attendre(p); N.peer = p; break; } catch (e) { p.destroy(); if (e.type !== 'unavailable-id') throw e; } }
   N.hote = true; N.moi = 0; N.seul = false; appels(); N.peer.on('error', () => { });
-  N.peer.on('connection', c => c.on('open', () => { const v = +c.metadata?.id || 0; let id = v && (!N.liens.get(v)?.open || c.metadata.cle === N.cles?.[v]) ? v : [1, 2, 3].find(k => !N.liens.has(k)); if (!id) { c.send({ k: 'plein' }); setTimeout(() => c.close(), 500); return; }
+  N.peer.on('connection', c => c.on('open', () => { if (N.bannis?.has(c.metadata?.cle)) { c.send({ k: 'exclu' }); return setTimeout(() => c.close(), 500); } const v = +c.metadata?.id || 0; let id = v && (!N.liens.get(v)?.open || c.metadata.cle === N.cles?.[v]) ? v : [1, 2, 3].find(k => k < N.max && !N.liens.has(k)); if (!id) { c.send({ k: 'plein' }); setTimeout(() => c.close(), 500); return; }
     const vieux = N.liens.get(id); (N.cles ||= {})[id] = c.metadata?.cle; N.liens.set(id, c); if (vieux && vieux !== c) try { vieux.close(); } catch (e) { } c.send({ k: 'salut', id, pairs: [...N.liens].filter(([k]) => k !== id).map(([, x]) => x.peer), ids: [...N.liens].filter(([k]) => k !== id).map(([k]) => k) }); c.on('data', m => { m.de = id; N.surMsg(m); if (m.r) for (const [k, x] of N.liens) if (k !== id && x.open) x.send(m); }); c.on('close', () => { if (N.liens.get(id) === c) N.surDepart(id); }); N.surArrivee(id, !!v); }));
   return N.code;
 }
 const cle = Math.random().toString(36).slice(2);
 /** ouvre le lien vers l'hôte ; sert aussi à revenir après une coupure */
 function lier(c, retour) {
-  return new Promise((ok, ko) => { const p = N.peer, l = p.connect(PRE + c, { reliable: true, metadata: { id: retour ? N.moi : 0, cle } }); if (!l) return ko(new Error('Connexion impossible')); const m = setTimeout(() => { try { l.close(); } catch (e) { } ko(new Error('Pas de réponse : vérifie le code et que ton ami a bien la partie ouverte')); }, 15000), er = e => { clearTimeout(m); p.off('error', er); ko(e); }; p.on('error', er);
-    l.on('data', d => { if (d.k === 'plein') return ko(new Error('Partie complète (4 joueurs)')); if (d.k === 'salut') { clearTimeout(m); p.off('error', er); N.moi = d.id; N.liens.set(0, l); if (N.flux) [PRE + c, ...d.pairs].forEach((x, i) => { const a = p.call(x, N.flux, { metadata: { id: d.id } }); a && entendre(a, i ? d.ids?.[i - 1] : 0); }); ok(d.id); } else { d.de ??= 0; N.surMsg(d); } }); l.on('close', () => { if (N.liens.get(0) === l && N.peer === p) revenir(); }); });
+  return new Promise((ok, ko) => { const p = N.peer, l = p.connect(PRE + c, { reliable: true, metadata: { id: retour ? N.moi : 0, cle } }); if (!l) return ko(new Error('Connexion impossible')); const m = setTimeout(() => { try { l.close(); } catch (e) { } ko(new Error('Pas de réponse : vérifie le code et que ton ami a bien la partie ouverte')); }, 15000), er = e => { if (e.type === 'peer-unavailable' && !String(e.message).includes(PRE + c)) return; clearTimeout(m); p.off('error', er); ko(e); }; p.on('error', er);
+    l.on('data', d => { if (d.k === 'plein') return ko(new Error('Partie complète')); if (d.k === 'exclu') { ko(new Error('L\'hôte t\'a retiré de ce groupe')); if (N.liens.get(0) === l) { N.liens.delete(0); N.surExclu?.(); } return; } if (d.k === 'salut') { clearTimeout(m); p.off('error', er); N.moi = d.id; N.liens.set(0, l); if (N.flux) [PRE + c, ...d.pairs].forEach((x, i) => { const a = p.call(x, N.flux, { metadata: { id: d.id } }); a && entendre(a, i ? d.ids?.[i - 1] : 0); }); ok(d.id); } else { d.de ??= 0; N.surMsg(d); } }); l.on('close', () => { if (N.liens.get(0) === l && N.peer === p) revenir(); }); });
 }
 let essai = 0; async function revenir() { if (essai) return; N.surDepart(0); for (essai = 1; essai < 26; essai++) { await new Promise(r => setTimeout(r, essai < 4 ? 900 : 3500)); try { if (N.peer.destroyed) { N.peer = new Peer(); await attendre(N.peer); appels(); } else if (N.peer.disconnected) N.peer.reconnect(); await lier(N.code, true); essai = 0; hote({ k: 'resync' }); return; } catch (e) { } } essai = 0; N.surPerdu(); }
 /** on quitte le groupe : liens, voix et numéro */
 export function quitterGroupe() { const l = [...N.liens.values()]; N.liens.clear(); essai = 0; for (const c of l) try { c.close(); } catch (e) { } for (const e of sons.values()) { debrancher(e); e.srcObject = null; } sons.clear(); try { N.peer?.destroy(); } catch (e) { } N.peer = null; N.hote = true; N.moi = 0; N.seul = true; N.code = ''; N.cles = {}; }
 export async function rejoindre(c) { const p = new Peer(); await attendre(p); N.peer = p; N.hote = false; N.seul = false; N.code = c; appels(); return lier(c); }
+/** l'hôte met quelqu'un dehors ; il ne peut pas revenir dans ce groupe */
+export function exclure(id) { const c = N.liens.get(id); if (!N.hote || !c) return; (N.bannis ||= new Set()).add(c.metadata?.cle); try { c.send({ k: 'exclu' }); } catch (e) { } setTimeout(() => { try { c.close(); } catch (e) { } }, 400); }
+/** mon micro : ouvert ou coupé pour tout le monde */
+export const micOuvert = v => { if (N.flux) for (const t of N.flux.getAudioTracks()) { if (v !== undefined) t.enabled = v; return t.enabled; } return null; };
 /** à tout le monde (relayé par l'hôte) */
 export function diffuser(m) { if (N.hote) { m.de = 0; for (const l of N.liens.values()) l.open && l.send(m); } else { m.r = 1; const l = N.liens.get(0); l?.open && l.send(m); } }
 /** à l'hôte seulement ; si on est l'hôte, traité sur place */
