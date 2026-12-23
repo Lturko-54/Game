@@ -1,0 +1,18 @@
+// Silverdread — sous-titres des sons importants : ce qu'on entend, et de quel côté
+import * as T from './lib/three.module.js';
+import { P, S, OPT, temps, panneau, Rendu } from './jeu.js';
+const NOM = { rug: 'Rugissement', hurlf: 'Hurlement', ecri: 'Cri de l\'Écorché', tcri: 'Hurlement de la Traqueuse', rcri: 'Cri du Recousu', erale: 'Râle', croa: 'Grincement de gorge', sanglot: 'Sanglots', ricane: 'Ricanement', clic: 'Il claque la langue', renif: 'Il renifle', gron: 'Grognement', souf: 'Respiration', soufd: 'Respiration, tout près', essouf: 'Elle s\'essouffle', pasl: 'Pas lourds', piston: 'Pas métalliques', ongle: 'Ongles sur le sol', racle: 'Une lame racle le sol', charge: 'Il se charge', bobine: 'Décharge électrique', foudre: 'Foudre', cotes: 'Des os s\'ouvrent', liane: 'Lianes', toc: 'On frappe à une porte', porte: 'Une porte', chute: 'Quelque chose tombe', verre: 'Du verre se brise', manege: 'Boîte à musique', neige: 'Une télé grésille', plainte: 'Une plainte', cri: 'Cri de zombie', boum: 'Explosion', gong: 'Gong', plaque: 'Une plaque s\'enfonce', bouton: 'Un bouton s\'enfonce' }, SEUL = { alarme: 'Alarme', cloche: 'Sonnerie', coupure: 'Coupure de courant', sonar: 'Sonar' };
+/* les sons de fond ne s'affichent que de près */
+const PRES = { souf: 9, soufd: 7, pasl: 13, piston: 13, ongle: 11, racle: 11, renif: 12, gron: 14, porte: 14, cri: 16 };
+const L = []; let el = null, p3 = null, sale = 0; const d = new T.Vector3(), f = new T.Vector3();
+/** appelé pour chaque son joué */
+export function entendu(n, p) {
+  if (!OPT.st) return; const t = p ? n === 'ongle' && p.y > P.tete.p.y + .45 ? 'Ongles au plafond' : NOM[n] : SEUL[n]; if (!t) return; let fl = '', loin = 0; if (p) { d.subVectors(p, P.tete.p); const D = d.length(); if (D > (PRES[n] || 26) || D < .5) return; f.set(0, 0, -1).applyQuaternion(P.tete.q).setY(0).normalize(); const av = d.x * f.x + d.z * f.z, dr = -d.x * f.z + d.z * f.x; fl = Math.abs(dr) > Math.abs(av) * .9 ? dr > 0 ? '►' : '◄' : av > 0 ? '▲' : '▼'; loin = D; }
+  const o = L.find(q => q.t === t); if (o) { if (o.fl !== fl) sale = 1; o.fl = fl; o.d = loin; o.v = temps + 2.2; return; } L.push({ t, fl, d: loin, v: temps + 2.2 }); if (L.length > 3) L.shift(); sale = 1;
+}
+const ligne = o => o.fl === '►' ? `${o.t} ►` : o.fl ? `${o.fl} ${o.t}` : o.t;
+export function majSousTitres() {
+  for (let i = L.length; i--;) if (L[i].v < temps) { L.splice(i, 1); sale = 1; } const xr = Rendu.xr.isPresenting; if (!OPT.st && L.length) { L.length = 0; sale = 1; }
+  if (sale) { sale = 0; if (!el) { el = document.createElement('div'); el.id = 'st'; el.setAttribute('aria-live', 'polite'); el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:7%;z-index:6;pointer-events:none;text-align:center;font:600 16px system-ui,sans-serif;color:#ffe2b0;text-shadow:0 1px 3px #000,0 0 6px #000'; document.body.append(el); } el.replaceChildren(...L.map(o => { const q = document.createElement('div'); q.textContent = ligne(o); return q; })); if (xr) { if (!p3) { p3 = panneau(768, 192, .62); p3.m.renderOrder = 58; S.add(p3.m); } const x = p3.x; x.clearRect(0, 0, 768, 192); x.textAlign = 'center'; x.font = '600 38px system-ui,sans-serif'; L.forEach((o, i) => { const w = x.measureText(ligne(o)).width + 44; x.fillStyle = 'rgba(8,10,10,.62)'; x.beginPath(); x.roundRect(384 - w / 2, 4 + i * 62, w, 56, 16); x.fill(); x.fillStyle = '#ffe2b0'; x.fillText(ligne(o), 384, 45 + i * 62); }); p3.t.needsUpdate = true; } }
+  if (el) el.hidden = xr || !L.length; if (p3) { p3.m.visible = xr && L.length > 0; if (p3.m.visible) { p3.m.position.set(0, -.44, -1.25).applyQuaternion(P.tete.q).add(P.tete.p); p3.m.lookAt(P.tete.p); } }
+}
