@@ -1,0 +1,35 @@
+// Hard Monkey — progression de l'histoire : chapitres finis, point de reprise, code à noter ; tout reste dans l'appareil, et chacun garde la sienne
+import { bitsSucces, rendreSucces } from './succes.js';
+/** [phase, titre] ; les chapitres 7 à 12 (acte 2) s'ajouteront à la suite */
+export const CHAP = [null, ['salon1', 'Chez toi'], ['labo', 'Le laboratoire'], ['j1', 'La canopée'], ['j2', 'Le temple'], ['siege', 'Le siège'], ['boss', 'Morvan']], NC = CHAP.length - 1;
+const CLE = 'hm-histoire'; let S = { f: {}, i: {}, r: null, h: { m: 0, vm: 0, vs: 0, el: 0 } };
+try { const o = JSON.parse(localStorage.getItem(CLE) || '{}'); S = { ...S, ...o, h: { ...S.h, ...o.h } }; } catch (e) { }
+const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { } };
+export const numero = ph => ph === 'portail1' ? 1 : ph === 'fin' ? NC + 1 : Math.max(0, CHAP.findIndex(c => c && c[0] === ph));
+/** chapitres finis, un bit par chapitre : c'est ce que l'hôte montre aux autres */
+export const bits = () => Object.keys(S.f).reduce((a, n) => a | 1 << n - 1, 0);
+export const finiDe = (b, n) => !!(b >> n - 1 & 1), prochainDe = b => { for (let n = 1; n <= NC; n++) if (!finiDe(b, n)) return n; return 0; };
+/** finis : à rejouer librement ; le suivant : ouvert ; les autres : verrouillés */
+export const libreDe = (b, n) => finiDe(b, n) || n === prochainDe(b);
+export const infos = n => S.f[n] || null;
+/** chapitre terminé : la meilleure difficulté et le meilleur temps restent ; vrai la première fois */
+export function terminer(n, d, t) { if (n < 1 || n > NC) return false; const a = S.f[n], neuf = !a; S.f[n] = { d: Math.max(d, a?.d ?? 0), t: t > 5 ? Math.min(t, a?.t || 1e9) : a?.t || 0 }; if (S.r?.c === n) S.r = null; garder(); return neuf; }
+/** début d'un chapitre : on retient l'équipement, pour pouvoir le reprendre ou le rejouer */
+export function commencer(n, inv) { if (n < 1 || n > NC) return; if (inv) S.i[n] = inv; if (n === prochainDe(bits())) S.r = { c: n, s: inv || S.r?.c === n && S.r.s || null }; garder(); }
+/** avancée au milieu du chapitre en cours : pièces de radio, portes du laboratoire… */
+export function pointer(n, o) { if (S.r?.c !== n) return; Object.assign(S.r, o); garder(); }
+const DEF = { 2: [250, []], 3: [600, ['pied', 'pompe']], 4: [900, ['pompe', 'hache', 'grenade']], 5: [1300, ['pompe', 'hache', 'grenade', 'carabine']], 6: [1700, ['pompe', 'katana', 'grenade', 'carabine']] };
+/** de quoi repartir au chapitre n : ce que tu avais, sinon un équipement correct */
+export function reprise(n) { const r = S.r?.c === n ? S.r : null, d = DEF[n]; return { s: r?.s || S.i[n] || (d ? { p: d[0], s: ['machette', 'pistolet', ...d[1]] } : null), lab: r?.lab, pi: r?.pi }; }
+/** La Chasse : manches jouées, victoires de chaque côté, joueurs éliminés */
+export function compter(o) { for (const k in o) S.h[k] = (S.h[k] || 0) + o[k]; garder(); }
+export const chasses = () => S.h;
+/* ================= le code : 3 bits de version, 12 de chapitres, 24 de difficultés, 28 de succès, 8 de contrôle ================= */
+const AL = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', controle = b => { let c = 0x5a; for (let i = 0; i < b.length; i += 5) c = (c * 31 + parseInt(b.slice(i, i + 5).padEnd(5, '0'), 2) * 7 + 13) & 255; return c; }, bin = (v, n) => (v >>> 0).toString(2).padStart(n, '0').slice(-n);
+const MASQUE = '101100111010010110001101011100101001101110010110100011010111'.padEnd(75, '10');
+export function codeSauve() { let b = '001' + bin(bits(), 12); for (let n = 1; n <= 12; n++) b += bin(S.f[n]?.d || 0, 2); b += bin(bitsSucces(), 28); b += bin(controle(b), 8); b = [...b].map((x, i) => +x ^ +MASQUE[i]).join(''); let s = ''; for (let i = 0; i < 75; i += 5) s += AL[parseInt(b.slice(i, i + 5), 2)]; return s.replace(/(.{5})(?=.)/g, '$1-'); }
+/** ajoute ce que dit le code à ce qui est déjà gagné ; ne retire jamais rien. Renvoie le nombre de chapitres finis, ou -1 si le code est faux */
+export function lireCode(t) {
+  const s = String(t).toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, ''); if (s.length !== 15 || [...s].some(c => !AL.includes(c))) return -1; let b = [...s].map(c => bin(AL.indexOf(c), 5)).join(''); b = [...b].map((x, i) => +x ^ +MASQUE[i]).join('');
+  if (b.slice(0, 3) !== '001' || parseInt(b.slice(67), 2) !== controle(b.slice(0, 67))) return -1; const f = parseInt(b.slice(3, 15), 2); for (let n = 1; n <= NC; n++) if (finiDe(f, n)) { const d = parseInt(b.slice(13 + n * 2, 15 + n * 2), 2), a = S.f[n]; S.f[n] = { d: Math.max(d, a?.d ?? 0), t: a?.t || 0 }; } if (S.r && finiDe(bits(), S.r.c)) S.r = null; garder(); rendreSucces(parseInt(b.slice(39, 67), 2)); return Object.keys(S.f).length;
+}

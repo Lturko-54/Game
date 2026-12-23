@@ -1,4 +1,4 @@
-// Silverdread — DARKMONKEY, le gorille aveugle : il ne voit rien, il écoute. L'hôte pense, chacun dessine.
+// Hard Monkey — DARKMONKEY, le gorille aveugle : il ne voit rien, il écoute. L'hôte pense, chacun dessine.
 import * as T from './lib/three.module.js';
 import { distance, normale, rayon } from './monde.js';
 import { nav, caseDe, centre, Route, droit, hasardPres } from './nav.js';

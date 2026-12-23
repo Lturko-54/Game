@@ -1,4 +1,4 @@
-// Silverdread — corps en mouvement : démarches capturées sur acteurs, chutes physiques, membres qui pendent
+// Hard Monkey — corps en mouvement : démarches capturées sur acteurs, chutes physiques, membres qui pendent
 import * as T from './lib/three.module.js';
 import { donnees, desc } from './charge.js';
 import { ZV, ZDEC, PLAN, PAR, ORDRE, BITS, AUDELA, NO } from './chair.js';

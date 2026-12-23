@@ -1,4 +1,4 @@
-// Silverdread — succès, défi du jour, titres et accessoires : gardés dans l'appareil, aucun avantage en jeu
+// Hard Monkey — succès, défi du jour, titres et accessoires : gardés dans l'appareil, aucun avantage en jeu
 const L = [
   ['sortie', 'Dehors !', 'S\'échapper d\'une chasse', 1], ['quatre', 'Tour des cartes', 'S\'échapper des quatre cartes', 4], ['fantome', 'Fantôme', 'S\'échapper sans déclencher de poursuite', 1], ['souffle', 'Au dernier souffle', 'Sortir à moins de 3 secondes', 1],
   ['cauchemar', 'Cauchemar', 'S\'échapper en Cauchemar', 1], ['anguille', 'Anguille', 'Se libérer 5 fois des mains d\'un monstre', 5], ['magicien', 'Magicien', 'Lancer 15 leurres', 15], ['insolent', 'Insolent', 'Doigt d\'honneur à DARKMONKEY, puis sortir vivant', 1],
@@ -16,9 +16,11 @@ const DEFI = [
   { t: 'Finir une vague de Survie sans une égratignure', but: 1, q: e => e === 'intouchable' }, { t: 'S\'échapper du grand laboratoire', but: 1, q: (e, c) => e === 'sortie' && c.niveau === 'complexe' }, { t: 'Se libérer 2 fois des mains d\'un monstre', but: 2, q: e => e === 'anguille' }, { t: 'S\'échapper de la forêt', but: 1, q: (e, c) => e === 'sortie' && c.niveau === 'arene' }
 ];
 const jour = (d = new Date()) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), hier = () => { const d = new Date(); d.setDate(d.getDate() - 1); return jour(d); };
-let E = { n: {}, c: {}, d: { j: 0, n: 0, ok: 0 }, s: 0, sj: 0 }; try { E = Object.assign(E, JSON.parse(localStorage.getItem('silverdread-succes') || '{}')); } catch (e) { }
-let sale = 0, sur = () => { }; const garder = () => { sale = 0; try { localStorage.setItem('silverdread-succes', JSON.stringify(E)); } catch (e) { } };
+let E = { n: {}, c: {}, d: { j: 0, n: 0, ok: 0 }, s: 0, sj: 0 }; try { E = Object.assign(E, JSON.parse(localStorage.getItem('hm-succes') || localStorage.getItem('silverdread-succes') || '{}')); } catch (e) { }
+let sale = 0, sur = () => { }; const garder = () => { sale = 0; try { localStorage.setItem('hm-succes', JSON.stringify(E)); } catch (e) { } };
 export const fait = id => { const s = SUC.find(q => q.id === id); return !!s && (E.n[id] || 0) >= s.but; };
+/** pour le code de sauvegarde : un bit par succès gagné */
+export const bitsSucces = () => SUC.reduce((a, s, i) => a + (fait(s.id) ? 2 ** i : 0), 0), rendreSucces = b => { SUC.forEach((s, i) => { if (Math.floor(b / 2 ** i) % 2) E.n[s.id] = s.but; }); garder(); };
 export const total = () => SUC.reduce((a, s) => a + (fait(s.id) ? 1 : 0), 0);
 export const titres = () => ['', ...SUC.filter(s => fait(s.id)).map(s => s.id)];
 export const nomTitre = id => SUC.find(s => s.id === id)?.n || '';

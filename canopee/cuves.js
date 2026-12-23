@@ -1,4 +1,4 @@
-// Silverdread — les cuves du laboratoire : liquide qui luit, bulles, et ce qui flotte dedans
+// Hard Monkey — les cuves du laboratoire : liquide qui luit, bulles, et ce qui flotte dedans
 import * as T from './lib/three.module.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 /** corps recroquevillé, fait de volumes simples : on n'en voit que l'ombre */

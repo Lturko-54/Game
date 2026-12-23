@@ -1,4 +1,4 @@
-// Silverdread — la forêt vivante : couronnes, racines, lichens, champignons qui luisent, brume, rayons de lune, lucioles, feuilles qui tombent
+// Hard Monkey — la forêt vivante : couronnes, racines, lichens, champignons qui luisent, brume, rayons de lune, lucioles, feuilles qui tombent
 // Tout ici est décoratif : aucune collision, et son propre hasard, pour ne pas déplacer les branches où l'on grimpe.
 import * as T from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';

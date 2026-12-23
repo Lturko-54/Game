@@ -1,4 +1,4 @@
-// Silverdread — la clairière aux grands arbres : terrain de grimpe pour la chasse
+// Hard Monkey — la clairière aux grands arbres : terrain de grimpe pour la chasse
 import * as T from './lib/three.module.js';
 import { atelier, boite, cyl, capsule, boule, aller, solA, tube, vegetal, faireCiel, dens, LEGER, entre, alea, bruit } from './monde.js';
 import { couronne, racines, lueurs, parois, airForet, semence } from './foret.js';

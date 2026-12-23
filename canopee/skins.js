@@ -1,4 +1,4 @@
-// Silverdread — les personnages : pelages, combinaisons et accessoires, tous à nous
+// Hard Monkey — les personnages : pelages, combinaisons et accessoires, tous à nous
 import * as T from './lib/three.module.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), C = c => new T.Color(c), M4 = () => new T.Matrix4(), PI = Math.PI;
 /* poil, poil2 : pelage et zones claires ; motif : 1 poitrail et épaules, 2 mousse, 3 combinaison, 4 squelette qui luit, 5 bras droit mécanique ; peau : visage et mains ; long : longueur du pelage */

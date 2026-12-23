@@ -1,4 +1,4 @@
-// Silverdread — zombies et singes en peau continue, démembrables ; armes
+// Hard Monkey — zombies et singes en peau continue, démembrables ; armes
 import * as T from './lib/three.module.js';
 import { peau, objet, monter, tex } from './charge.js';
 import { appui, lieu } from './monde.js';

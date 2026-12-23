@@ -1,4 +1,4 @@
-// Silverdread — l'oreille : la parole est comprise dans l'appareil (Vosk, français), rien n'est enregistré ni envoyé sur internet
+// Hard Monkey — l'oreille : la parole est comprise dans l'appareil (Vosk, français), rien n'est enregistré ni envoyé sur internet
 export const O = { e: 'non', sur: null, parle: 0, n: 0 };
 const BASE = new URL('./', import.meta.url).href;
 const WK = `registerProcessor('oreille',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1600);this.i=0}process(I){const x=I[0][0];if(x)for(let k=0;k<x.length;k++){this.b[this.i++]=x[k];if(this.i===1600){this.port.postMessage(this.b);this.b=new Float32Array(1600);this.i=0}}return true}})`;

@@ -1,4 +1,4 @@
-// Silverdread — ce qui arrive sans prévenir : pannes, coups aux portes, télé qui s'allume, choses qui tombent
+// Hard Monkey — ce qui arrive sans prévenir : pannes, coups aux portes, télé qui s'allume, choses qui tombent
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { panne, NIVEAUX } from './niveau.js';

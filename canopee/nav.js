@@ -1,4 +1,4 @@
-// Silverdread — par où passe le monstre : sols, murs, plafonds et conduits, en cases d'un demi-mètre
+// Hard Monkey — par où passe le monstre : sols, murs, plafonds et conduits, en cases d'un demi-mètre
 import * as T from './lib/three.module.js';
 import { aller, lieu, distance, normale, rayon } from './monde.js';
 const C = .5, NAV = {}, B = new URL('mod/', import.meta.url).href;

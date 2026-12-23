@@ -1,4 +1,4 @@
-// Silverdread — le laboratoire : huit salles, quatre énigmes
+// Hard Monkey — le laboratoire : huit salles, quatre énigmes
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { combler } from './limites.js';

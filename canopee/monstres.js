@@ -1,4 +1,4 @@
-// Silverdread — les monstres à deux jambes : l'Écorché, la Traqueuse, le Recousu. Vrais mouvements d'acteurs, chair qui pend, membres guidés.
+// Hard Monkey — les monstres à deux jambes : l'Écorché, la Traqueuse, le Recousu. Vrais mouvements d'acteurs, chair qui pend, membres guidés.
 import * as T from './lib/three.module.js';
 import { tex, donnees, desc } from './charge.js';
 import { appui, rayon, distance } from './monde.js';
@@ -9,9 +9,9 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Qn = () => new T.Quat
 export const MPAR = { couloirs: 'ecorche', ecole: 'traqueuse', arene: 'gorille', complexe: 'recousu' };
 export const MONSTRES = {
   gorille: { nom: 'DARKMONKEY', t: 'Aveugle, il entend tout. Il dévore.', debut: 'DARKMONKEY est aveugle, mais il entend tout. Doucement.' },
-  ecorche: { nom: 'L\'Écorché', t: 'Ses côtes s\'ouvrent, ses lianes attrapent de loin.', debut: 'L\'Écorché te voit et t\'entend. Quand ses côtes s\'ouvrent, écarte-toi !', h: 2.05 },
-  traqueuse: { nom: 'La Traqueuse', t: 'Elle rampe au plafond et se laisse tomber.', debut: 'La Traqueuse rampe au plafond : lève les yeux ! Quand elle hurle, mets un mur entre vous.', h: 1.9, s: 1.16 },
-  recousu: { nom: 'Le Recousu', t: 'Il paralyse, puis gobe la tête d\'un coup.', debut: 'Le Recousu est lent, mais il paralyse, puis il gobe la tête d\'un coup. Quand il se charge, sors de sa vue !', h: 2.05 }
+  ecorche: { nom: 'BLOODVINE', t: 'Ses côtes s\'ouvrent, ses lianes attrapent de loin.', debut: 'BLOODVINE te voit et t\'entend. Quand ses côtes s\'ouvrent, écarte-toi !', h: 2.05 },
+  traqueuse: { nom: 'NIGHTMISS', t: 'Elle rampe au plafond et se laisse tomber.', debut: 'NIGHTMISS rampe au plafond : lève les yeux ! Quand elle hurle, mets un mur entre vous.', h: 1.9, s: 1.16 },
+  recousu: { nom: 'IRONSTITCH', t: 'Il paralyse, puis gobe la tête d\'un coup.', debut: 'IRONSTITCH est lent, mais il paralyse, puis il gobe la tête d\'un coup. Quand il se charge, sors de sa vue !', h: 2.05 }
 };
 const MOD = {}, X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), a0 = V(), b0 = V(), c0 = V(), d0 = V(), M1 = new T.Matrix4(), M2 = new T.Matrix4(), q0 = Qn(), q1 = Qn(), q2 = Qn(), q3 = Qn();
 const rot = (x, y, z, a) => Qn().setFromAxisAngle(a0.set(x, y, z), a), Rx = a => rot(1, 0, 0, a), Ry = a => rot(0, 1, 0, a), Rz = a => rot(0, 0, 1, a);

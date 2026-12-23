@@ -1,4 +1,4 @@
-// Silverdread — la peau des monstres : chair mouillée, os, sang ; lumière du niveau, néons, lampes de poche, reflets du plafond
+// Hard Monkey — la peau des monstres : chair mouillée, os, sang ; lumière du niveau, néons, lampes de poche, reflets du plafond
 import * as T from './lib/three.module.js';
 import { LUM, NIVEAUX } from './niveau.js';
 import { rayon } from './monde.js';

@@ -1,4 +1,4 @@
-// Silverdread — ce que pensent l'Écorché, la Traqueuse et le Recousu : ils voient, ils entendent, ils préviennent avant de frapper. L'hôte pense.
+// Hard Monkey — ce que pensent l'Écorché, la Traqueuse et le Recousu : ils voient, ils entendent, ils préviennent avant de frapper. L'hôte pense.
 import * as T from './lib/three.module.js';
 import { rayon, normale } from './monde.js';
 import { nav, caseDe, centre, Route, droit, hasardPres } from './nav.js';

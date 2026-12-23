@@ -1,4 +1,4 @@
-// Silverdread — Survie : les vagues spéciales (nuit, brume, horde, ruée, grimpeurs, or) et le Colosse toutes les cinq vagues
+// Hard Monkey — Survie : les vagues spéciales (nuit, brume, horde, ruée, grimpeurs, or) et le Colosse toutes les cinq vagues
 const VAG = {
   horde: { n: 'LA HORDE', t: 'Ils sont fragiles, mais très nombreux', nb: 1.6, type: () => Math.random() < .85 ? 'marcheur' : 'coureur', pv: .5 },
   ruee: { n: 'LA RUÉE', t: 'Tous des coureurs', nb: .8, type: () => 'coureur' },

@@ -1,6 +1,6 @@
-// Silverdread — les serveurs publics, sans serveur central : le premier hôte public d'une langue tient l'annuaire ; s'il part, un autre prend sa place
+// Hard Monkey — les serveurs publics, sans serveur central : le premier hôte public d'une langue tient l'annuaire ; s'il part, un autre prend sa place
 import { N } from './reseau.js';
-const PRE = 'silverdread-liste-1-', CASES = ['a', 'b'], VIE = 15000;
+const PRE = 'hardmonkey-liste-1-', CASES = ['a', 'b'], VIE = 15000;
 export const LANGUES = [['fr', 'Français'], ['en', 'English'], ['xx', 'Autres langues']];
 const A = { l: null, info: null, peer: null, lien: null, reg: new Map(), t: 0, ok: 0, occupe: 0, n: 0 }; let horloge = 0;
 const texte = (s, n) => String(s ?? '').replace(/[^\p{L}\p{N} .,'·:!?()-]/gu, '').slice(0, n), attente = ms => new Promise(r => setTimeout(r, ms));

@@ -1,4 +1,4 @@
-// Silverdread — l'hélicoptère de sauvetage : coque galbée, cabine ouverte, rotors
+// Hard Monkey — l'hélicoptère de sauvetage : coque galbée, cabine ouverte, rotors
 import * as T from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 const V = (x, y, z) => new T.Vector3(x, y, z);

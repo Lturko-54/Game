@@ -1,4 +1,4 @@
-// Silverdread — la grande salle au bout du tunnel : parcours chronométré, mannequins d'entraînement, armes, tableau du groupe
+// Hard Monkey — la grande salle au bout du tunnel : parcours chronométré, mannequins d'entraînement, armes, tableau du groupe
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { N, hote } from './reseau.js';

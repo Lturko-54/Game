@@ -1,4 +1,4 @@
-// Silverdread — le gorille aveugle : un corps à vingt os, posé par ses points d'appui
+// Hard Monkey — le gorille aveugle : un corps à vingt os, posé par ses points d'appui
 import * as T from './lib/three.module.js';
 import { tex, donnees, desc } from './charge.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp;

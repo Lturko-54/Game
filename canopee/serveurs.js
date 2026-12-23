@@ -1,4 +1,4 @@
-// Silverdread — le panneau des serveurs publics, sur le mur de droite de la planque
+// Hard Monkey — le panneau des serveurs publics, sur le mur de droite de la planque
 import * as Son from './son.js';
 import * as T from './lib/three.module.js';
 import { N } from './reseau.js';

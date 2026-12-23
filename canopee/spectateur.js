@@ -1,4 +1,4 @@
-// Silverdread — spectateur : plus de vies, ou déjà sorti, on regarde les autres et on passe de l'un à l'autre
+// Hard Monkey — spectateur : plus de vies, ou déjà sorti, on regarde les autres et on passe de l'un à l'autre
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { rayon, pousser } from './monde.js';

@@ -1,4 +1,4 @@
-// Silverdread — l'esprit de DARKMONKEY : il comprend ce qu'on lui dit, choisit une réponse et change de comportement. L'hôte pense.
+// Hard Monkey — l'esprit de DARKMONKEY : il comprend ce qu'on lui dit, choisit une réponse et change de comportement. L'hôte pense.
 const al = l => l[Math.random() * l.length | 0];
 /** minuscules, sans accents, et les confusions habituelles de la reconnaissance */
 export function nettoyer(t) {
@@ -18,7 +18,7 @@ const IDEES = [
 const TU = / (tu|toi|te|t es|t as) /;
 export function comprendre(t) { const n = nettoyer(t), appel = APPEL.test(n), f = IDEES.find(([, r]) => r.test(n)); return { n, appel, i: f?.[0] || null, tu: TU.test(n) }; }
 /** humeur et mémoire, gardées d'une partie à l'autre chez l'hôte */
-let ME = null; const mem = () => { if (!ME) try { ME = JSON.parse(localStorage.getItem('silverdread-memoire') || '{}'); } catch (e) { ME = {}; } return ME; }, garder = () => { try { localStorage.setItem('silverdread-memoire', JSON.stringify(ME)); } catch (e) { } };
+let ME = null; const mem = () => { if (!ME) try { ME = JSON.parse(localStorage.getItem('hm-memoire') || localStorage.getItem('silverdread-memoire') || '{}'); } catch (e) { ME = {}; } return ME; }, garder = () => { try { localStorage.setItem('hm-memoire', JSON.stringify(ME)); } catch (e) { } };
 export const C = { t: 0, dit: '', recent: [], conv: {}, hum: 0, grace: {}, furie: null, prefere: null, relance: 0 };
 export function manche() { C.t = 0; C.conv = {}; C.hum = 0; C.grace = {}; C.furie = null; C.prefere = null; C.recent = []; C.relance = 0; C.libre = 0; C.rode = 25; C.arr = 0; }
 export function noter(k, id) { const m = mem(); m[k] = (m[k] || 0) + 1; garder(); }

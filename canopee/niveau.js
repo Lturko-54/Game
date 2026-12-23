@@ -1,4 +1,4 @@
-// Silverdread — niveaux intérieurs : géométrie, objets et lumière précalculés hors du jeu
+// Hard Monkey — niveaux intérieurs : géométrie, objets et lumière précalculés hors du jeu
 import * as T from './lib/three.module.js';
 import { tex, objet, donnees, desc, suivi } from './charge.js';
 import { aller, lieu, boite, cyl, ouvrirLieu } from './monde.js';
