@@ -1,7 +1,7 @@
 // Hard Monkey — succès, défi du jour, titres et accessoires : gardés dans l'appareil, aucun avantage en jeu
 const L = [
   ['sortie', 'Dehors !', 'S\'échapper d\'une chasse', 1], ['quatre', 'Tour des cartes', 'S\'échapper des quatre cartes', 4], ['fantome', 'Fantôme', 'S\'échapper sans déclencher de poursuite', 1], ['souffle', 'Au dernier souffle', 'Sortir à moins de 3 secondes', 1],
-  ['cauchemar', 'Cauchemar', 'S\'échapper en Cauchemar', 1], ['anguille', 'Anguille', 'Se libérer 5 fois des mains d\'un monstre', 5], ['magicien', 'Magicien', 'Lancer 15 leurres', 15], ['insolent', 'Insolent', 'Doigt d\'honneur à DARKMONKEY, puis sortir vivant', 1],
+  ['cauchemar', 'Cauchemar', 'S\'échapper en Cauchemar', 1], ['anguille', 'Anguille', 'Se libérer 5 fois des mains d\'un monstre', 5], ['magicien', 'Magicien', 'Lancer 15 leurres', 15], ['insolent', 'Insolent', 'Doigt d\'honneur à un monstre, puis sortir vivant', 1],
   ['baratineur', 'Baratineur', 'Obtenir sa pitié en le suppliant', 1], ['secouriste', 'Secouriste', 'Relever 3 amis', 3], ['patient0', 'Patient zéro', 'Contaminer 5 joueurs', 5], ['survivant', 'Survivant', 'Tenir jusqu\'au bout en Contagion', 1],
   ['predateur', 'Prédateur', 'Attraper 10 joueurs en DARKMONKEY', 10], ['labo', 'Évadé', 'Sortir du laboratoire de l\'histoire', 1], ['morvan', 'Adieu docteur', 'Vaincre Morvan', 1], ['histoire', 'Bon vol', 'Finir l\'histoire', 1],
   ['boucher', 'Boucher', 'Couper 100 membres', 100], ['exterminateur', 'Exterminateur', 'Abattre 500 zombies', 500], ['tete', 'Entre les deux yeux', '50 zombies tués à la tête', 50], ['colosse', 'Colossal', 'Abattre un Colosse en Survie', 1],

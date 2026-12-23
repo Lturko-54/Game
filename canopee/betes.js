@@ -80,3 +80,7 @@ export function penserBete(dt, J, saisir) {
   B.v = B.vit; B.u.copy(UP);
 }
 export const manger = () => etat('mange');
+/** on a dit le nom qui le touche : il se fige un instant, et perd sa proie de vue */
+export function troubler() { if (!['rode', 'ecoute', 'enquete', 'fouille', 'chasse', 'fatigue', 'tend'].includes(B.et) || B.tb || !N) return false; B.cible = null; B.dern = null; B.l = []; B.r = null; for (const k in B.voit) B.voit[k] = 0; etat('sonne'); return true; }
+/** on lui a désigné quelqu'un d'autre */
+export const viser = id => { B.cible = id; };
