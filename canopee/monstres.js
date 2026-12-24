@@ -13,6 +13,8 @@ export const MONSTRES = {
   traqueuse: { nom: 'MORDÉLIA', t: 'Elle rampe au plafond et se laisse tomber.', debut: 'MORDÉLIA rampe au plafond : lève les yeux ! Quand elle hurle, mets un mur entre vous.', h: 1.9, s: 1.16 },
   recousu: { nom: 'FERROX', t: 'Il paralyse, puis gobe la tête d\'un coup.', debut: 'FERROX est lent, mais il paralyse, puis il gobe la tête d\'un coup. Quand il se charge, sors de sa vue !', h: 2.05 }
 };
+/** ce que les coupes ont besoin de savoir du corps */
+export const donneesBete = k => MOD[k];
 const MOD = {}, X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), a0 = V(), b0 = V(), c0 = V(), d0 = V(), M1 = new T.Matrix4(), M2 = new T.Matrix4(), q0 = Qn(), q1 = Qn(), q2 = Qn(), q3 = Qn();
 const rot = (x, y, z, a) => Qn().setFromAxisAngle(a0.set(x, y, z), a), Rx = a => rot(1, 0, 0, a), Ry = a => rot(0, 1, 0, a), Rz = a => rot(0, 0, 1, a);
 /** os suivis par les mouvements d'acteurs (numéros des zombies) */
@@ -59,6 +61,9 @@ export class Bete {
     this.LJ = (J('cuisseG').distanceTo(J('tibiaG')) + J('tibiaG').distanceTo(J('piedG'))) * this.s; this.hc = J('piedG').y; this.init?.();
   }
   cacher() { this.m.visible = this.om.visible = false; this.fx?.cacher(); this.hal?.cacher(); this.neuf = 1; this.tf = null; this.ecl.prem = 1; }
+  /** une peau qui s'ouvre et se coupe, ou la peau d'origine */
+  coupable(v) { for (const m of [this.m.material].flat()) { if (!!m.defines?.COUPE === !!v) continue; m.defines = { ...m.defines }; if (v) m.defines.COUPE = 1; else delete m.defines.COUPE; m.needsUpdate = true; } }
+  get C() { return [this.m.material].flat()[0].defines?.COUPE ? this.U : null; }
   /** le haut du corps rejoint u ; revenu à plat sur un sol, on retrouve le repère du monde */
   orienter(p, u, dt) {
     let T_ = this.tf; if (!T_) { if (u.y > .996) return; T_ = this.tf = new Paroi(); } const h = V(0, 1, 0).applyQuaternion(T_.R), an = h.angleTo(u);
@@ -106,9 +111,10 @@ export class Bete {
     if (!this.neuf && this.g.distanceTo(a0.set(p.x, sol, p.z)) > 2.5) this.neuf = 1; const av = this.g.clone(); if (this.neuf) { this.g.set(p.x, sol, p.z); this.v.set(0, 0, 0); this.y = Math.atan2(-f.x, -f.z); av.copy(this.g); } else { const k = 1 - Math.exp(-dt * 13); this.g.x += (p.x - this.g.x) * k; this.g.z += (p.z - this.g.z) * k; this.g.y += clamp(sol - this.g.y, -.6, .6) * (1 - Math.exp(-dt * 9)); }
     const mv = V().subVectors(this.g, av).setY(0).divideScalar(dt); if (mv.length() > 10) mv.setLength(10); this.v.lerp(mv, 1 - Math.exp(-dt * 9)); const v = this.v.length(), y0 = this.y; { let d = Math.atan2(-f.x, -f.z) - this.y; d = Math.atan2(Math.sin(d), Math.cos(d)); this.y += d * (1 - Math.exp(-dt * 7)); } this.vy = this.va('vy', clamp((this.y - y0) / dt, -4, 4), 6, dt);
     this.F = V(-Math.sin(this.y), 0, -Math.cos(this.y)); this.Dr = V(Math.cos(this.y), 0, -Math.sin(this.y)); this.B = Ry(this.y); this.vit = v; this.pose(e, dt, t, v, o); if (!o.prise) this.murs(dt); const g_ = (this.gW ||= V()).copy(this.g); this.yW = this.y; if (TF) { for (const n of this.o.os) { TF.m(this.P[n]); this.Q[n].premultiply(TF.R); } TF.m(g_); }
-    for (let i = 0; i < this.os.length; i++) { const n = this.o.os[i], k = this.ech?.[n] ?? 1; this.os[i].matrixWorld.compose(this.P[n], this.Q[n], c0.set(s * k, s * k, s * k)); }
+    if (this.apres) this.apres(dt); this.ecrire();
     this.gv += (this.gueule - this.gv) * Math.min(1, dt * 12); this.tetePos.copy(this.P.tete).addScaledVector(TF ? w0.copy(TF.b).negate() : Y, .12); if (this.bo) this.bouche.copy(this.bo); else this.bouche.copy(this.P.machoire).addScaledVector(V(0, 0, -1).applyQuaternion(this.Q.tete), .12); this.neuf = 0; this.m.visible = this.om.visible = true; this.om.position.copy(g_); if (TF) { this.om.position.addScaledVector(TF.b, -.012); this.om.quaternion.copy(TF.R); } else { this.om.position.y += .012; this.om.quaternion.identity(); } this.om.scale.set(1.5, 1, 1.5); TF = null; PES.set(0, -1, 0);
   }
+  ecrire() { const s = this.s; for (let i = 0; i < this.os.length; i++) { const n = this.o.os[i], k = this.ech?.[n] ?? 1; this.os[i].matrixWorld.compose(this.P[n], this.Q[n], c0.set(s * k, s * k, s * k)); } }
   /** corps entier depuis un mouvement d'acteur : bassin, dos, tête, jambes au sol ; pen : penché en plus ; acc : genoux pliés en plus */
   corps(nom, v, dt, { pen = 0, acc = 0, bras = 0, tor = 0, lent } = {}) {
     const s = this.s, B = this.B, p0 = this.jouer(nom, v, dt, lent), Q = this.Q, F_ = this.QF, sway = V(-p0.x, 0, -p0.z).multiplyScalar(this.LJ).applyQuaternion(B); this.P.bassin.copy(this.g).add(sway).addScaledVector(Y, (p0.y * this.LJ + this.hc * s) - acc).addScaledVector(this.F, -pen * .16);
@@ -152,9 +158,22 @@ export class Bete {
       Q[m].multiplyQuaternions(Q[av], rm); for (const o in rel) Q[o].multiplyQuaternions(Q[m], rel[o]); if (NO['doigts' + d + c] !== undefined) { this.bout('doigts' + d + c, m); if (NO[bt] !== undefined) this.bout(bt, 'doigts' + d + c); if (NO['pouce' + d + c] !== undefined) this.bout('pouce' + d + c, m); }
     }
   }
-  pose(e, dt, t, v, o) { POSES[this.k](this, e, dt, t, v, o); }
+  pose(e, dt, t, v, o) { if (this.rampe) ramper(this, e, dt, t, v, o); else POSES[this.k](this, e, dt, t, v, o); }
 }
 /** point autour de l'épaule : dehors, bas, devant, en longueurs de bras */
+/** une jambe en moins : il se traîne sur les bras, le ventre au sol, et continue d'avancer */
+function ramper(g, e, dt, t, v, o) {
+  const s = g.s, B = g.B, Q = g.Q, pr = o.prise, ph = g.rph = ((g.rph || 0) + dt * (.35 + v * .95)) % 1, H = .30 + .02 * Math.sin(t * 1.7) + (pr ? .16 : 0), os = (n, a, y, z, par) => { Q[n].copy(B).multiply(Ry(y)).multiply(Rx(-a)).multiply(Rz(z)); if (par) g.bout(n, par); }, w = ph * 6.283, tw = .16 * Math.sin(w) * Math.min(1, v);
+  g.P.bassin.copy(g.g).addScaledVector(Y, H * s).addScaledVector(g.F, -.42 * s); os('bassin', 1.42, -tw * .6, tw * .5); os('dos', 1.36, tw * .4, 0, 'bassin'); os('torse', 1.12 - (pr ? .3 : 0) + .04 * Math.sin(w * 2), tw, -tw * .4, 'dos'); os('cou', .55, tw * .5, 0, 'torse'); g.bout('tete', 'cou'); g.regarder(o.regard, .85, dt, { ht: .25, tan: 1.0, inc: .12 * Math.sin(t * .9) }); g.machoire(.05 + g.gv * .6);
+  if (g.o.NO.cageG !== undefined) for (const c of ['G', 'D']) g.suit('cage' + c, 'torse'); for (const n of ['coeur', 'bobineG', 'bobineD', 'lHG0', 'lHG1', 'lHG2', 'lHD0', 'lHD1', 'lHD2', 'lBG0', 'lBG1', 'lBG2', 'lBD0', 'lBD1', 'lBD2', 'boyau0', 'boyau1', 'boyau2', 'boyau3', 'jupeA', 'jupeR']) if (g.o.NO[n] !== undefined) g.suit(n, g.o.os[g.o.par[g.o.NO[n]]]);
+  for (const c of ['G', 'D']) {
+    const sg = SGN[c], k = (ph + (c === 'G' ? 0 : .5)) % 1, av = k < .38 ? pal(0, .38, k) : 1 - (k - .38) / .62, lev = k < .38 ? Math.sin(k / .38 * Math.PI) * .16 : 0; g.suit('epaule' + c, 'torse', Rz(sg * .1)); g.bout('bras' + c, 'epaule' + c);
+    let but = V().copy(g.g).addScaledVector(g.Dr, sg * (.30 + .05 * lev) * s).addScaledVector(g.F, (.34 + .42 * av) * s).addScaledVector(Y, (.06 + lev) * s); if (pr) but = V().copy(pr.t).addScaledVector(g.Dr, sg * .12); but = doucement(g, 'rm' + c, but, dt, pr ? 14 : 20); g.membre('bras' + c, 'avant' + c, 'main' + c, but, V().copy(g.Dr).multiplyScalar(sg * .8).addScaledVector(Y, .75), 1, 1.02); Q['main' + c].copy(Q['avant' + c]); g.doigts(c, .15 + lev * 2, dt);
+    g.bout('cuisse' + c, 'bassin'); const p = V().copy(g.P['cuisse' + c]).addScaledVector(g.F, (-.74 + .10 * Math.sin(w + (sg > 0 ? 2 : 0)) * Math.min(1, v)) * s).addScaledVector(g.Dr, sg * .10 * s); p.y = g.g.y + .10 * s; g.membre('cuisse' + c, 'tibia' + c, 'pied' + c, p, V().copy(g.Dr).multiplyScalar(sg).addScaledVector(Y, -.2), 1, 1.02); Q['pied' + c].copy(B).multiply(Rx(-1.5)); if (g.o.NO['orteils' + c] !== undefined) g.suit('orteils' + c, 'pied' + c);
+    if (k < .38 !== !!g['rk' + c]) { g['rk' + c] = k < .38; if (k >= .38 && v > .1) g.pas?.(g.P['main' + c], v, 'main' + c); }
+  }
+  g.lum.value = .8; g.U.uYe.value = 2.2; g.hal?.cacher();
+}
 const autour = (g, a, c, l) => { const A = g.P[a + c], LA = (g.J_(a + c).distanceTo(g.J_('avant' + a.slice(4) + c)) + g.J_('avant' + a.slice(4) + c).distanceTo(g.J_('main' + a.slice(4) + c))) * g.s; return V().copy(A).addScaledVector(g.Dr, SGN[c] * l[0] * LA).addScaledVector(Y, -l[1] * LA).addScaledVector(g.F, l[2] * LA); };
 const doucement = (g, n, but, dt, r) => { const c = g.cib[n] ||= V().subVectors(but, g.g); if (g.neuf) c.subVectors(but, g.g); c.lerp(b0.subVectors(but, g.g).clone(), 1 - Math.exp(-dt * r)); return V().addVectors(g.g, c); };
 const POSES = {

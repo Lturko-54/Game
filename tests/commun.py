@@ -22,6 +22,10 @@ class Labo:
             adresse = f'http://localhost:{srv.server_address[1]}/canopee/index.html'
         s.adresse, s.pw = adresse, sync_playwright().start(); s.nav = s.pw.chromium.launch(args=OPTIONS); s.joueurs = []
 
+    def neuf(s):
+        """un navigateur neuf : sans carte graphique, les textures des essais précédents restent en mémoire"""
+        s.fermer_joueurs(); s.nav.close(); s.nav = s.pw.chromium.launch(args=OPTIONS)
+
     def joueur(s, l=500, h=320, avant=None):
         j = Joueur(s, l, h, avant); s.joueurs.append(j); return j
 

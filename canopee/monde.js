@@ -105,7 +105,7 @@ export function pousser(p, r) {
   for (let i = 0; i < 3; i++) { const d = distance(p.x, p.y, p.z); if (d >= r) break; normale(p.x, p.y, p.z, _n); p.addScaledVector(_n, r - d); haut = Math.max(haut, _n.y); touche = true; }
   return touche ? Math.max(haut, .001) : 0;
 }
-export function rayon(o, d, max) { let t = .05; for (let i = 0; i < 70 && t < max; i++) { const q = distance(o.x + d.x * t, o.y + d.y * t, o.z + d.z * t); if (q < .02) return t; t += Math.max(.03, q * .9); } return max; }
+export function rayon(o, d, max) { let t = .05; for (let i = 0; i < 90 && t < max; i++) { const x = o.x + d.x * t, z = o.z + d.z * t, q = distance(x, o.y + d.y * t, z); if (q < .02) return t; /* ce qui se trouve dans la case d'à côté n'est pas compté ici : on n'avance jamais plus loin */ let s = q; if (q > 1.2 && fond) { const u = x / C - Math.floor(x / C), w = z / C - Math.floor(z / C); s = Math.min(q, 1.2 + C * Math.min(u, 1 - u, w, 1 - w)); } t += Math.max(.03, s * .9); } return max; }
 /** hauteur de marche sous un point (plateformes comprises) */
 export function appui(x, y, z) { let t = 0; for (let i = 0; i < 40 && t < 20; i++) { const d = distance(x, y - t, z); if (d < .03) break; t += Math.max(.04, d * .95); } return y - t; }
 

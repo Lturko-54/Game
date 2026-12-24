@@ -13,6 +13,7 @@ import { P, G, S, autres, ZJ, temps, joueurs, emettre, fumee, message } from './
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 100) / 100, pif = l => l[Math.random() * l.length | 0];
 /** table : la table des sérums et des munitions [x, y, z, angle] ; coffres : une caisse près du départ, les autres loin */
 export const LIEUX = {
+  bac: { nom: 'Sandbox', cache: 1 },
   jungle: { nom: 'La jungle' },
   arene: { nom: 'La canopée', table: [4.4, 0, 3.6, .9], coffres: [[-3.6, 0, 4.2, -.7], [13, .4, -2, -1.4], [-13, .1, 7, 2.1], [1, -.7, -18, 0]] },
   couloirs: { nom: 'Backroom', table: [.75, 0, 24.51, 0], coffres: [[5.75, 0, 24.53, 0], [12.51, 0, -20.25, 1.571], [-25.75, 0, -7.49, 0], [21.75, 0, 12.51, 0]] },
@@ -20,8 +21,8 @@ export const LIEUX = {
   complexe: { nom: 'Le laboratoire', sombre: 1, table: [-10.48, 0, 16.45, 1.571], coffres: [[-4.05, 0, 21.58, 3.142], [-18.43, 0, -2.55, 1.571], [18.95, 0, -12.52, 3.142], [17.95, 0, 12.52, 0]] }
 };
 /** où se passe la survie en cours */
-export const lieuS = () => G.ph === 'survie' && LIEUX[G.lieu] ? G.lieu : 'jungle';
-export const surCarte = z => G.ph === 'survie' && z === G.lieu && z !== 'jungle' && !!CM;
+const enCarte = () => G.ph === 'survie' || G.ph === 'bac'; export const lieuS = () => enCarte() && LIEUX[G.lieu] ? G.lieu : 'jungle';
+export const surCarte = z => enCarte() && z === G.lieu && z !== 'jungle' && !!CM;
 export const lieuSombre = () => !!LIEUX[lieuS()].sombre;
 export const coffresSurvie = () => LIEUX[lieuS()].coffres?.map(q => [G.lieu, ...q]);
 /* ================= chargement ================= */
@@ -89,12 +90,12 @@ export function msgSurvie(m) { if (m.k !== 'entree') return false; const p = V(.
 /* ================= la table des sérums et des munitions ================= */
 let TAB = null, tabP = null; export const FT = []; /* fioles : [groupe, décalage de côté, vers l'avant] */
 async function batirTable() { if (tabP) return tabP; return tabP = (async () => { const [t, l, m] = await Promise.all([objet('tablebois'), objet('lanterne'), objet('munitions')]); TAB = new T.Group(); for (const x of [-.58, .58]) { const g = monter(t); g.position.x = x; TAB.add(g); } const f = monter(l); f.position.set(-1.02, .8, -.12); TAB.add(f); const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,214,140,.9)'); g.addColorStop(.35, 'rgba(255,170,70,.28)'); g.addColorStop(1, 'rgba(255,150,50,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); s.position.set(-1.02, 1.05, -.1); s.scale.setScalar(1.5); TAB.add(s); [[0, 0, 0, .2], [.13, 0, .1, 1.4], [.02, .18, .03, .7]].forEach(([a, b, d, r]) => { const q = monter(m); q.position.set(.98 + a, .8 + b, -.1 + d); q.rotation.y = r; q.scale.setScalar(1.25); TAB.add(q); }); TAB.visible = false; S.add(TAB); })(); }
-const munP = V(); export const munitions = () => munP;
+const munP = V(); export const munitions = () => munP, poserMunitions = (x, y, z) => munP.set(x, y, z);
 function poserTable([x, y, z, a], zo) { const av = lieu.v; aller(zo); if (zo === 'arene') { let t = 0; for (let i = 0; i < 30; i++) { const d = distance(x, y + 1 - t, z); if (d < .03) break; t += Math.max(.03, d * .9); } y = y + 1 - t; } aller(av); TAB.position.set(x, y, z); TAB.rotation.y = a; const c = Math.cos(a), s = Math.sin(a), pose = (g, u, v, h) => { g.position.set(x + u * c + v * s, y + h, z - u * s + v * c); g.rotation.y = a; }; for (const [g, u, v] of FT) pose(g, u, v, .8); munP.set(x + 1.05 * c, y + .9, z - 1.05 * s); }
 /* ================= chaque image ================= */
 let BR = { nuit: 0, brume: 0 }, actif = 0;
 export function majSurvie(dt) {
-  const ici = G.ph === 'survie' && P.zone === G.lieu && G.lieu !== 'jungle'; if (TAB) TAB.visible = ici; for (const f of FT) f[0].visible = ici;
+  const ici = enCarte() && P.zone === G.lieu && G.lieu !== 'jungle', tb = ici && !!LIEUX[G.lieu].table; if (TAB) TAB.visible = tb; for (const f of FT) f[0].visible = tb;
   if (!ici) { if (actif) { actif = P.lampe = 0; lampePoche(0, V(), V(), 0); lampePoche(1, V(), V(), 0); panne(0, 0, 0, 0); const q = NIVEAUX[G.lieu]; if (q?.fog) q.fog.density = q.meta.brume[1]; } return; } actif = 1; const q = NIVEAUX[P.zone]; if (!q) return;
   /* lampes de poche : la mienne et celle de l'ami le plus proche */
   d_.set(0, -.06, -1).applyQuaternion(P.tete.q); lampePoche(0, P.tete.p, d_, P.lampe && !P.vue ? 3.1 : 0); let b = null, m = 1e9; for (const a of autres.values()) if (a.lampe && a.zone === P.zone && !a.absent) { const e = a.tete.p.distanceTo(P.tete.p); if (e < m) { m = e; b = a; } } if (b) lampePoche(1, b.tete.p, d_.set(0, -.06, -1).applyQuaternion(b.tete.q), 3.1); else lampePoche(1, P.tete.p, d_, 0);

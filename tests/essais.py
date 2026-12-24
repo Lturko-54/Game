@@ -95,7 +95,7 @@ def versions(L):
 
 def quatre(L):
     """quatre joueurs : même partie, même zombie coupé au même endroit, et le départ d'un ami ne gêne pas les autres"""
-    g = L.groupe(4); jusque(g, "() => JEU.autres.size === 3", quoi='chacun voit les trois autres'); a = g[0]
+    L.neuf(); g = L.groupe(4); jusque(g, "() => JEU.autres.size === 3", quoi='chacun voit les trois autres'); a = g[0]
     a.js("async () => { const c = JEU.choix(); c.jeu = 'chabot'; c.niveau = 'couloirs'; c.monstre = 'gorille'; JEU.hote({ k: 'lancer' }); }"); jusque(g, "() => JEU.P.zone === 'couloirs' && ['pret', 'jeu'].includes(JEU.G.ch?.e)", 160, 'les quatre sont dans la Backroom')
     for j in g: j.js("() => { JEU.P.protege = 1e9; }")
     p = [j.js("() => [...JEU.autres.values()].filter(a => a.zone === 'couloirs').length") for j in g]; verifie(p == [3] * 4, f'joueurs vus sur la carte : {p}')
@@ -104,7 +104,30 @@ def quatre(L):
     g[3].fermer(); reste = g[:3]; jusque(reste, "() => [...JEU.autres.values()].filter(a => !a.absent).length === 2", 200, 'le départ du quatrième est vu'); avancer(reste, 20); e = [j.js("() => JEU.G.ch?.e") for j in reste]; verifie(all(e), f'la partie des autres : {e}'); sain(*reste); return f'coupe identique chez les quatre (os {[k for k in range(18) if c[0] >> k & 1]}), partie continuée à trois'
 
 
-TOUS = [demarrage, cartes, deplacement, arme, decoupe, piece, rapport, salon, versions, quatre]
+def bac(L):
+    """la sandbox à deux : même monstre, mêmes coupes, même vie ; pièges, horde qui attaque, soins, remise à neuf"""
+    L.neuf(); g = L.groupe(2); a, b = g; a.js("() => { JEU.choix().jeu = 'bac'; JEU.hote({ k: 'lancer' }); }"); jusque(g, "() => JEU.G.ph === 'bac' && JEU.bac.BA.pret === 1", 300, 'les deux sont dans la sandbox')
+    bouton = lambda j, k: j.js("k => JEU.hote({ k: 'sbb', b: k })", k); dit = "() => { const M = JEU.bac.BA.mo; return [M.pv.toFixed(1), M.z.cou, !!M.z.fini]; }"
+    for j in g: j.js("() => { JEU.P.protege = 1e9; }")
+    bouton(b, 'calme'); avancer(g, 12); bouton(b, 'recousu'); jusque(g, "() => !!JEU.bac.BA.mo", 300, 'le monstre entre chez les deux'); avancer(g, 20)
+    taper = """([os, j2, d]) => { const J = JEU, z = J.bac.BA.mo.z, V = J.V, e = z.M[os].elements, f = z.M[j2].elements, p = V(e[12] + (f[12] - e[12]) * .4, e[13] + (f[13] - e[13]) * .4, e[14] + (f[14] - e[14]) * .4), pl = J.planNet(z, os, p, V(0, 1, 0)); J.frapperZ(z, os, d, V(-1, 0, -.3), 1, p, 'hache', 1, { kf: 1.2, im: 4, pl: pl.p }); }"""
+    for _ in range(3): a.js(taper, [9, 10, 8]); b.js(taper, [12, 13, 9]); avancer(g, 6)
+    avancer(g, 12); r = [j.js(dit) for j in g]; verifie(r[0] == r[1] and r[0][1] & 1 << 9 and r[0][1] & 1 << 12 and not r[0][2], f'monstre vu différemment, ou membres pas coupés : {r}')
+    for _ in range(8):
+        if a.js("() => !!JEU.bac.BA.mo.z.fini"): break
+        b.js(taper, [17, 3, 30]); avancer(g, 6)
+    avancer(g, 20); r = [j.js("() => [!!JEU.bac.BA.mo.z.fini, JEU.CORPS.filter(c => c.type === 'bete').length]") for j in g]; verifie(r[0] == r[1] and r[0][0] and r[0][1] == 4, f'mort et morceaux : {r}')
+    bouton(b, 'vider'); avancer(g, 14); r = [j.js("() => [!!JEU.bac.BA.mo, JEU.ZJ.size, JEU.CORPS.length]") for j in g]; verifie(r == [[False, 0, 0]] * 2, f"l'arène n'est pas vide : {r}")
+    bouton(a, 'calme'); bouton(b, 'horde'); avancer(g, 30); n = [j.js("() => JEU.ZJ.size") for j in g]; verifie(n == [5, 5], f'zombies : {n}')
+    a.js("() => { JEU.P.protege = 0; JEU.teleporter(0, 1, 0, 1.7); }"); vie = 100
+    for _ in range(40):
+        avancer(g, 8); vie = min(vie, a.js("() => JEU.P.hp"))
+        if vie < 70: break
+    verifie(vie < 95, f'la horde ne fait rien : vie {vie}'); bouton(b, 'calme'); avancer(g, 20); bouton(b, 'soin'); avancer(g, 8); verifie(a.js("() => JEU.P.hp") > 95, 'pas soigné')
+    bouton(b, 'lames'); avancer(g, 20); e = [j.js("() => JEU.bac.PG.lames[0].a") for j in g]; verifie(abs(e[0]) + abs(e[1]) > .01 and abs(e[0] - e[1]) < .12, f'lames : {e}'); sain(*g); return f'membres 9 et 12 coupés pareil chez les deux, tête tranchée, horde qui attaque (vie {vie:.0f})'
+
+
+TOUS = [demarrage, cartes, deplacement, arme, decoupe, piece, rapport, salon, versions, bac, quatre]
 
 if __name__ == '__main__':
     mots = [a for a in sys.argv[1:] if not a.startswith('--')]; choix = [t for t in TOUS if not mots or t.__name__ in mots]; L, rates = Labo(EN_LIGNE if '--en-ligne' in sys.argv else None), 0

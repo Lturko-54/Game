@@ -3,7 +3,7 @@ import * as T from './lib/three.module.js';
 import { aller, lieu, distance, normale, rayon, RIV } from './monde.js';
 const C = .5, NAV = {}, B = new URL('mod/', import.meta.url).href;
 /** limites de chaque lieu : x0, y0, z0, x1, y1, z1 */
-export const BORNES = { couloirs: [-32, -1, -32, 32, 6.5, 32], complexe: [-24.3, -.5, -22.3, 24.3, 6.6, 22.3], ecole: [-38, 0, -17, 20, 7, 20], arene: [-26, -2, -26, 26, 15, 26], labo: [-20, 0, -38, 20, 3.5, 6], epave: [-33, -2, -26, 33, 15, 26] };
+export const BORNES = { couloirs: [-32, -1, -32, 32, 6.5, 32], complexe: [-24.3, -.5, -22.3, 24.3, 6.6, 22.3], ecole: [-38, 0, -17, 20, 7, 20], arene: [-26, -2, -26, 26, 15, 26], labo: [-20, 0, -38, 20, 3.5, 6], epave: [-33, -2, -26, 33, 15, 26], bac: [-31.5, -.5, -21.5, 31.5, 12, 21.5] };
 /** il ne marche pas sous l'eau */
 const noye = (z, x, y, w) => z === 'epave' && y < RIV.y + .3 && Math.abs(x - RIV.x(w)) < RIV.l(w) + 1.6;
 /** calcule la carte d'un lieu (fait une fois, hors du jeu ; secours si le fichier manque) */

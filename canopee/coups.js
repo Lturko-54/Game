@@ -64,7 +64,7 @@ function repousser(o, F, t, dt) {
 }
 /** un corps poussé ou tiré : l'os cède, puis tout le corps suit */
 export function pousserZ(z, os, d, e, dt, f = .5) {
-  if (z.mort) { z.pan?.impulsion(os, d, Math.min(2, e * 14)); return; } secouer(z, os, d, Math.min(.05, e * .45) * Math.min(1.5, dt * 72)); if (z.pan) z.pan.impulsion(os, d, Math.min(1, e * 8)); if (z.decor || z.type === 'boss' || z.type === 'bras') return; const k = Math.min(e * f, 2.4 * dt), X = d.x * k, Z = d.z * k;
+  if (z.mort) { z.pan?.impulsion(os, d, Math.min(2, e * 14)); return; } secouer(z, os, d, Math.min(.05, e * .45) * Math.min(1.5, dt * 72)); if (z.pan) z.pan.impulsion(os, d, Math.min(1, e * 8)); if (z.decor || z.type === 'boss' || z.type === 'bras' || z.surCoup) return; const k = Math.min(e * f, 2.4 * dt), X = d.x * k, Z = d.z * k;
   if (z.zone === 'salon' || N.hote) { z.x += X; z.z += Z; z.tenuT = Math.max(z.tenuT || 0, .2); } else { const p = z.pou ||= { x: 0, z: 0, t: 0 }; p.x += X; p.z += Z; if (temps - p.t > .1) { hote({ k: 'pous', id: z.id, d: [rd(p.x), rd(p.z)] }); p.x = p.z = 0; p.t = temps; } }
 }
 /* ================= arme lancée ================= */

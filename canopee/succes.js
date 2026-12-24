@@ -30,7 +30,9 @@ export const accLibres = () => { const t = total(); return ACC.filter(a => t >= 
 export const annoncer = f => { sur = f; };
 export function defi() { const j = jour(); if (E.d.j !== j) E.d = { j, n: 0, ok: 0 }; const d = DEFI[new Date().getDay()]; return { ...d, n: E.d.n, ok: E.d.ok, serie: E.sj === j || E.sj === hier() ? E.s : 0 }; }
 /** quelque chose vient d'arriver ; k : combien ; c : contexte (niveau…) */
+let gel = 0; export const gelerSucces = v => { gel = v; };
 export function evt(e, k = 1, c = {}) {
+  if (gel) return; /* rien ne se gagne dans la sandbox */
   const d = defi(); if (!d.ok && d.q(e, c)) { E.d.n += k; sale = 1; if (E.d.n >= d.but) { E.d.ok = 1; E.s = E.sj === hier() ? E.s + 1 : 1; E.sj = jour(); sur(`Défi du jour réussi !${E.s > 1 ? ` ${E.s} jours de suite` : ''}`, 'defi'); garder(); } }
   if (e === 'sortie' && NOMC[c.niveau] && !E.c[c.niveau]) { E.c[c.niveau] = 1; evt('quatre'); }
   const s = SUC.find(q => q.id === e); if (!s || (E.n[e] || 0) >= s.but) return sale && garderBientot(); const a0 = accLibres().length; E.n[e] = Math.min(s.but, (E.n[e] || 0) + k); sale = 1;

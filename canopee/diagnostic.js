@@ -1,7 +1,7 @@
 // Hard Monkey — mesures et erreurs : ce que le jeu coûte vraiment, lieu par lieu, et ce qui casse. Tout reste sur l'appareil : rien ne part sans un appui
 import { VERSION, BUILD } from './version.js';
 const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, oter = k => { try { localStorage.removeItem(k); } catch (e) { } };
-export const LIEUX = { salon: 'chez toi', vol: 'hélicoptère', planque: 'planque', labo: 'labo de l\'histoire', jungle: 'jungle', arene: 'canopée', epave: 'forêt du crash', couloirs: 'Backroom', ecole: 'collège', complexe: 'grand labo' };
+export const LIEUX = { salon: 'chez toi', vol: 'hélicoptère', planque: 'planque', labo: 'labo de l\'histoire', jungle: 'jungle', arene: 'canopée', epave: 'forêt du crash', couloirs: 'Backroom', ecole: 'collège', complexe: 'grand labo', bac: 'sandbox' };
 const nomLieu = z => LIEUX[z] || z, vir = (v, n = 1) => v.toFixed(n).replace('.', ','), mille = v => v > 1e6 ? vir(v / 1e6) + ' M' : v > 999 ? Math.round(v / 1e3) + ' k' : String(Math.round(v)), mo = o => Math.round(o / 1048576);
 /* ================= fluidité, par lieu et par nombre de joueurs ================= */
 /** bornes en millisecondes : chaque image tombe dans une case, on en tire la durée que 95 % des images respectent */
