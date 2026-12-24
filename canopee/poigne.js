@@ -4,6 +4,7 @@ import * as Son from './son.js';
 import { contact } from './monde.js';
 import { ARMES, INCL } from './persos.js';
 import { coupsVol, tirerPlante, brocher, degager, laisserPlante, lierFantome, suivreFantome } from './coups.js';
+import { essayerMur, tenirMur, laisserMur, quitterMur } from './ancrage.js';
 import { gicler } from './sang.js';
 import { N, diffuser } from './reseau.js';
 import { H, P, S, OPT, temps, Rendu, vibrer, eclabousse, listeArmes, volArme, message, goutterDe } from './jeu.js';
@@ -42,7 +43,7 @@ const q1 = new T.Quaternion(), q2 = new T.Quaternion(), tq = new T.Quaternion(),
 export const DEUX = o => !!fer(o).deux;
 /** la: 1, on la prend là où elle est ; 0, elle arrive droite dans la main */
 export function empoigner(h, o, la) {
-  const F = fer(o), g = { h, s: 0, q: new T.Quaternion() }; if (o.et === 'libre' || o.et === 'plante') annoncer(o, 0); if (!la && o.pl) degager(o);
+  const F = fer(o), g = { h, s: 0, q: new T.Quaternion() }; if (o.et === 'libre' || o.et === 'plante') annoncer(o, 0); if (!la && o.pl) degager(o); if (!la) quitterMur(o); h.pm = null;
   if (la && !F.fusil) {
     g.s = clamp(v1.copy(h.ext).sub(o.p).applyQuaternion(q1.copy(o.q).invert()).dot(AX), F.man[0], F.man[1]); g.q.copy(h.q).invert().multiply(o.q); v2.copy(AX).applyQuaternion(g.q); const sg = v2.dot(AX) < 0 ? -1 : 1; g.q.premultiply(q2.setFromUnitVectors(v2, v3.copy(AX).multiplyScalar(sg))); /* le manche se cale dans le poing, la lame garde le sens où on l'a prise ; presque droite, elle se remet droite */
     v2.copy(TR).applyQuaternion(g.q); const an = Math.atan2(c1.crossVectors(v2, TR).dot(AX), v2.dot(TR)); if (Math.abs(an) < .62) g.q.premultiply(q2.setFromAxisAngle(AX, an)); g.q.normalize();
@@ -52,7 +53,7 @@ export function empoigner(h, o, la) {
 /** la seconde main vient sur le manche : elle guide, l'arme devient plus vive */
 function appuyer(h, o) {
   const F = fer(o); let b; if (F.fusil) b = F.b.clone(); else { let s = clamp(v1.copy(h.ext).sub(o.p).applyQuaternion(q1.copy(o.q).invert()).dot(AX), F.man[0], F.man[1]); if (Math.abs(s - o.g.s) < .085) { const c = s >= o.g.s ? 1 : -1; s = o.g.s + c * .085; if (s > F.man[1] || s < F.man[0]) s = o.g.s - c * .085; } b = AX.clone().multiplyScalar(s); }
-  o.g2 = { h, b }; h.objet = { k: 'appui', o, lacher: q => { if (o.g2?.h === q) o.g2 = null; } }; h.neuf = 1; Son.jouer('prise'); vibrer(h, .4, 40);
+  o.g2 = { h, b }; h.objet = { k: 'appui', o, lacher: q => { if (o.g2?.h === q) o.g2 = null; q.pm = null; } }; h.neuf = 1; h.pm = null; Son.jouer('prise'); vibrer(h, .4, 40);
 }
 /** arme à portée de cette main : en l'air, posée, plantée, ou déjà tenue par l'autre main */
 const seg = (p, a, b) => { v3.subVectors(b, a); const t = clamp(v2.subVectors(p, a).dot(v3) / (v3.lengthSq() + 1e-9), 0, 1); return v2.copy(a).addScaledVector(v3, t).distanceTo(p); };
@@ -63,11 +64,11 @@ export function saisirArme(h, o) { if (o.et === 'main') return appuyer(h, o); co
 /** de loin, elle vole jusqu'à la main */
 export function attirer(h, o) { if (h.objet?.k === 'arme') ranger(h.objet); empoigner(h, o, 0); Son.jouer('air', h.ext); vibrer(h, .5, 60); }
 /** dans le sac : plus de main, plus d'élan */
-export function ranger(o) { if (o.et === 'libre' || o.et === 'plante') annoncer(o, 0); if (o.pl) degager(o); if (o.g2) { if (o.g2.h.objet?.o === o) o.g2.h.objet = null; o.g2 = null; } if (o.g) { if (o.g.h.objet === o) { o.g.h.objet = null; o.g.h.neuf = 1; } o.g = null; } o.pl = null; o.et = 'sac'; o.repos = 0; }
+export function ranger(o) { if (o.et === 'libre' || o.et === 'plante') annoncer(o, 0); quitterMur(o); if (o.pl) degager(o); if (o.g2) { if (o.g2.h.objet?.o === o) o.g2.h.objet = null; o.g2 = null; } if (o.g) { if (o.g.h.objet === o) { o.g.h.objet = null; o.g.h.neuf = 1; } o.g = null; } o.pl = null; o.et = 'sac'; o.repos = 0; }
 /** la main s'ouvre : l'arme passe à l'autre main, ou part avec son élan */
 export function lacherArme(h, o, elan) {
   if (o.g?.h !== h) return; h.objet = null; h.neuf = 1; if (o.g2) { const b = o.g2.h, v = o.v.clone(), w = o.w.clone(); o.g2 = null; b.objet = null; o.et = 'passe'; empoigner(b, o, 1); b.ferme = b.grip ? 1 : 0; o.v.copy(v); o.w.copy(w); return; }
-  if (o.pl) { o.g = null; laisserPlante(o); Son.jouer('prise'); return; }
+  if (o.mur) { laisserMur(o); Son.jouer('prise'); return; } if (o.pl) { o.g = null; laisserPlante(o); Son.jouer('prise'); return; }
   const F = fer(o), l = o.hv || []; let v = o.v.clone(), w = o.w.clone(); if (elan) { v = elan.v; w = elan.w; } else if (l.length > 2) { const t = l.slice(-4); v.set(0, 0, 0); w.set(0, 0, 0); for (const e of t) { v.add(e.v); w.add(e.w); } v.divideScalar(t.length); w.divideScalar(t.length); if (o.v.length() > v.length()) v.lerp(o.v, .6); }
   if (!elan) { /* arme coincée contre un corps ou un mur : elle part avec le geste de la main, pas avec la tension */ const e = clamp((o.x.distanceTo(h.ext) - .05) / .09, 0, 1); if (e) { v.lerp(c1.copy(h.v).clampLength(0, 6), e); w.multiplyScalar(1 - e * .8); } }
   o.g = null; if (o.pl) degager(o); o.et = 'libre'; o.t = 0; o.repos = 0; o.calme = 0; o.tl = temps; o.dl = h.i; o.touche = new Set(); v.add(c1.crossVectors(w, r1.copy(F.C).applyQuaternion(o.q).add(o.p).sub(o.x))); const L = v.length(); v.multiplyScalar(1 + .28 * clamp((L - 1.2) / 3.5, 0, 1)); o.v.copy(v).clampLength(0, 15); o.w.copy(w).clampLength(0, 24); if (L > 2.2) Son.jouer('air', o.p); annoncer(o, 1);
@@ -82,12 +83,12 @@ function buter(o, F, x, r0, wp, k2, reb, fr) {
   let choc = 0; for (const q of o.extra ? F.pts.concat(o.extra) : F.pts) {
     r1.copy(q.v).sub(r0).applyQuaternion(o.q); p1.copy(x).add(r1); const d = contact(p1.x, p1.y, p1.z, q.r, nn); if (d >= q.r) continue; const e = Math.min(.12, q.r - d); c1.crossVectors(r1, nn); const W = wp + c1.lengthSq() / k2; if (W < 1e-6) continue;
     x.addScaledVector(nn, e * wp / W); tourne(o.q, al1.copy(c1).multiplyScalar(e / W / k2), 1); u1.crossVectors(o.w, r1).add(o.v); const un = u1.dot(nn); if (un < 0) { const j = -(1 + (un < -1 ? reb : 0)) * un / W; o.v.addScaledVector(nn, j * wp); o.w.addScaledVector(c1, j / k2); if (-un > choc) { choc = -un; o.pc = (o.pc || V()).copy(p1); }
-      t1.copy(u1).addScaledVector(nn, -un); const tl = t1.length(); if (tl > .01) { t1.divideScalar(tl); c1.crossVectors(r1, t1); const jt = Math.min(fr * j, tl / (wp + c1.lengthSq() / k2)); o.v.addScaledVector(t1, -jt * wp); o.w.addScaledVector(c1, -jt / k2); } } o.contact = temps;
+      t1.copy(u1).addScaledVector(nn, -un); const tl = t1.length(); if (tl > .01) { t1.divideScalar(tl); c1.crossVectors(r1, t1); const jt = Math.min(fr * j, tl / (wp + c1.lengthSq() / k2)); o.v.addScaledVector(t1, -jt * wp); o.w.addScaledVector(c1, -jt / k2); } } o.contact = temps; if (nn.y > .55 && (F.fusil ? q.v.z < -.15 : q.v.dot(AX) > .2)) o.solT = temps; /* la lame ou le canon touche le sol ; le bout du manche ne compte pas */
   } return choc;
 }
 function sonner(o, F, k, h) { if (k < 1.2 || temps - (o.sT || -9) < .11 || h?.touche && k < 4) return; o.sT = temps; const v = clamp(k / 7, .12, 1); Son.jouer(F.bois ? 'bute' : 'tinte', o.pc, v); if (!F.bois && k > 3.2) eclabousse(o.pc, 3 + k | 0, '#ffd890', 2.2); if (h) vibrer(h, clamp(.12 + v * .8, 0, 1), 30 + 40 * v); }
 function pasTenu(o, dt) {
-  const F = fer(o), g = o.g, h = g.h, h2 = o.g2?.h; tq.copy(h.q).multiply(g.q); tx.copy(h.ext); rG.copy(AX).multiplyScalar(F.fusil ? 0 : g.s);
+  if (o.mur && tenirMur(o, dt)) return; const F = fer(o), g = o.g, h = g.h, h2 = o.g2?.h; tq.copy(h.q).multiply(g.q); tx.copy(h.ext); rG.copy(AX).multiplyScalar(F.fusil ? 0 : g.s);
   if (h2) { dB.subVectors(h2.ext, h.ext); const L = dB.length(); dA.copy(o.g2.b).sub(rG); const l0 = dA.length(); dA.divideScalar(l0).applyQuaternion(tq); if (L > .04) { dB.divideScalar(L); if (dA.dot(dB) > -.6) tq.premultiply(q1.setFromUnitVectors(dA, dB)); } if (h.neuf || h2.neuf) h2.neuf = 0; else if (p1.copy(o.g2.b).applyQuaternion(o.q).add(o.p).distanceTo(h2.ext) > .42) { h2.objet = null; o.g2 = null; vibrer(h2, .5, 50); } }
   if (o.pl) { if (!o.tx0) { o.tx0 = tx.clone(); o.tq0 = tq.clone(); } if (tirerPlante(o, dt, tx, tq, rG)) { o.coince = 0; return; } }
   if (h.neuf && !o.vient || !o.tx0) { if (h.neuf && !o.vient) { o.x.copy(tx); o.q.copy(tq); o.v.set(0, 0, 0); o.w.set(0, 0, 0); } o.tx0 = tx.clone(); o.tq0 = tq.clone(); } if (o.vient > 0) o.vient = Math.max(0, o.vient - dt);
@@ -97,7 +98,7 @@ function pasTenu(o, dt) {
     /* le poids du bout traîne derrière le poing, puis le dépasse */ acc.sub(o.v).divideScalar(d).clampLength(0, 75); if (!F.fusil) acc.y -= 9.8; v1.copy(lev).applyQuaternion(o.q); al1.crossVectors(v1, acc).multiplyScalar(kl); const r = wr * wr, s = 1.74 * wr; ecart(o.q, qk, e1); o.w.addScaledVector(e1, r * d).addScaledVector(wT, s * d).addScaledVector(al1, d).divideScalar(1 + s * d + r * d * d); tourne(o.q, o.w, d);
     if (P.zone !== 'vol') choc = Math.max(choc, buter(o, F, o.x, rG, .02, 1, .15, .35));
   }
-  o.tx0.copy(tx); o.tq0.copy(tq); o.p.copy(rG).applyQuaternion(o.q).negate().add(o.x); sonner(o, F, choc, h); const E = o.x.distanceTo(tx); o.coince = E > .5 && !o.vient ? (o.coince || 0) + dt : 0; if (o.coince > .3 || E > 1.8 && !o.vient) { o.x.copy(tx); o.q.copy(tq); o.v.set(0, 0, 0); o.w.set(0, 0, 0); o.p.copy(rG).applyQuaternion(o.q).negate().add(o.x); o.coince = 0; h.neuf = 1; }
+  o.tx0.copy(tx); o.tq0.copy(tq); o.p.copy(rG).applyQuaternion(o.q).negate().add(o.x); if (choc > 1 && xr() && !o.vient && essayerMur(o, h, choc, vT, wT)) return; sonner(o, F, choc, h); const E = o.x.distanceTo(tx); o.coince = E > .5 && !o.vient ? (o.coince || 0) + dt : 0; if (o.coince > .3 || E > 1.8 && !o.vient) { o.x.copy(tx); o.q.copy(tq); o.v.set(0, 0, 0); o.w.set(0, 0, 0); o.p.copy(rG).applyQuaternion(o.q).negate().add(o.x); o.coince = 0; h.neuf = 1; }
   (o.hv ||= []).push({ v: o.v.clone(), w: o.w.clone() }); if (o.hv.length > 6) o.hv.shift(); if (o.pl) brocher(o, dt);
 }
 /** en l'air ou au sol : elle tourne autour de son poids, rebondit, finit à plat. o : { p, q, v, w } */
@@ -109,8 +110,8 @@ export function pasLibre(o, F, dt) {
 /** armes tenues puis libres, avant les coups */
 export function majPoigne(dt) {
   if (dt <= 0) return; for (const h of H) { if (h.objet?.k === 'appui' && h.objet.o.g2?.h !== h) h.objet = null; /* on serre juste avant qu'elle arrive : elle est rattrapée quand même */ h.gt = h.grip ? (h.gt || 0) + dt : 0; if (xr() && h.grip && h.gt < .45 && !h.objet && !h.prise && !h.tenu && !h.corde && !(P.perdu & 1 << h.i) && !P.terre) { const o = armeSous(h, 1); if (o) saisirArme(h, o); else { const f = fantomeSous(h, 1); if (f) emprunter(h, f); } } }
-  for (const o of listeArmes()) { if (o.et === 'main') { if (o.g && o.g.h.objet === o) pasTenu(o, dt); else ranger(o); } else if (o.et === 'libre') { const a = p1.copy(F1(o)).applyQuaternion(o.q).add(o.p).clone(), F = fer(o), c = pasLibre(o, F, dt); sonner(o, F, c); F.fa ? coupsVol(o, dt) : volArme(o, a, dt); if (o.et !== 'libre') continue; if (o.p.y < -25 || o.t > (o.p.distanceTo(P.tete.p) > 5 ? 9 : 40) || o.zl && o.zl !== P.zone) ranger(o); } if (o.sa?.value > 0) { const v = o.sa.value; o.sa.value = Math.max(0, v - dt * (v > .35 ? .02 : .006)); if (v > .4 && o.et !== 'sac' && Math.random() < dt * v * 1.6) goutterDe(p1.copy(fer(o).a1).applyQuaternion(o.q).add(o.p)); } }
-  for (const [k, f] of FANT) { f.t += dt; if (f.t > 45 || f.z !== P.zone) { S.remove(f.m); FANT.delete(k); continue; } if (f.pl) { if (!suivreFantome(f)) { f.pl = null; f.repos = 0; f.v.set(0, 0, 0); f.w.set(0, 0, 0); } continue; } pasLibre(f, f.F, dt); }
+  for (const o of listeArmes()) { if (o.et === 'main') { if (o.g && o.g.h.objet === o) pasTenu(o, dt); else ranger(o); } else if (o.et === 'libre') { const a = p1.copy(F1(o)).applyQuaternion(o.q).add(o.p).clone(), F = fer(o), c = pasLibre(o, F, dt); sonner(o, F, c); F.fa ? coupsVol(o, dt) : volArme(o, a, dt); if (o.et !== 'libre') continue; if (o.p.y < -25 || o.t > (o.p.distanceTo(P.tete.p) > 5 ? 9 : 40) || o.zl && o.zl !== P.zone) ranger(o); } else if (o.et === 'plante' && o.mur && ((o.t += dt) > 90 || o.mur.z !== P.zone || o.p.distanceTo(P.tete.p) > 16)) ranger(o); if (o.sa?.value > 0) { const v = o.sa.value; o.sa.value = Math.max(0, v - dt * (v > .35 ? .02 : .006)); if (v > .4 && o.et !== 'sac' && Math.random() < dt * v * 1.6) goutterDe(p1.copy(fer(o).a1).applyQuaternion(o.q).add(o.p)); } }
+  for (const [k, f] of FANT) { f.t += dt; if (f.t > (f.fixe ? 95 : 45) || f.z !== P.zone) { S.remove(f.m); FANT.delete(k); continue; } if (f.pl) { if (!suivreFantome(f)) { f.pl = null; f.repos = 0; f.v.set(0, 0, 0); f.w.set(0, 0, 0); } continue; } pasLibre(f, f.F, dt); }
 }
 const F1 = o => fer(o).a1;
 /** où dessiner la main : sur le manche, là où l'arme est vraiment */
@@ -131,11 +132,11 @@ export function placerArme(m, p, q, g) { if (!g) { m.position.copy(p); m.quatern
 const FANT = new Map(), l3 = v => v.toArray().map(rd);
 /** l'arme a changé de route (choc) ou s'est posée : les autres la voient au même endroit */
 export const prevenir = o => annoncer(o, 1);
-function annoncer(o, part) { if (part) { o.zl = P.zone; diffuser({ k: 'alv', i: o.i, a: o.a, z: P.zone, p: l3(o.p), q: l3(o.q), v: l3(o.v), w: l3(o.w) }); } else diffuser({ k: 'alx', i: o.i }); }
+function annoncer(o, part) { if (part) { o.zl = P.zone; diffuser({ k: 'alv', i: o.i, a: o.a, z: P.zone, p: l3(o.p), q: l3(o.q), v: l3(o.v), w: l3(o.w), ...(o.mur ? { f: 1 } : {}) }); } else diffuser({ k: 'alx', i: o.i }); }
 export function msgPoigne(m, de) {
   if (m.k === 'alr') { if (m.a === N.moi) { const o = listeArmes()[m.i | 0]; if (o && (o.et === 'libre' || o.et === 'plante')) ranger(o); } return true; }
-  if (m.k !== 'alv' && m.k !== 'alx' && m.k !== 'pla') return false; const c = de * 100 + (m.i | 0), f = FANT.get(c), ok = l => Array.isArray(l) && l.every(Number.isFinite); if (m.k === 'pla') { if (m.z !== P.zone || !ARMES[m.a]?.m || !FER[m.a] || !ok(m.e) || !ok(m.q) || !ok(m.d)) return true; const pl = lierFantome(m); if (!pl) return true; if (f) { S.remove(f.m); FANT.delete(c); } const g = ARMES[m.a].m.clone(); g.visible = true; S.add(g); const n = { a: m.a, de, i: m.i | 0, m: g, F: FER[m.a], p: g.position, q: g.quaternion, v: V(), w: V(), t: 0, z: m.z, pl }; if (suivreFantome(n)) FANT.set(c, n); else S.remove(g); return true; } if (f && m.k === 'alv' && f.a === m.a && m.z === f.z && ok(m.p) && ok(m.q) && ok(m.v) && ok(m.w)) { f.p.set(...m.p); f.q.set(...m.q).normalize(); f.v.set(...m.v).clampLength(0, 16); f.w.set(...m.w).clampLength(0, 26); f.repos = 0; f.calme = 0; f.pl = null; return true; } if (f) { S.remove(f.m); FANT.delete(c); }
-  if (m.k === 'alv' && m.z === P.zone && ARMES[m.a]?.m && FER[m.a] && ok(m.p) && ok(m.q) && ok(m.v) && ok(m.w)) { const g = ARMES[m.a].m.clone(); g.visible = true; S.add(g); g.position.set(...m.p); g.quaternion.set(...m.q).normalize(); FANT.set(c, { a: m.a, de, i: m.i | 0, m: g, F: FER[m.a], p: g.position, q: g.quaternion, v: V(...m.v).clampLength(0, 16), w: V(...m.w).clampLength(0, 26), t: 0, z: m.z }); } return true;
+  if (m.k !== 'alv' && m.k !== 'alx' && m.k !== 'pla') return false; const c = de * 100 + (m.i | 0), f = FANT.get(c), ok = l => Array.isArray(l) && l.every(Number.isFinite); if (m.k === 'pla') { if (m.z !== P.zone || !ARMES[m.a]?.m || !FER[m.a] || !ok(m.e) || !ok(m.q) || !ok(m.d)) return true; const pl = lierFantome(m); if (!pl) return true; if (f) { S.remove(f.m); FANT.delete(c); } const g = ARMES[m.a].m.clone(); g.visible = true; S.add(g); const n = { a: m.a, de, i: m.i | 0, m: g, F: FER[m.a], p: g.position, q: g.quaternion, v: V(), w: V(), t: 0, z: m.z, pl }; if (suivreFantome(n)) FANT.set(c, n); else S.remove(g); return true; } if (f && m.k === 'alv' && f.a === m.a && m.z === f.z && ok(m.p) && ok(m.q) && ok(m.v) && ok(m.w)) { f.p.set(...m.p); f.q.set(...m.q).normalize(); f.v.set(...m.v).clampLength(0, 16); f.w.set(...m.w).clampLength(0, 26); f.repos = m.f ? P.zone : 0; f.fixe = m.f; f.calme = 0; f.pl = null; f.t = 0; return true; } if (f) { S.remove(f.m); FANT.delete(c); }
+  if (m.k === 'alv' && m.z === P.zone && ARMES[m.a]?.m && FER[m.a] && ok(m.p) && ok(m.q) && ok(m.v) && ok(m.w)) { const g = ARMES[m.a].m.clone(); g.visible = true; S.add(g); g.position.set(...m.p); g.quaternion.set(...m.q).normalize(); FANT.set(c, { a: m.a, de, i: m.i | 0, m: g, F: FER[m.a], p: g.position, q: g.quaternion, v: V(...m.v).clampLength(0, 16), w: V(...m.w).clampLength(0, 26), t: 0, z: m.z, fixe: m.f, repos: m.f ? P.zone : 0 }); } return true;
 }
 export const listeFantomes = () => FANT.values();
 export const fantomes = () => [...FANT.values()].map(f => f.p.toArray().map(rd).join()).join(' ; ');

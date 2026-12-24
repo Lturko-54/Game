@@ -117,6 +117,7 @@ def bac(L):
         if a.js("() => !!JEU.bac.BA.mo.z.fini"): break
         b.js(taper, [17, 3, 30]); avancer(g, 6)
     avancer(g, 20); r = [j.js("() => [!!JEU.bac.BA.mo.z.fini, JEU.CORPS.filter(c => c.type === 'bete').length]") for j in g]; verifie(r[0] == r[1] and r[0][0] and r[0][1] == 4, f'mort et morceaux : {r}')
+    avancer(g, 60); h = [j.js("() => Math.min(...JEU.CORPS.filter(c => c.type === 'bete').flatMap(c => c.pan.cap.map(([i, f, l, R]) => l.clone().applyMatrix4(c.pan.M[i]).y - R)))") for j in g]; verifie(min(h) > -.04, f'un corps de monstre s\'enfonce dans le sol : {h}')
     bouton(b, 'vider'); avancer(g, 14); r = [j.js("() => [!!JEU.bac.BA.mo, JEU.ZJ.size, JEU.CORPS.length]") for j in g]; verifie(r == [[False, 0, 0]] * 2, f"l'arène n'est pas vide : {r}")
     bouton(a, 'calme'); bouton(b, 'horde'); avancer(g, 30); n = [j.js("() => JEU.ZJ.size") for j in g]; verifie(n == [5, 5], f'zombies : {n}')
     a.js("() => { JEU.P.protege = 0; JEU.teleporter(0, 1, 0, 1.7); }"); vie = 100
@@ -127,7 +128,41 @@ def bac(L):
     bouton(b, 'lames'); avancer(g, 20); e = [j.js("() => JEU.bac.PG.lames[0].a") for j in g]; verifie(abs(e[0]) + abs(e[1]) > .01 and abs(e[0] - e[1]) < .12, f'lames : {e}'); sain(*g); return f'membres 9 et 12 coupés pareil chez les deux, tête tranchée, horde qui attaque (vie {vie:.0f})'
 
 
-TOUS = [demarrage, cartes, deplacement, arme, decoupe, piece, rapport, salon, versions, bac, quatre]
+def physique(L):
+    """deux mains sur un corps, arme plantée dans un mur, lame vers le sol, bras arraché à mains nues ; à deux joueurs, seule la rupture passe"""
+    L.neuf(); j = L.joueur(760, 440); j.casque(); j.js("() => { JEU.phase('bac', {}); }")
+    for _ in range(240):
+        if j.js("() => JEU.bac.BA.pret === 1"): break
+        j.js("() => pasx(4)"); j.page.wait_for_timeout(300)
+    j.js("() => { pasx(40); JEU.P.protege = 1e9; JEU.bac.BA.calme = 1; }"); j.js((RACINE / 'tests' / 'mains.js').read_text(encoding='utf8'))
+    nu, sol = j.js("() => versLeSol(null)"), {k: j.js("k => versLeSol(k)", k) for k in ('katana', 'machette', 'hache', 'masse')}; verifie(nu > .1, f'à main nue, le poing doit porter le corps : {nu}'); verifie(max(sol.values()) < .01, f'une lame vers le sol soulève le joueur : {sol}')
+    lent, m = j.js("() => planterEtMonter(1.2, .4)"), j.js("() => planterEtMonter(3.6, .4)"); verifie(not lent['plante'], 'un simple contact plante la lame'); verifie(m['plante'] and m['etat'] == 'EMBEDDED_WALL' and m['prise'] and m['monte'] > .35 and m['sortie'], f'ancrage au mur : {m}')
+    b = j.js("() => arracherBras()"); verifie(b['tenu'] == 8 and b['cou'] == 1 << 8 and b['vivant'] and b['debout'] and b['hp'][1] > b['hp'][0] * .6 and b['enMain'] == 8, f'bras arraché : {b}')
+    c, t = j.js("() => ecarteler(2, 9)"), j.js("() => ecarteler(2, 3)"); verifie(c['deux'] and c['cou'] == 1 << 8 and c['mains'] == [-1, 8] and c['k'] >= 1, f'épaule : {c}'); verifie(t['cou'] == 1 << 3 and t['mains'] == [-1, 3], f'cou : {t}'); mou = j.js("() => ecarteler(2, 9, .12)"); verifie(mou['deux'] and not mou['cou'], f'sans vraie traction, rien ne doit céder : {mou}'); sain(j)
+    j.fermer(); L.neuf(); g = L.groupe(2); a, i = g; a.js("() => { JEU.choix().jeu = 'bac'; JEU.hote({ k: 'lancer' }); }"); jusque(g, "() => JEU.G.ph === 'bac' && JEU.bac.BA.pret === 1", 300, 'les deux sont dans la sandbox')
+    for q in g: q.js("async () => { JEU.P.protege = 1e9; window.ZO = await import('./zombis.js'); }")
+    i.js("() => JEU.hote({ k: 'sbb', b: 'calme' })"); avancer(g, 40); i.js("() => JEU.hote({ k: 'sbb', b: 'neufs' })"); avancer(g, 60); n = a.js("() => { const z = [...JEU.ZJ.values()][0]; ZO.mourir(z, [0, 0, 1], 2, 2); return z.id; }"); avancer(g, 60)
+    i.js("n => { const c = JEU.CORPS.find(c => c.ori === n); ZO.detacher(c, 5, JEU.V(1, 0, 0), null, 1); }", n); avancer(g, 14); a.js("n => { const c = JEU.CORPS.find(c => c.ori === n && c.r < 0); ZO.eclaterCrane(c, JEU.V(1, 0, 0)); }", n); avancer(g, 14)
+    r = [q.js("() => JEU.CORPS.map(c => c.r + ':' + c.cou).sort().join(' ')") for q in g]; verifie(r[0] == r[1] == '-1:40 5:32', f'ruptures vues différemment : {r}')
+    i.js("() => JEU.hote({ k: 'sbb', b: 'imm' })"); avancer(g, 20); i.js("() => { for (const z of JEU.ZJ.values()) JEU.frapperZ(z, 3, 999, JEU.V(1, 0, .3), 1, JEU.moignon(z, 3).p, 'arrache'); }"); avancer(g, 150); r = [q.js("() => [JEU.ZJ.size, [...JEU.ZJ.values()].every(z => z.cou >> 3 & 1)]") for q in g]; verifie(r == [[2, True]] * 2, f'zombies immortels : {r}'); i.js("() => JEU.hote({ k: 'sbb', b: 'neufs' })"); avancer(g, 60); r = [q.js("() => [JEU.ZJ.size, [...JEU.ZJ.values()].some(z => z.cou), JEU.CORPS.length]") for q in g]; verifie(r == [[3, False, 0]] * 2, f'remise à neuf : {r}'); sain(*g)
+    return f"lame vers le sol {max(sol.values()):.2f} m (main nue {nu:.2f}), hissé de {m['monte']:.2f} m, épaule cède à {c['a']:.2f} m, cou à {t['a']:.2f} m"
+
+
+def portes(L):
+    """les portes battantes : une main les pousse, elles reviennent en balançant ; passer celle de la sandbox y emmène"""
+    L.neuf(); g = L.groupe(2); a, b = g
+    for q in g: q.js("async () => { window.PT = (await import('./portes.js')).essaiPortes; JEU.P.protege = 1e9; }")
+    verifie(a.js("() => PT.L.length") == 4, 'il manque des battants'); a.js("() => JEU.teleporter(-10.2, 12.7, -1.57)"); b.js("() => JEU.teleporter(-11.5, 9.5, -1)"); avancer(g, 12); mx = [0, 0]; arr = 0
+    for _ in range(26):
+        a.js("() => { JEU.rig.position.x += .17; }"); avancer(g, 1); e = [q.js("() => PT.etat().slice(0, 2)") for q in g]; mx = [max(m, max(abs(x) for x in v)) for m, v in zip(mx, e)]; arr = max(arr, max(e[0]))
+    verifie(min(mx) > .5, f'les battants ne s\'ouvrent pas chez les deux : {mx}'); verifie(arr > .1, f'ils ne balancent pas au retour : {arr}'); avancer(g, 70); r = [q.js("() => PT.etat()") for q in g]; verifie(r == [[0, 0, 0, 0]] * 2, f'ils ne se referment pas : {r}')
+    for q in g:
+        q.js("() => JEU.teleporter(-9.6, 7.6, -1.57)"); avancer(g, 6)
+        for _ in range(16): q.js("() => { JEU.rig.position.x += .16; }"); avancer(g, 1)
+    jusque(g, "() => JEU.G.ph === 'bac' && JEU.bac.BA.pret === 1", 300, 'les deux entrent dans la sandbox'); sain(*g); return f'ouverture {mx[0]:.2f} et {mx[1]:.2f} rad, retour {arr:.2f} rad'
+
+
+TOUS = [demarrage, cartes, deplacement, arme, decoupe, piece, rapport, salon, versions, bac, physique, portes, quatre]
 
 if __name__ == '__main__':
     mots = [a for a in sys.argv[1:] if not a.startswith('--')]; choix = [t for t in TOUS if not mots or t.__name__ in mots]; L, rates = Labo(EN_LIGNE if '--en-ligne' in sys.argv else None), 0

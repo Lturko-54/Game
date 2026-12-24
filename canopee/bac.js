@@ -9,20 +9,22 @@ import { tex } from './charge.js';
 import { MONSTRES } from './monstres.js';
 import { ARMES } from './persos.js';
 import { chargerLieu, ouvrirLieuS, depart, majChamps, poserMunitions } from './survie.js';
-import { CORPS, creerZ, creerBoss, vivants, toucherZ, mourir, segseg, emettreZ } from './zombis.js';
+import { CORPS, creerZ, creerBoss, vivants, toucherZ, mourir, segseg, emettreZ, remettreZ, viderMorts, tenirCorps } from './zombis.js';
+import { fragile } from './tension.js';
 import { segZ, osVivants } from './mouv.js';
 import { viderCorps, viderMorceaux } from './corps.js';
 import { gicler, nettoyer } from './sang.js';
 import { B as CB } from './chabot.js';
 import { quitter, noir, eclaircir, placer, BR, enBot, chargerBot, naitreBot, installerBot, hoteBot, lacherBot, sonnerBot, alerterBot, retirerBot, peauxEntieres, corpsBot, etatBot, preparerObjets, sync, objets, moiJoue, interChasse, chNoirs } from './chasse.js';
 import { gelerSucces } from './succes.js';
+import { nomE, motE, batirBanc, ecrireBanc, majForces, texteForces } from './banc.js';
 import { cible, visible, plaie, jointDe, blessure, dessinerVif, trancher, abattre, liberer, fiche } from './blesse.js';
 import { P, G, H, S, ZJ, OPT, autres, temps, nb, emettre, message, choc, vibrer, panneau, dessin, subir, pieds, Rendu, cam, objectifSet, presents, nomDe, moi, allerZone, phase, fumee, relever, armer, perdreBras, lacher, prendreArme, armeDe, grenadesPlanque, eclabousse, gBoss, explosion } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 100) / 100, rd3 = x => Math.round(x * 1000) / 1000, Y = V(0, 1, 0), Z0 = 'bac';
 const v0 = V(), v1 = V(), v2 = V(), v3 = V(), v4 = V(), m0 = new T.Matrix4(), q0 = new T.Quaternion(), col = new T.Color(), xr = () => Rendu.xr.isPresenting;
 /* ================= ce que tout le monde partage ================= */
 /** mo : le grand monstre { n, k, pv, pvm, t0, z } ; pg : pièges en marche { nom: [départ, fin] } */
-const BA = { pret: 0, calme: 0, ami: 1, lune: 0, pg: {}, mo: null, dg: { t: 0, d: 0, m: 0, p: {} } }; let pts = null, tour = 0, nMo = 0, att = null;
+const BA = { pret: 0, calme: 0, ami: 1, lune: 0, imm: 0, vect: 0, pg: {}, mo: null, dg: { t: 0, d: 0, m: 0, p: {} } }; let pts = null, tour = 0, nMo = 0, att = null;
 const MAXZ = LEGER ? 7 : 9, PVM = { gorille: 250, ecorche: 210, traqueuse: 185, recousu: 300 }, NOMS = { gorille: 'DARKMONKEY', ecorche: 'SKINLESS', traqueuse: 'MORDÉLIA', recousu: 'FERROX' }, DUREE = 22;
 export const amisBac = () => !!BA.ami;
 const enBac = () => G.ph === 'bac' && !!G.ch;
@@ -30,21 +32,21 @@ const enBac = () => G.ph === 'bac' && !!G.ch;
 const TOUCHES = [['gorille', 'DARKMONKEY', '#ff3b22'], ['ecorche', 'SKINLESS', '#ff3b22'], ['traqueuse', 'MORDÉLIA', '#ff3b22'], ['recousu', 'FERROX', '#ff3b22'], ['morvan', 'MORVAN', '#ff3b22'], ['abysses', 'LES ABYSSÉS', '#2f9dff'], ['zombie', 'ZOMBIE', '#7ddc3a'], ['horde', 'HORDE', '#7ddc3a'], ['calme', '', '#ffb52a'], ['pieges', '', '#ffb52a'], ['ami', '', '#ffb52a'], ['lune', '', '#b06cff'], ['soin', 'SOINS', '#f4f4f0'], ['vider', 'RESET ARÈNE', '#f4f4f0']];
 const nomT = k => k === 'calme' ? BA.calme ? 'ILS SONT CALMES' : 'ILS ATTAQUENT' : k === 'pieges' ? Object.keys(BA.pg).length ? 'PIÈGES : MARCHE' : 'PIÈGES : ARRÊT' : k === 'ami' ? BA.ami ? 'ENTRE SINGES : OUI' : 'ENTRE SINGES : NON' : k === 'lune' ? BA.lune ? 'GRAVITÉ : LUNE' : 'GRAVITÉ : TERRE' : TOUCHES.find(t => t[0] === k)[1];
 /** ce que fera cette touche, en clair, pour qui la vise */
-const motT = o => NOMS[o.b] || o.b === 'morvan' ? `faire venir ${NOMS[o.b] || 'MORVAN'}` : ({ abysses: 'faire sortir LES ABYSSÉS', zombie: 'un zombie', horde: 'une horde', calme: BA.calme ? 'ils attaquent' : 'ils restent calmes', pieges: Object.keys(BA.pg).length ? 'arrêter tous les pièges' : 'démarrer tous les pièges', ami: BA.ami ? 'plus de coups entre singes' : 'coups entre singes permis', lune: BA.lune ? 'gravité normale' : 'gravité de la Lune', soin: 'soigner tout le monde', vider: 'tout remettre à neuf', lames: 'les lames', piques: 'les piques', presse: 'la presse', helice: 'l\'hélice' })[o.b];
+const motT = o => NOMS[o.b] || o.b === 'morvan' ? `faire venir ${NOMS[o.b] || 'MORVAN'}` : ({ abysses: 'faire sortir LES ABYSSÉS', zombie: 'un zombie', horde: 'une horde', calme: BA.calme ? 'ils attaquent' : 'ils restent calmes', pieges: Object.keys(BA.pg).length ? 'arrêter tous les pièges' : 'démarrer tous les pièges', ami: BA.ami ? 'plus de coups entre singes' : 'coups entre singes permis', lune: BA.lune ? 'gravité normale' : 'gravité de la Lune', soin: 'soigner tout le monde', vider: 'tout remettre à neuf', lames: 'les lames', piques: 'les piques', presse: 'la presse', helice: 'l\'hélice' })[o.b] || motE(o.b, BA);
 /* ================= entrer, sortir ================= */
 const vide = () => ({ jeu: Z0, niveau: Z0, monstre: null, ago: {}, e: 'jeu', t: 0, m: [], vies: Object.fromEntries(Array.from({ length: 32 }, (_, i) => [i, 99])), sc: {}, ban: [], obj: [], pris: 0, besoin: 0, ouvert: 0, dehors: [], r: 1 });
 export async function entrerBac(p = {}) {
-  const c = ++tour, la = () => c === tour && G.ph === 'bac'; quitter(); gelerSucces(1); G.ch = vide(); Object.assign(BA, { pret: 0, calme: 0, ami: 1, lune: 0, pg: {}, mo: null, dg: { t: 0, d: 0, m: 0, p: {} } }); att = null; G.grav = 0; noir('', 'Sandbox : chargement…');
+  const c = ++tour, la = () => c === tour && G.ph === 'bac'; quitter(); gelerSucces(1); G.ch = vide(); Object.assign(BA, { pret: 0, calme: 0, ami: 1, lune: 0, imm: 0, vect: 0, pg: {}, mo: null, dg: { t: 0, d: 0, m: 0, p: {} } }); att = null; G.grav = 0; noir('', 'Sandbox : chargement…');
   try { await chargerNiveau(Z0, S); await chargerNav(Z0); await chargerLieu(Z0); await preparerObjets(); await batir(); } catch (e) { console.error(e); if (!la()) return; message('La sandbox n\'a pas pu être chargée', 6); eclaircir(); if (N.hote) phase('planque'); return; }
   if (!la()) return; pts = NIVEAUX[Z0].pts; ouvrirLieuS(Z0); poserMunitions(-7.4, pts.departs[0][1] + .9, 20); allerZone(Z0); await prechauffer(Z0, Rendu, cam, S); if (!la()) return;
   G.ch.obj = pts.objets.map(o => [...o]); G.ch.r++; sync(); placer(depart()); armer(); eclaircir(); Son.jouer('jump'); BA.pret = 1; if (p.e) recevoirEtat(p.e); if (p.mo) reprendre(p.mo);
   message(xr() ? 'SANDBOX. Appuie sur les boutons du pupitre : tu choisis ce qui arrive.' : 'SANDBOX. Approche-toi du pupitre et vise un bouton : E pour appuyer.', 7);
 }
-export function quitterBac() { tour++; gelerSucces(0); BA.pret = 0; G.grav = 0; retirerBot(); peauxEntieres(); oublier(); liberer(); quitter(); eclaircir(); for (const o of CH_) o.visible = false; if (gB) gB.visible = false; mireT = .001; majCoup(1); P.elanT = 0; }
+export function quitterBac() { tour++; gelerSucces(0); BA.pret = 0; BA.imm = BA.vect = 0; majForces(0); G.grav = 0; retirerBot(); peauxEntieres(); oublier(); liberer(); quitter(); eclaircir(); for (const o of CH_) o.visible = false; if (gB) gB.visible = false; mireT = .001; majCoup(1); P.elanT = 0; }
 /** pour celui qui arrive en cours de route */
 export const etatBac = () => ({ e: etat(), mo: BA.mo && !BA.mo.z?.fini ? { k: BA.mo.k, n: BA.mo.n, pv: BA.mo.pv, pvm: BA.mo.pvm, cou: BA.mo.z?.cou || 0, pc: BA.mo.z?.pc || {}, pl: (BA.mo.z?.pl || []).slice(-10) } : null });
-const etat = () => ({ calme: BA.calme, ami: BA.ami, lune: BA.lune, pg: Object.fromEntries(Object.entries(BA.pg).map(([k, [a, b]]) => [k, [rd(temps - a), rd(b - temps)]])), dg: BA.dg });
-function recevoirEtat(e) { BA.calme = e.calme | 0; BA.ami = e.ami | 0; if (BA.lune !== (e.lune | 0)) { BA.lune = e.lune | 0; } G.grav = BA.lune ? 3.1 : 0; const pg = {}; for (const k in e.pg) pg[k] = [temps - e.pg[k][0], temps + e.pg[k][1]]; BA.pg = pg; if (e.dg) BA.dg = e.dg; }
+const etat = () => ({ calme: BA.calme, ami: BA.ami, lune: BA.lune, imm: BA.imm, vect: BA.vect, pg: Object.fromEntries(Object.entries(BA.pg).map(([k, [a, b]]) => [k, [rd(temps - a), rd(b - temps)]])), dg: BA.dg });
+function recevoirEtat(e) { BA.calme = e.calme | 0; BA.ami = e.ami | 0; BA.imm = e.imm | 0; BA.vect = e.vect | 0; if (BA.lune !== (e.lune | 0)) { BA.lune = e.lune | 0; } G.grav = BA.lune ? 3.1 : 0; const pg = {}; for (const k in e.pg) pg[k] = [temps - e.pg[k][0], temps + e.pg[k][1]]; BA.pg = pg; if (e.dg) BA.dg = e.dg; }
 const oublier = () => { BA.mo = null; if (G.ch) G.ch.monstre = null; visible(null); };
 /** un joueur arrive pendant qu'un monstre est là */
 async function reprendre(o) { const c = tour; await chargerBot(o.k); if (c !== tour || BA.mo) return; entrerMonstre(o); const z = BA.mo.z; z.cou = o.cou; z.pc = o.pc || {}; z.pl = o.pl || []; boiter(z); }
@@ -64,9 +66,10 @@ const LAME = { lame: 1, hache: 1, fil: 1 }, AR = { 5: 1, 6: 1, 7: 1, 8: 1, 9: 1,
 /** hôte : les points de vie, ce qui se coupe, ce qui le sonne */
 function toucher(m, par) {
   const M = BA.mo, z = M?.z; if (!z || z.n !== m.n || z.fini || M.pv <= 0 || !Number.isFinite(m.d) || !fini4(m.dir)) return; const os = m.os | 0, j = jointDe(os), tete = j === 3, x = fini4(m.x) ? m.x : null, kf = x ? x[0] : 9, lame = !!LAME[m.y]; if (z.cou >> j & 1 && j > 2) return;
+  if (m.y === 'arrache') { /* à deux mains, et seulement s'il est déjà bien entamé */ if (j > 2 && !(z.cou >> j & 1) && fragile(z, j) > .25 && couper(j, null, m.dir, par)) tuer(par, m.dir, os, 'arrache'); else if (par >= 0) alerterBot(par); return; }
   /* une lame bien orientée et rapide fait bien plus mal qu'un coup mou, et entame le membre jusqu'à le trancher */
   const fr = lame && x ? clamp(kf, 0, 2) : 0; let d = clamp(m.d, 0, 90) * (tete ? 1.6 : j > 4 ? .8 : 1) * (1 + .8 * fr); if (m.y === 'estoc') d *= 1.3; M.pv = Math.max(0, M.pv - d); if (j > 2) z.pv[j] -= d * (m.y === 'plat' ? .2 : lame ? 1.35 + .5 * fr : 1); compter(par, d);
-  emettre({ k: 'sbd', n: z.n, os, d: rd(d), dir: m.dir, w: m.w, y: m.y, pv: rd(M.pv), a: par });
+  emettre({ k: 'sbd', n: z.n, os, d: rd(d), dir: m.dir, w: m.w, y: m.y, pv: rd(M.pv), a: par, ...(j > 2 ? { l: rd(Math.max(0, z.pv[j])) } : {}) });
   let mort = M.pv <= 0; if (j > 2 && z.pv[j] <= 0 && !(z.cou >> j & 1)) { const net = lame && kf > .3 && x && x[2] === j; mort = couper(j, net ? x.slice(3, 7) : null, m.dir, par) || mort; }
   if (mort) return tuer(par, m.dir, os, m.y); if (par >= 0) alerterBot(par);
   /* assez de dégâts d'un coup : il lâche sa proie ; assez en deux secondes : il est sonné */
@@ -80,6 +83,8 @@ const sansBras = z => (z.cou & (1 << 5 | 1 << 6 | 1 << 7)) && (z.cou & (1 << 8 |
 export function boumBac(p) { const M = BA.mo, z = M?.z; if (!z || z.fini) return; const c = v1.set(z.x, z.y + 1, z.z), L = c.distanceTo(p); if (L > 4.8) return; const f = 1 - L / 5, d = c.clone().sub(p).setY(1.2).normalize().toArray(); toucher({ n: z.n, os: 2, d: 34 * f, dir: d, w: 0, y: 'boum' }, -1); for (const j of [5, 8, 11, 14, 6, 9, 12, 15]) if (BA.mo === M && !z.fini && Math.random() < f * .5) toucher({ n: z.n, os: j, d: 22 * f, dir: d, w: 0, y: 'boum' }, -1); if (BA.mo === M && !z.fini) sonnerBot(); }
 /* ---------- compteurs : l'hôte additionne, chacun affiche ---------- */
 let cT = 0, cN = 0; const HIS = [];
+/** réglage d'essai : on coupe tant qu'on veut, rien ne meurt */
+export const immortels = () => !!BA.imm;
 export function noterZ(par, d) { if (N.hote && enBac()) compter(par, Math.min(d, 60)); }
 function compter(par, d) { const D = BA.dg; D.t += d; D.m = Math.max(D.m, d); if (par >= 0) D.p[par] = (D.p[par] || 0) + d; HIS.push([temps, d]); cN = 1; }
 function majCompteurs(dt) { while (HIS.length && temps - HIS[0][0] > 4) { HIS.shift(); cN = 1; } if ((cT -= dt) > 0 || !cN) return; cT = .3; cN = HIS.length ? 1 : 0; const D = BA.dg; D.d = HIS.reduce((a, h) => a + h[1], 0) / clamp(temps - (HIS[0]?.[0] ?? temps), 1, 4); emettre({ k: 'sbt', t: rd(D.t), d: rd(D.d), m: rd(D.m), p: Object.fromEntries(Object.entries(D.p).map(([k, v]) => [k, Math.round(v)])) }); }
@@ -89,10 +94,12 @@ function appuyer(b, de) {
   if (!BA.pret || (DER[de] || 0) > temps) return; DER[de] = temps + .3; emettre({ k: 'sba', b, a: de });
   if (NOMS[b]) return void (att?.k !== b && appeler(b)); if (b === 'zombie') return void zombies(1); if (b === 'horde') return void zombies(5); if (b === 'abysses') return abyssés(); if (b === 'morvan') return morvan();
   if (b === 'vider') { att = null; emettre({ k: 'sbv' }); return; } if (b === 'soin') return void emettre({ k: 'sbs' });
-  if (b === 'calme') { BA.calme ^= 1; for (const z of ZJ.values()) if (z.type !== 'boss') z.mann = BA.calme ? [z.x, z.z, z.yaw] : null; } if (b === 'ami') BA.ami ^= 1; if (b === 'lune') BA.lune ^= 1;
+  if (b === 'calme') { BA.calme ^= 1; for (const z of ZJ.values()) if (z.type !== 'boss') z.mann = BA.calme ? [z.x, z.z, z.yaw] : null; } if (b === 'ami') BA.ami ^= 1; if (b === 'lune') BA.lune ^= 1; if (b === 'imm') BA.imm ^= 1; if (b === 'vect') BA.vect ^= 1; if (b === 'neufs') return remettre();
   if (b === 'pieges') { const on = Object.keys(BA.pg).length; BA.pg = {}; if (!on) for (const k of ['lames', 'piques', 'presse', 'helice']) BA.pg[k] = [temps, temps + DUREE * 2]; } if (['lames', 'piques', 'presse', 'helice'].includes(b)) { if (BA.pg[b]) delete BA.pg[b]; else BA.pg[b] = [temps, temps + DUREE]; }
   emettre({ k: 'sbe', e: etat(), b });
 }
+/** les zombies retrouvent leurs membres, les morts et les morceaux disparaissent, et il en revient jusqu'à trois */
+function remettre() { emettre({ k: 'sbz' }); for (let i = compteZ(); i < 3; i++) { const [x, z] = solArene(1, 5.5); creerMort('marcheur', x, z); } }
 const compteZ = () => { let n = 0; for (const z of ZJ.values()) if (z.zone === Z0 && z.type !== 'boss') n++; return n; };
 /** un point du sol de l'arène, loin des piliers et des autres */
 function solArene(r0, r1) { const av = lieu.v, [x, z] = pts.arene; aller(Z0); let q = null; for (let e = 0; e < 40 && !q; e++) { const a = al(0, 6.283), r = al(r0, r1), X = x + Math.cos(a) * r, W = z + Math.sin(a) * r; if (distance(X, .8, W) > .55 && ![...ZJ.values()].some(o => Math.hypot(o.x - X, o.z - W) < .9)) q = [X, W]; } aller(av); return q || [x, z]; }
@@ -108,20 +115,21 @@ export function msgBac(m, de) {
   switch (m.k) {
     case 'sbb': if (N.hote) appuyer(String(m.b), de); break;
     case 'sba': enfoncer(m.b, m.a); break;
-    case 'sbe': { const a = { ...BA }; recevoirEtat(m.e); if (m.b === 'calme') message(BA.calme ? 'Ils sont calmes : ils encaissent sans attaquer.' : 'Ils attaquent !', 3); if (m.b === 'ami') message(BA.ami ? 'Singe contre singe : vos armes vous blessent.' : 'Vos armes ne vous blessent plus entre vous.', 3.5); if (m.b === 'lune') message(BA.lune ? 'Gravité de la Lune : saute !' : 'Gravité normale', 3); if (Object.keys(BA.pg).length > Object.keys(a.pg).length) { Son.jouer('alarme'); message('Les pièges démarrent : écarte-toi, ou attires-y un monstre.', 3.5); } break; }
+    case 'sbe': { const a = { ...BA }; recevoirEtat(m.e); if (m.b === 'calme') message(BA.calme ? 'Ils sont calmes : ils encaissent sans attaquer.' : 'Ils attaquent !', 3); if (m.b === 'ami') message(BA.ami ? 'Singe contre singe : vos armes vous blessent.' : 'Vos armes ne vous blessent plus entre vous.', 3.5); if (m.b === 'imm') message(BA.imm ? 'Zombies immortels : coupe-les autant que tu veux, ils tiennent debout.' : 'Les zombies peuvent de nouveau mourir.', 3.5); if (m.b === 'vect') message(BA.vect ? 'Vert, jaune, rouge : ce que tu tires va céder. Bleu : le mur. Violet : ce poing ne te soulève pas.' : 'Forces cachées', BA.vect ? 6 : 2); if (m.b === 'lune') message(BA.lune ? 'Gravité de la Lune : saute !' : 'Gravité normale', 3); if (Object.keys(BA.pg).length > Object.keys(a.pg).length) { Son.jouer('alarme'); message('Les pièges démarrent : écarte-toi, ou attires-y un monstre.', 3.5); } break; }
     case 'sbx': message(m.t, 3.5); if (m.s) { const [x0, a, x1, b] = pts.bassin; Son.jouer(m.s === 1 ? 'plouf' : 'rug', m.s === 1 ? V((x0 + x1) / 2, .5, (a + b) / 2) : null); } break;
     case 'sbr': sortirMonstre(1); for (let i = CORPS.length; i--;) if (CORPS[i].garde && CORPS[i].type === 'bete') CORPS[i].garde = 0, CORPS[i].t = Math.max(CORPS[i].t, 40); break;
     case 'sbm': { const c = tour; BA.appel = m.g; message(`${NOMS[m.g]} arrive…`, 3); Son.jouer('alarme'); chargerBot(m.g).then(() => { if (c === tour && enBac()) hote({ k: 'sbp', n: m.n }); }).catch(e => { console.error(e); hote({ k: 'sbp', n: m.n }); }); break; }
     case 'sbp': if (N.hote && att?.n === m.n) att.prets.add(de); break;
     case 'sbi': { BA.appel = null; nMo = Math.max(nMo, m.n); entrerMonstre({ ...m, k: m.g }); const p = V(...m.p); fumee(p.clone().add(V(0, .8, 0)), 14, '#3a3f45', .7, 2.8, 1.3, 1.2, .75); Son.jouer({ traqueuse: 'hurlf', recousu: 'bobine' }[m.g] || 'rug', p); choc(.25); H.forEach(h => vibrer(h, .5, 250)); message(`${NOMS[m.g]} : ${Math.round(m.pv * 10)} points de vie. ${{ gorille: 'Aveugle, il écoute.', ecorche: 'Ses lianes attrapent de loin.', traqueuse: 'Elle grimpe partout.', recousu: 'Quand il se charge, sors de sa vue.' }[m.g]}`, 5); break; }
     case 'sbh': if (N.hote) toucher(m, de); break;
-    case 'sbd': if (z?.n === m.n) { M.pv = m.pv; if (fini4(m.w) && m.w.length >= 5) blessure(z, m.w); encaisse(z, m); } break;
-    case 'sbc': if (z?.n === m.n && !(z.cou >> m.j & 1)) { const net = !!m.pn; trancher(z, m.j, m.pn, !net, m.dir); boiter(z); if (m.j !== 3) { M.pv = Math.max(1, M.pv - M.pvm * .07); Son.jouer({ traqueuse: 'tcri', recousu: 'rcri', ecorche: 'ecri' }[M.k] || 'rug', V(z.x, z.y + 1.2, z.z)); message(`${AR[m.j] ? 'Un bras' : 'Une jambe'} de ${NOMS[M.k]} ${net ? 'coupé' : 'arraché'}${AR[m.j] ? '' : 'e'} !${sansBras(z) ? ' Il ne peut plus te tenir.' : JA[m.j] && M.k !== 'gorille' && M.k !== 'traqueuse' ? ' Il se traîne.' : ''}`.replace('arrachée', 'arrachée'), 3); } choc(.12); } break;
+    case 'sbd': if (z?.n === m.n) { M.pv = m.pv; if (fini4(m.w) && m.w.length >= 5) blessure(z, m.w); if (m.l !== undefined) z.pv[jointDe(m.os)] = m.l; encaisse(z, m); } break;
+    case 'sbc': if (z?.n === m.n && !(z.cou >> m.j & 1)) { const net = !!m.pn, c = trancher(z, m.j, m.pn, !net, m.dir); boiter(z); for (const h of H) if (h.tenu?.z === z && h.tenu.j === m.j) { /* arraché : il reste dans les mains */ const o = h.tenu.os; h.tenu = null; if (!h.objet && m.a === N.moi) { tenirCorps(h, c, o); vibrer(h, 1, 220); } } if (m.j !== 3) { M.pv = Math.max(1, M.pv - M.pvm * .07); Son.jouer({ traqueuse: 'tcri', recousu: 'rcri', ecorche: 'ecri' }[M.k] || 'rug', V(z.x, z.y + 1.2, z.z)); message(`${AR[m.j] ? 'Un bras' : 'Une jambe'} de ${NOMS[M.k]} ${net ? 'coupé' : 'arraché'}${AR[m.j] ? '' : 'e'} !${sansBras(z) ? ' Il ne peut plus te tenir.' : JA[m.j] && M.k !== 'gorille' && M.k !== 'traqueuse' ? ' Il se traîne.' : ''}`.replace('arrachée', 'arrachée'), 3); } choc(.12); } break;
     case 'sbk': if (z?.n === m.n && !z.fini) mourirMonstre(m); break;
     case 'sbo': if (m.a === N.moi && P.zone === Z0) { subir(m.d); Son.jouer('croque', P.tete.p); H.forEach(h => vibrer(h, .8, 160)); } break;
     case 'sbt': if (!N.hote || true) BA.dg = { t: m.t, d: m.d, m: m.m, p: { ...m.p } }; if (N.hote) { /* l'hôte garde ses décimales */ } break;
     case 'sbs': Son.jouer('soin', null); if (P.zone === Z0) { if (P.terre && !P.mortCh && !P.tenu) { relever(P.max); placer(depart()); } else if (!P.mortCh) { P.hp = P.max; if (!P.tenu) { P.perdu = 0; P.repousse = [0, 0]; } P.visiere = 0; } } message('Tout le monde est soigné', 2.5); break;
     case 'sbv': viderArene(); message('Arène remise à neuf', 2.5); Son.jouer('porte', null); break;
+    case 'sbz': for (const z of ZJ.values()) if (z.zone === Z0 && z.type !== 'boss') remettreZ(z); viderMorts(); message('Zombies remis à neuf', 2.5); Son.jouer('porte', null); break;
     case 'sbg': if (N.hote) emettre({ k: 'sbj', a: de, y: m.y }); break;
     case 'sbj': if (m.y === 'panier') { Son.jouer('gong', V(...pts.panier)); message(m.a === N.moi ? 'PANIER !' : `Panier de ${nomDe(m.a)} !`, 3); } break;
   } return true;
@@ -132,7 +140,7 @@ function encaisse(z, m) { const d = V(...m.dir), k = clamp(m.d * .035, .05, .42)
 function mourirMonstre(m) { const M = BA.mo, z = M.z, nom = NOMS[M.k]; M.pv = 0; if (P.tenu?.par === 9) lacherLocal(); const c = abattre(z, m.dir, m.os, m.f); retirerBot(); G.ch.monstre = null; visible(null); M.mort = temps; const g = chNoirs.BETES[M.k]; if (g) g.rampe = 0; const p = c.pan.centre(V()); gicler(p, 70, V(...m.dir), 4.5); Son.jouer({ traqueuse: 'hurlf', recousu: 'rcri', ecorche: 'ecri' }[M.k] || 'rug', p); setTimeout(() => Son.jouer('chute', p), 500); choc(.3); M.txt = `${m.a === N.moi ? 'Toi' : m.a >= 0 ? nomDe(m.a) : 'Les pièges'}, en ${m.s} s`; message(`${nom} est mort. ${m.a === N.moi ? 'C\'est toi qui l\'as achevé' : m.a >= 0 ? `${nomDe(m.a)} l'a achevé` : 'Un piège l\'a achevé'}, en ${m.s} s. Son corps reste là.`, 6); Son.jouer('gagne'); }
 function lacherLocal() { P.tenu = null; P.protege = temps + 2; }
 /* ================= ce qu'on voit : pupitres, cube, pièges ================= */
-let gB = null, ecran = null, faces = [], capM = null, vitM = null, NEONS = null; const CH_ = [], CAPS = [];
+let gB = null, ecran = null, faces = [], bancs = [], capM = null, vitM = null, NEONS = null; const CH_ = [], CAPS = [];
 /** pose un objet dans le repère d'un pupitre */
 const repP = (q, x, y, z) => { const c = Math.cos(q[3]), s = Math.sin(q[3]); return V(q[0] + x * c + z * s, q[1] + y, q[2] - x * s + z * c); };
 const PENTE = Math.atan2(.24, .54);
@@ -140,7 +148,7 @@ async function batir() {
   if (gB) { gB.visible = true; return; } pts = NIVEAUX[Z0].pts; const [ac, acn, la, ray] = await Promise.all([tex('t_acier_d.webp', true, true), tex('t_acier_n.webp', false, true), tex('t_larmee_d.webp', true, true), tex('t_raye_d.webp', true, true)]); const G_ = new T.Group();
   /* les boutons : un socle, une calotte qui s'enfonce, une plaque écrite */
   const so = new T.LatheGeometry([[.105, 0], [.105, .012], [.09, .02], [.076, .02], [.076, 0]].map(q => new T.Vector2(...q)), 28), ca = new T.LatheGeometry([[0, .05], [.035, .049], [.055, .044], [.066, .034], [.07, .02], [.07, -.02]].map(q => new T.Vector2(...q)).reverse(), 28); { const n = ca.attributes.normal, c = new Float32Array(n.count * 3); for (let i = 0; i < n.count; i++) { const k = .42 + .58 * clamp(n.getY(i), 0, 1) ** .7; c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = k; } ca.setAttribute('color', new T.BufferAttribute(c, 3)); }
-  const L = []; for (let p = 0; p < pts.pupitres.length; p++) { const q = pts.pupitres[p]; q0.setFromEuler(new T.Euler(PENTE, q[3], 0, 'YXZ')); const n = V(0, 1, 0).applyQuaternion(q0), up = V(0, 0, -1).applyQuaternion(q0), c = repP(q, 0, .562, .03); TOUCHES.forEach((t, i) => { const u = (i % 7 - 3) * .472, w = i < 7 ? .19 : -.085; L.push({ b: t[0], c: t[2], p: repP(q, u, .562, .03).addScaledVector(up, w).addScaledVector(n, .004), q: q0.clone(), n: n.clone(), k: 0, but: 0, t: 0 }); }); const f = panneau(2048, 360, 3.36); f.m.material.depthTest = true; f.m.material.transparent = false; f.m.renderOrder = 0; f.m.position.copy(c).addScaledVector(n, .003); f.m.quaternion.copy(q0).multiply(new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.PI / 2)); f.m.removeFromParent(); G_.add(f.m); faces.push(f); }
+  const L = []; for (let p = 0; p < pts.pupitres.length; p++) { const q = pts.pupitres[p]; q0.setFromEuler(new T.Euler(PENTE, q[3], 0, 'YXZ')); const n = V(0, 1, 0).applyQuaternion(q0), up = V(0, 0, -1).applyQuaternion(q0), c = repP(q, 0, .562, .03); TOUCHES.forEach((t, i) => { const u = (i % 7 - 3) * .472, w = i < 7 ? .19 : -.085; L.push({ b: t[0], c: t[2], p: repP(q, u, .562, .03).addScaledVector(up, w).addScaledVector(n, .004), q: q0.clone(), n: n.clone(), k: 0, but: 0, t: 0 }); }); const f = panneau(2048, 360, 3.36); f.m.material.depthTest = true; f.m.material.transparent = false; f.m.renderOrder = 0; f.m.position.copy(c).addScaledVector(n, .003); f.m.quaternion.copy(q0).multiply(new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.PI / 2)); f.m.removeFromParent(); G_.add(f.m); faces.push(f); const e = batirBanc(G_, q, repP, q0, new T.MeshStandardMaterial({ map: ac, normalMap: acn, roughness: .5, metalness: .55, color: '#7d858c' })); bancs.push(e.f); L.push(...e.l); }
   for (const [x, , z, a, k] of pts.bornes) L.push({ b: k, c: '#ff8a1e', p: V(x, .892, z), q: new T.Quaternion(), n: V(0, 1, 0), k: 0, but: 0, t: 0, borne: 1, a }); CAPS.push(...L);
   const sm = new T.InstancedMesh(so, new T.MeshStandardMaterial({ map: ac, normalMap: acn, roughness: .45, metalness: .6, color: '#c8ccd0' }), L.length); capM = new T.InstancedMesh(ca, new T.MeshBasicMaterial({ vertexColors: true }), L.length); L.forEach((o, i) => { sm.setMatrixAt(i, m0.compose(o.p, o.q, V(1, 1, 1))); capM.setMatrixAt(i, m0); capM.setColorAt(i, col.set(o.c)); }); sm.frustumCulled = capM.frustumCulled = false; G_.add(sm, capM);
   /* le cube : quatre écrans, une seule image */
@@ -178,12 +186,12 @@ function monCoup(d, tete) { COUP.d = temps - COUP.t < .12 ? COUP.d + d : d; COUP
 function majCoup(dt) { if (mireT > 0 && (mireT -= dt) <= 0) document.getElementById('mire').className = ''; }
 const dernier = () => temps - COUP.t < 2.2 && COUP.d >= .5 ? Math.round(COUP.d * 10) : 0, mille = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ' ');
 /** ce que montre le petit écran du poignet ; change seulement quand il le faut */
-export const clePoignet = () => { const M = BA.mo; return [M && !M.z.fini ? M.k + Math.round(M.pv / M.pvm * 200) : '', dernier(), COUP.te, Math.round(BA.dg.d), ZJ.size, G.barre ? G.barre.e + '_' + Math.round(G.barre.v * 50) : ''].join(); };
+export const clePoignet = () => { const M = BA.mo; return [M && !M.z.fini ? M.k + Math.round(M.pv / M.pvm * 200) : '', dernier(), COUP.te, Math.round(BA.dg.d), ZJ.size, G.barre ? G.barre.e + '_' + Math.round(G.barre.v * 50) : '', BA.vect ? texteForces().join() : ''].join(); };
 export function poignetBac(x, mun) {
   const M = BA.mo, viv = M && !M.z.fini, bo = G.barre, t = (s, X, y, f, c, a = 'left', w) => { x.textAlign = a; x.fillStyle = c; x.font = f + 'px system-ui,sans-serif'; x.fillText(s, X, y, w); }, bar = (y, h, k, c) => { x.fillStyle = '#2a1614'; x.fillRect(20, y, 280, h); x.fillStyle = c; x.fillRect(20, y, 280 * clamp(k, 0, 1), h); };
   x.clearRect(0, 0, 320, 220); x.fillStyle = 'rgba(8,10,12,.86)'; x.beginPath(); x.roundRect(4, 4, 312, 212, 22); x.fill(); bar(20, 16, P.hp / P.max, P.hp > 35 ? '#7be04a' : '#ff5a3a'); t(mun, 20, 66, '600 25', '#ffe3ad', 'left', 280);
   if (viv || bo) { const k = viv ? M.pv / M.pvm : bo.v; t(viv ? NOMS[M.k] : 'MORVAN', 20, 106, '700 25', '#ffffff', 'left', 200); t(Math.max(1, Math.round(k * 100)) + ' %', 300, 106, '700 25', '#ff8a6a', 'right'); bar(116, 10, k, '#e0402a'); } else t(ZJ.size ? `${ZJ.size} zombie${ZJ.size > 1 ? 's' : ''}` : 'Choisis sur le pupitre', 20, 110, '600 23', '#ffe3ad', 'left', 280);
-  const d = dernier(); if (d) t(`−${mille(d)}`, 20, 164, '800 30', COUP.te ? '#ffd23a' : '#ffffff'); if (BA.dg.d > .5) t(`${mille(BA.dg.d * 10)} par s`, 300, 162, '500 21', '#9fb0bd', 'right'); t(`${nb()} joueur${nb() > 1 ? 's' : ''}${BA.ami && nb() > 1 ? ' · vos armes vous blessent' : ''}`, 20, 200, '500 19', '#8fc7b0', 'left', 280);
+  if (BA.vect) { const [u, w] = texteForces(); t(u, 20, 164, '600 21', '#ffd23a', 'left', 280); t(w, 20, 200, '600 19', '#8fd0ff', 'left', 280); return; } const d = dernier(); if (d) t(`−${mille(d)}`, 20, 164, '800 30', COUP.te ? '#ffd23a' : '#ffffff'); if (BA.dg.d > .5) t(`${mille(BA.dg.d * 10)} par s`, 300, 162, '500 21', '#9fb0bd', 'right'); t(`${nb()} joueur${nb() > 1 ? 's' : ''}${BA.ami && nb() > 1 ? ' · vos armes vous blessent' : ''}`, 20, 200, '500 19', '#8fc7b0', 'left', 280);
 }
 /* ---------- le stand de tir : ses points s'affichent au-dessus des cibles ---------- */
 let tirM = null; const TI = { n: 0, s: 0, d: 0, m: 0 }; function noterTir(n) { TI.n++; TI.s += n; TI.d = n; TI.m = Math.max(TI.m, n); ecrireTir(); }
@@ -194,7 +202,7 @@ function enfoncer(b, a) { for (const o of CAPS) if (o.b === b && !(a === N.moi &
 function majBoutons(dt) {
   const X = xr(); let ch = 0; CAPS.forEach((o, i) => {
     let e = 0; if (X && P.zone === Z0 && !P.terre && o.p.distanceToSquared(P.tete.p) < 6) for (const h of H) { if (P.perdu & 1 << h.i) continue; v0.subVectors(h.ext, o.p); const d = v0.dot(o.n), r = v0.addScaledVector(o.n, -d).length(); if (r < .105 && d > -.09 && d < .115) { const k = clamp((.115 - d) / .06, 0, 1); if (k > e) e = k; if (k > .75 && !o.main) { o.main = h; vibrer(h, 1, 70); touche(o); } } } if (o.main && !e) o.main = null; if (temps - o.t > .22) o.but = 0; const but = Math.max(e, o.but), k = o.k + clamp(but - o.k, -dt * 6, dt * 16); if (Math.abs(k - o.k) > 1e-4 || o.k0 === undefined) { o.k = k; o.k0 = 1; capM.setMatrixAt(i, m0.compose(v1.copy(o.p).addScaledVector(o.n, -.03 * k), o.q, v2.set(1, 1, 1))); ch = 1; }
-    const on = o.b === BA.mo?.k && !BA.mo.z.fini || o.b === 'calme' && BA.calme || o.b === 'ami' && BA.ami || o.b === 'lune' && BA.lune || o.b === 'pieges' && Object.keys(BA.pg).length || !!BA.pg[o.b] || o.b === BA.appel, L = (o.borne || !['calme', 'ami', 'lune', 'pieges'].includes(o.b) ? .82 : .34) + (on ? .75 + .25 * Math.sin(temps * 5) : 0) + .5 * k, q = Math.round(L * 24); if (q !== o.l) { o.l = q; capM.setColorAt(i, col.set(o.c).multiplyScalar(L)); capM.instanceColor.needsUpdate = true; }
+    const on = o.b === BA.mo?.k && !BA.mo.z.fini || o.b === 'calme' && BA.calme || o.b === 'ami' && BA.ami || o.b === 'lune' && BA.lune || o.b === 'imm' && BA.imm || o.b === 'vect' && BA.vect || o.b === 'pieges' && Object.keys(BA.pg).length || !!BA.pg[o.b] || o.b === BA.appel, L = (o.borne || !['calme', 'ami', 'lune', 'pieges', 'imm', 'vect'].includes(o.b) ? .82 : .34) + (on ? .75 + .25 * Math.sin(temps * 5) : 0) + .5 * k, q = Math.round(L * 24); if (q !== o.l) { o.l = q; capM.setColorAt(i, col.set(o.c).multiplyScalar(L)); capM.instanceColor.needsUpdate = true; }
   }); if (ch) capM.instanceMatrix.needsUpdate = true;
 }
 /** ce qu'on peut prendre ou presser d'ici : boutons, armes du râtelier, objets à lancer */
@@ -252,12 +260,12 @@ function panier() { const [x, y, z] = pts.panier; for (const o of chNoirs.LEU) {
 /* ================= à chaque image ================= */
 export function majBac(dt) {
   if (!enBac() || !BA.pret) return; if (N.hote) { majAppel(); majChamps(dt); const z = BA.mo?.z; if (z && !z.fini) { const j = z.va === 'traqueuse' ? 0 : jambes(z); hoteBot(dt, { calme: BA.calme, dt: j ? j > 1 ? .42 : .58 : 1, mordre: sansBras(z) ? mordre : 0 }); } majCompteurs(dt); }
-  if (P.tenu || P.mortCh) BR.v = Math.max(0, BR.v - dt * 1.1); moiJoue(dt); objets(dt); pieges(dt); bouger(dt); panier(); grenadesPlanque(dt); majBoutons(dt); ecrirePupitre(); ecrireCube(dt); ecrireVitesse(dt); majCoup(dt);
+  if (P.tenu || P.mortCh) BR.v = Math.max(0, BR.v - dt * 1.1); moiJoue(dt); objets(dt); pieges(dt); bouger(dt); panier(); grenadesPlanque(dt); majBoutons(dt); ecrirePupitre(); ecrireBanc(bancs, BA); ecrireCube(dt); ecrireVitesse(dt); majCoup(dt);
   const M = BA.mo; objectifSet(P.mortCh || P.terre ? 'Tu reviens dans un instant' : M && !M.z.fini ? `${NOMS[M.k]} : ${Math.round(M.pv / M.pvm * 100)} % de vie${dernier() ? ` (−${mille(dernier())})` : ''}` : G.barre ? 'Morvan est là' : ZJ.size ? `${ZJ.size} zombie${ZJ.size > 1 ? 's' : ''} dans la sandbox` : 'Sandbox : choisis sur le pupitre');
 }
 /** la peau du monstre, après son mouvement ; le choc des coups le fait pencher */
 export function dessinerBac(dt) {
-  if (gB) gB.visible = P.zone === Z0; const M = BA.mo, z = M?.z, g = z && !z.fini ? corpsBot() : null; if (!z || z.fini) return; if (!g) { z.M.forEach(m => m.elements[13] -= 0); visible(null); return; } visible(z);
+  if (gB) gB.visible = P.zone === Z0; majForces(BA.vect && BA.pret && P.zone === Z0); const M = BA.mo, z = M?.z, g = z && !z.fini ? corpsBot() : null; if (!z || z.fini) return; if (!g) { z.M.forEach(m => m.elements[13] -= 0); visible(null); return; } visible(z);
   const c = z.cp; if (c) { c.v += (-c.a * 190 - c.v * 17) * dt; c.a = clamp(c.a + c.v * dt, -.32, .32); if (Math.abs(c.a) > .002) pencher(g, c, z); } dessinerVif(z, g, dt);
 }
 function pencher(g, c, z) { const o = v0.set(z.x, z.y, z.z); q0.setFromAxisAngle(c.ax, c.a); if (g.P) { for (const n of g.o.os) { g.P[n].sub(o).applyQuaternion(q0).add(o); g.Q[n].premultiply(q0); } g.ecrire(); } else { m0.makeRotationFromQuaternion(q0); m0.setPosition(v1.copy(o).applyQuaternion(q0).negate().add(o)); for (let i = 0; i < g.W.length; i++) { g.W[i].premultiply(m0); g.os[i].matrixWorld.copy(g.W[i]); } } }

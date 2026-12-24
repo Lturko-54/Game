@@ -12,8 +12,16 @@ ecrire('version.js', r"VERSION = '[^']*', BUILD = '[^']*'", f"VERSION = '{v}', B
 (D / 'version.json').write_text(json.dumps({'v': v, 'b': b}) + '\n')
 ecrire('index.html', r"const B='[^']*';", f"const B='{b}';")
 ecrire('index.html', r"public averti\. Version [\d.]+\.", f"public averti. Version {v}.")
+# cartes, images et sons : un fichier changé depuis sa première mise en ligne reçoit une nouvelle adresse, pour ne jamais mélanger une carte neuve et une image gardée en mémoire. Les autres ne sont pas retéléchargés
+import hashlib
+O = D.parent / 'outils' / 'origine.json'; or_ = json.loads(O.read_text()); emp = {}
+for p in sorted(q for d in ('mod', 'voix', 'son') for q in (D / d).rglob('*') if q.is_file()):
+    n, h = p.relative_to(D).as_posix(), hashlib.sha1(p.read_bytes()).hexdigest()[:8]
+    if or_.setdefault(n, h) != h: emp[n] = h
+O.write_text(json.dumps(or_, indent=0, sort_keys=True) + '\n')
+(D / 'empreintes.js').write_text('// écrit par outils/preparer.py : les fichiers changés depuis leur première mise en ligne\nexport const EMP = ' + json.dumps(emp, separators=(',', ':')) + ";\n/** à ajouter à l'adresse d'un fichier de mod/, voix/ ou son/ */\nexport const h = f => EMP[f] ? '?h=' + EMP[f] : '';\n", encoding='utf8')
 mods = sorted(p.name for p in D.glob('*.js'))
 carte = '<script type="importmap">' + json.dumps({'imports': {f'./{m}': f'./{m}?b={b}' for m in mods}}, separators=(',', ':')) + '</script>'
 s = (D / 'index.html').read_text(encoding='utf8'); s = re.sub(r'<script type="importmap">.*?</script>\n?', '', s, flags=re.S); assert s.count('<script type="module">') == 1
 (D / 'index.html').write_text(s.replace('<script type="module">', carte + '\n<script type="module">'), encoding='utf8')
-print('version', v, 'numéro', b, len(mods), 'modules')
+print('version', v, 'numéro', b, len(mods), 'modules,', len(emp), 'fichiers à recharger')

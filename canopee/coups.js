@@ -32,7 +32,7 @@ export function coupsTenu(h, o, dt) {
   au(o, F.fa, a); au(o, F.fb, b); const L = Math.max(a.distanceTo(C.a), b.distanceTo(C.b)); if (L / dt > 4 && !h.sif) { Son.jouer('air', b); h.sif = .25; }
   if (L < 1.4 && !P.terre && !(P.perdu & 1 << h.i) && !h.prise) {
     const N_ = clamp(Math.ceil(L / .06), 1, 6); for (let i = 1; i <= N_; i++) {
-      x.lerpVectors(C.a, a, i / N_); y.lerpVectors(C.b, b, i / N_); const t = testerZ(x, y, F.fr, 0, C.ig); if (t && heurter(h, o, F, C, t, i / N_, dt, xr)) break;
+      x.lerpVectors(C.a, a, i / N_); y.lerpVectors(C.b, b, i / N_); const t = testerZ(x, y, F.fr, 0, C.ig, 2); if (t && heurter(h, o, F, C, t, i / N_, dt, xr)) break;
       const q = toucherCorps(x, y, F.fr); if (q && !C.ig.has(q.c) && heurterSinge(h, o, F, C, q, i / N_, xr)) break;
     }
   } noter(o, F, C);

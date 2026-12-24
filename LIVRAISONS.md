@@ -2,6 +2,79 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 9.9.1 : mains, armes au mur, bras arrachés, portes battantes (24 décembre 2026)
+
+### Les trois causes, dans le code
+
+1. **La deuxième main ne prenait rien.** Un corps, un membre ou une tête n'avait qu'une seule place pour une main (`c.pris` pour un corps, `pan.tenu` pour son ragdoll, `o.pris` pour un objet), et `corpsPres` comme `testerZ` sautaient tout ce qui était déjà tenu. Sur un zombie debout, la deuxième main remplaçait la première.
+2. **Ce n'était pas la lame qui soulevait le joueur, c'était le poing.** Mesuré : 15,4 cm de montée avec ou sans arme. En déplacement par les bras, le poing qui pointe une arme vers le bas touche le sol et sert d'appui dans `porter()`. Au mur, aucun état d'ancrage n'existait : `buter()` faisait seulement rebondir l'arme.
+3. **Un bras arraché envoyait 999 dégâts.** `majTenu` appelait la même fonction qu'un coup mortel : le zombie tombait à -320 points de vie, et l'élan de mort, calculé avec ces 999 dégâts, faisait éclater le corps.
+
+### Ce qui change
+
+- **Deux mains sur la même chose** : corps, tête, membre coupé, zombie debout, morceau d'ami. La traction vient de l'écart des deux poings au-delà de la longueur du corps tendu, plus la vitesse d'écartement. L'articulation la plus faible entre les deux mains cède, et chaque main garde son morceau. Un membre déjà blessé cède jusqu'à 60 % plus tôt. Deux mains sur une tête la font éclater. La main sent et entend la tension monter. Rien ne part sur le réseau avant la rupture (`crp` pour un corps, `qrp` pour un joueur), pour que tout le monde voie la même.
+- **Lame vers le sol** : ce poing pousse le corps en avant, il ne le soulève plus. À main nue, rien ne change.
+- **Ancrage mural `EMBEDDED_WALL`** : katana et machette à partir de 2,2 m/s, pied-de-biche 2,6, hache 2,8, à moins de 60° de la perpendiculaire du mur. Jamais dans un sol. Vibration courte, puis la poignée devient une prise : on se hisse, on la lâche, on la reprend. Pour la sortir : la gâchette, ou un coup sec en arrière. La masse et la batte rebondissent toujours.
+- **Bras arraché à mains nues** : seul ce bras part et reste dans la main. Le zombie perd un peu de vie, saigne, reste debout et attaque avec ce qui lui reste. Il meurt si sa vie tombe à zéro ou si sa tête part.
+- **Sandbox, banc d'essai** à droite du pupitre : ZOMBIES IMMORTELS, RESET BRAS / ZOMBIES, VOIR LES FORCES (traits de couleur et deux lignes au poignet).
+- **Corps des grands monstres** : morts, ils s'enfonçaient dans le sol (jusqu'à 32 cm, la tête de DARKMONKEY était impossible à saisir). Leur vraie épaisseur compte maintenant : ils reposent dessus, et leurs têtes se prennent.
+- **Zones touchables des grands monstres** : mesurées sur leur vraie peau, sans les cheveux ni la jupe. Avant, un coup à la mâchoire de MORDÉLIA comptait neuf fois sur dix pour le tronc, les pieds de FERROX ne répondaient qu'une fois sur quatre et le torse de DARKMONKEY une fois sur trois. Maintenant : 88 % pour la tête, 99 % et 79 %.
+- **Couloir de la planque** : sept vraies lampes grillagées au plafond, l'ancien néon rouge qui clignotait est enlevé.
+- **Portes battantes** à deux battants, ouverture par le milieu : une au bout du couloir, une à l'entrée de la sandbox. Mains, têtes, corps, armes et objets lancés les poussent ; elles reviennent en balançant. Derrière celle de la sandbox, un petit sas : y entrer vaut un appui sur « Y ALLER ».
+
+### Fichiers
+
+- Nouveaux : `canopee/tension.js` (deux mains), `canopee/ancrage.js` (mur et sol), `canopee/banc.js` (banc d'essai), `canopee/portes.js` (portes), `canopee/mod/sasvue.webp`, `tests/mains.js`, `canopee/empreintes.js` et `outils/origine.json` (écrits par `outils/preparer.py` : une carte, une image ou un son changé reçoit une nouvelle adresse, pour ne jamais mélanger une carte neuve et une image gardée dix minutes en mémoire par le navigateur ; seuls les 8 fichiers changés sont retéléchargés).
+- Modifiés : `zombis.js`, `corps.js`, `mouv.js`, `coups.js`, `poigne.js`, `jeu.js`, `blesse.js`, `bac.js`, `planque.js`, `salle.js`, `son.js`, `charge.js`, `nav.js`, `index.html`, `version.js`, `tests/essais.py`, `outils/preparer.py`.
+- Cartes recalculées : `mod/planque*` (lampes, portes, sas), `mod/bac.bin` et `mod/bac_l.webp` (les caisses de munitions sortaient noires).
+- `PROTO` passe de 96 à 97 : un joueur resté en 9.9 ne peut pas entrer dans un groupe en 9.9.1, il lit qu'il doit recharger la page.
+
+### Ce qui n'a pas changé
+
+Règles, dégâts des armes, monstres et cartes des autres modes. Dans la salle de vote et dans tout le bâtiment de la planque, personne ne peut blesser personne. Le panneau SANDBOX se touche toujours, comme avant.
+
+### Risques
+
+- Les seuils de force viennent d'un casque simulé. S'ils paraissent trop durs ou trop mous au vrai casque : `RES` dans `tension.js`, `PLANTE` dans `ancrage.js`.
+- Un joueur qui passe la porte de la sandbox vote pour elle. Si personne d'autre n'a voté, le départ se lance (8 secondes à plusieurs) ; un appui sur LANCER l'annule. C'est la règle du panneau, inchangée.
+- Les corps des grands monstres coûtent un peu plus de calcul pendant qu'ils tombent (une à deux secondes), rien ensuite.
+- Chaque joueur calcule les portes à partir des mêmes mains et des mêmes têtes, sans message : avec un mauvais réseau, un battant peut être vu un instant à un autre angle.
+
+### Vérifié ici
+
+Navigateur sans carte graphique, casque simulé, un à quatre joueurs simulés. Rien de tout cela n'a été essayé sur un vrai Quest, et rien n'est dit des images par seconde.
+
+- Essais du dépôt : les 13 passent en une seule série sur l'état final (`demarrage, cartes, deplacement, arme, decoupe, piece, rapport, salon, versions, bac, physique, portes, quatre`). `physique` et `portes` sont nouveaux. `quatre` ouvre quatre jeux et demande presque 8 Go de mémoire : le lancer sans rien d'autre à côté.
+- Traction : épaule, cou, hanche, genou et taille d'un cadavre de zombie cèdent entre les deux mains ; épaule, cou et genou sur les quatre grands monstres (genou de MORDÉLIA compris) ; sans vraie traction rien ne cède ; une machette coupe le corps tenu par l'autre main.
+- Arme vers le sol : montée de 0 cm avec katana, machette, hache et masse, 15 cm à main nue comme avant. Même distance parcourue avec ou sans arme tenue normalement (10,95 m), même hauteur de saut.
+- Mur : planter, se hisser, rester deux secondes, lâcher, reprendre, se hisser encore, sortir à la gâchette ou d'un coup sec, dans les deux façons de se déplacer. Un geste lent ne plante pas et ne décroche pas.
+- Bras, jambe et tête arrachés à une main, bras à deux mains : le zombie sans bras reste debout et attaque, sans jambe il rampe, sans tête il meurt.
+- Coups réels sur chaque monstre au casque simulé (hache, machette, katana, batte, trois directions, huit parties du corps) : 6 à 12 coups sur 12 touchent, la partie visée ou celle qui passe devant ; en 9.9 la tête de DARKMONKEY ne prenait qu'un coup sur onze, maintenant deux à sept sur dix.
+- À deux joueurs : mêmes ruptures, même arme plantée (vue puis prise par l'ami), mêmes réglages du banc d'essai, mêmes battants.
+- Anciens essais : histoire, reprise d'un chapitre, chasses, survie, réanimation, réalité mixte, délai pour se libérer d'un monstre, sans erreur. Ils ont tourné avant les derniers réglages des corps et des zones touchables des grands monstres, qui ne servent que dans la sandbox.
+- Coût de dessin de la planque : 5 appels de plus dans la salle de vote (127 au lieu de 122), 12 à 16 de plus dans la grande salle (187 au plus).
+
+### À vérifier sur un vrai Quest (5 minutes)
+
+1. Katana en main, pointe vers le sol, avancer : on reste à la même hauteur.
+2. Katana ou hache d'un coup franc dans un mur : une vibration, l'arme reste. Tirer vers le bas : on monte. Gâchette : elle sort.
+3. Effleurer le même mur : rien ne se plante.
+4. Zombie debout, prendre un bras et tirer : le bras reste dans la main, le zombie reste debout et attaque de l'autre.
+5. Corps au sol, une main sur le torse, l'autre sur la tête ou un bras : écarter, ça cède, chaque main garde son morceau.
+6. Deux mains sur une tête : écarter, elle éclate.
+7. ZOMBIES IMMORTELS sur oui : couper sans tuer. RESET BRAS / ZOMBIES : ils sont entiers. VOIR LES FORCES : les traits apparaissent.
+8. Pousser les portes de la main, passer sans les toucher des mains, lancer une arme dedans.
+9. À deux : refaire 4 et 5, les deux voient le même morceau partir.
+10. Panneau de mesures ouvert dans la planque et la sandbox : noter les images par seconde.
+
+### Régressions connues
+
+Aucune trouvée par les essais ci-dessus.
+
+### Revenir en arrière
+
+`git revert` du commit 9.9.1 (la version 9.9 est le commit `b1e70df`), puis `python3 outils/preparer.py 9.9 9.9c` et publier. Aucune sauvegarde n'est touchée.
+
 ## 9.9 : la SANDBOX (24 décembre 2026)
 
 ### Le concept, en court
