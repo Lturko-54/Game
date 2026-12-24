@@ -75,7 +75,7 @@ Aucune trouvée par les essais ci-dessus.
 
 ### Revenir en arrière
 
-`git revert` du commit 9.9.1 (la version 9.9 est le commit `b1e70df`), puis `python3 outils/preparer.py 9.9 9.9c` et publier. Aucune sauvegarde n'est touchée.
+`git revert` des deux commits 9.9.1, `a28da90` puis `3c73e29` (la version 9.9 est `b1e70df`), puis `python3 outils/preparer.py 9.9 9.9c` et publier. Aucune sauvegarde n'est touchée.
 
 ## 9.9 : la SANDBOX (24 décembre 2026)
 
