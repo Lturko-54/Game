@@ -3,9 +3,11 @@ import * as T from './lib/three.module.js';
 import { h } from './empreintes.js';
 const MOD = new URL('mod/', import.meta.url).href;
 const L = new T.TextureLoader(), J = {}; export const suivi = { fait: 0, total: 0, cb: null };
+/** un fichier qui ne vient pas (réseau qui saute) est redemandé trois fois ; il y en a plus de quatre cents au départ, un seul raté ne doit pas bloquer le jeu */
+const encore = async (f, nom) => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (i === 3) throw new Error(`le fichier ${nom} ne se charge pas. Vérifie ta connexion, puis recharge la page.`); await new Promise(r => setTimeout(r, 400 * 2 ** i)); } };
 const pas = p => { suivi.total++; return p.then(r => { suivi.fait++; suivi.cb?.(suivi.fait / suivi.total); return r; }); };
-export function tex(f, srgb = true, rep = false) { return pas(L.loadAsync(MOD + f + h('mod/' + f)).then(t => { t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; t.flipY = false; return t; })); }
-const bin = f => pas(fetch(MOD + f + h('mod/' + f)).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); })), lire = f => J[f] ||= fetch(MOD + f + h('mod/' + f)).then(r => r.json());
+export function tex(f, srgb = true, rep = false) { return pas(encore(() => L.loadAsync(MOD + f + h('mod/' + f)), f).then(t => { t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; t.flipY = false; return t; })); }
+const bin = f => pas(encore(() => fetch(MOD + f + h('mod/' + f)).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }), f)), lire = f => J[f] ||= encore(() => fetch(MOD + f + h('mod/' + f)).then(r => r.json()), f).catch(e => { delete J[f]; throw e; });
 const vue = (b, e, C) => new C(b, e[0], e[1]);
 export async function objet(nom) {
   const m = (await lire('objets.json'))[nom]; return Promise.all(m.map(async g => { const [b, d, n, r] = await Promise.all([bin(g.f + '.bin'), tex(g.f + '_d.webp', true, true), g.c.includes('n') ? tex(g.f + '_n.webp', false, true) : null, g.c.includes('r') ? tex(g.f + '_r.webp', false, true) : null]); const geo = new T.BufferGeometry(), e = g.ent; geo.setAttribute('position', new T.BufferAttribute(vue(b, e.p, Float32Array), 3)); geo.setAttribute('normal', new T.BufferAttribute(vue(b, e.n, Int8Array), 3, true)); geo.setAttribute('uv', new T.BufferAttribute(vue(b, e.u, Float32Array), 2)); geo.setIndex(new T.BufferAttribute(vue(b, e.i, g.nv < 65536 ? Uint16Array : Uint32Array), 1)); return { geo, d, n, r, a: g.a, met: g.m }; }));

@@ -20,6 +20,7 @@ Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les
 - **Corps des grands monstres** : morts, ils s'enfonçaient dans le sol (jusqu'à 32 cm, la tête de DARKMONKEY était impossible à saisir). Leur vraie épaisseur compte maintenant : ils reposent dessus, et leurs têtes se prennent.
 - **Zones touchables des grands monstres** : mesurées sur leur vraie peau, sans les cheveux ni la jupe. Avant, un coup à la mâchoire de MORDÉLIA comptait neuf fois sur dix pour le tronc, les pieds de FERROX ne répondaient qu'une fois sur quatre et le torse de DARKMONKEY une fois sur trois. Maintenant : 88 % pour la tête, 99 % et 79 %.
 - **Couloir de la planque** : sept vraies lampes grillagées au plafond, l'ancien néon rouge qui clignotait est enlevé.
+- **Chargement** : un fichier qui ne vient pas (réseau qui saute) est redemandé trois fois, et si un morceau du programme manque la page se recharge une fois toute seule. Avant, un seul raté sur les 446 fichiers du départ bloquait le jeu. Trouvé en vérifiant la mise en ligne.
 - **Portes battantes** à deux battants, ouverture par le milieu : une au bout du couloir, une à l'entrée de la sandbox. Mains, têtes, corps, armes et objets lancés les poussent ; elles reviennent en balançant. Derrière celle de la sandbox, un petit sas : y entrer vaut un appui sur « Y ALLER ».
 
 ### Fichiers
@@ -52,6 +53,7 @@ Navigateur sans carte graphique, casque simulé, un à quatre joueurs simulés. 
 - Coups réels sur chaque monstre au casque simulé (hache, machette, katana, batte, trois directions, huit parties du corps) : 6 à 12 coups sur 12 touchent, la partie visée ou celle qui passe devant ; en 9.9 la tête de DARKMONKEY ne prenait qu'un coup sur onze, maintenant deux à sept sur dix.
 - À deux joueurs : mêmes ruptures, même arme plantée (vue puis prise par l'ami), mêmes réglages du banc d'essai, mêmes battants.
 - Anciens essais : histoire, reprise d'un chapitre, chasses, survie, réanimation, réalité mixte, délai pour se libérer d'un monstre, sans erreur. Ils ont tourné avant les derniers réglages des corps et des zones touchables des grands monstres, qui ne servent que dans la sandbox.
+- Mauvais réseau simulé : 45 fichiers ratés une première fois, le jeu démarre quand même en 6 secondes ; un fichier absent pour de bon donne un message clair.
 - Coût de dessin de la planque : 5 appels de plus dans la salle de vote (127 au lieu de 122), 12 à 16 de plus dans la grande salle (187 au plus).
 
 ### À vérifier sur un vrai Quest (5 minutes)
