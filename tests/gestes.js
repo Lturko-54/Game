@@ -1,0 +1,18 @@
+/* Gestes d'essai, à charger après casque.js : un zombie d'entraînement devant soi, un vrai coup d'arme, une poussée des bras. */
+() => {
+  const J = JEU, V = J.V, Q = J.P.tete.q.constructor;
+  /* un mannequin seul, à d mètres devant le joueur, dans la salle d'entraînement ; il devient window.Z */
+  window.pose=(d=.85,type='marcheur',yaw=0)=>{if(J.P.tete.p.x>-12){J.teleporter(-19.7,7,0);pasx(90)}let z=null;for(let i=0;i<30&&!z;i++){z=[...J.ZJ.values()].find(z=>z.mann&&z.type===type&&z.et!=='x');if(!z)pasx(72)}if(!z)return 0;const z0=z.pv0||=z.pv.slice();z.pv=z0.slice();z.hp=z.hp0||=z.hp;delete z.teteM;delete z.sansTete;z.saigne=0;z.vide=0;z.bouts=null;z.choc=0;z.boiteux=0;z.pan=null;z.bas=0;for(const q of [...J.ZJ.values()])if(q!==z){q.x=-40+q.id*.01;q.mann=null;J.ZJ.delete(q.id)}z.mann=[-19.7,5,yaw];z.x=-19.7;z.z=5;z.yaw=yaw;z.et='m';z.t=0;z.pl.length=0;z.cou=0;z.tir=[];z.osv=undefined;z.vit=0;J.teleporter(-19.7,5+d,0);X.g=[0,0];X.t=[0,1.25,0];pasx(3);for(const h of J.H)J.enMain(h,null);for(const o of J.armes())if(o.et!=='sac')J.ranger(o);pasx(3);window.Z=z;return [z.id,z.type,z.x.toFixed(2),z.z.toFixed(2),z.pv.map(v=>+v.toFixed(1)).join(),J.P.tete.p.toArray().map(v=>+v.toFixed(2)).join()].join(' ')};
+  /* un vrai coup : la partie qui frappe passe par T, arme dans l'axe axe, mouvement vers d, en n images ; pointe : estoc */
+  window.coup=(k,T,axe,d,n=18,pointe=0,course=.24,ang=.85,suite=6)=>{const o=J.armes().find(o=>o.a===k),F=J.FER[k],AX=J.AX,TR=J.TR,M4=J.rig.matrix.constructor;axe=axe.clone().normalize();d=d.clone().normalize();let e=pointe?V(0,1,0).addScaledVector(axe,-axe.y).normalize():d.clone().addScaledVector(axe,-d.dot(axe)).normalize();const B=(a,b)=>new M4().makeBasis(a,b,V().crossVectors(a,b)),W0=B(AX,TR),W1=B(axe,e),qi=new Q().setFromRotationMatrix(W1.clone().multiply(W0.clone().invert())),S=pointe?F.pt:F.fm,ro=V().crossVectors(axe,d).normalize(),q=new Q(),r=new Q(),h=V();
+const met=u=>{q.copy(qi);if(!pointe)q.premultiply(r.setFromAxisAngle(ro,ang*u));X.q[1]=[q.x,q.y,q.z,q.w];h.copy(S).applyQuaternion(q).negate();h.copy(T).sub(V().copy(S).applyQuaternion(qi)).addScaledVector(d,course*u);mainA(1,h)};X.g[1]=0;J.enMain(J.H[1],null);met(-1);pasx(3);J.enMain(J.H[1],o);pasx(3);X.g[1]=1;pasx(3);let vm=0,L=[];for(let i=1;i<=n;i++){met(-1+2*i/n);pasx(1);const v=V().crossVectors(o.w,V().copy(S).applyQuaternion(o.q).add(o.p).sub(o.x)).add(o.v).length();vm=Math.max(vm,v);if(o.pl&&!pointe)break}pasx(suite);return 'vitesse '+vm.toFixed(1)+' m/s'};
+  /* le milieu de l'os os du mannequin */
+  window.cible=os=>{const e=Z.M[os].elements,g=J.SEGZ[os];return V(0,(g[0]+g[1])/2,0).applyMatrix4(Z.M[os])}
+  /* déplacement : les deux mains touchent le sol devant, tirent vers l'arrière en T secondes puis se lèvent ; donne la vitesse la plus haute et la distance */
+  window.poussee = (T, apres = 150) => {
+    J.teleporter(-26, 9.6, -1.57); X.t = [0, 1.25, 0]; X.m = [[-.25, 1.05, -.2], [.25, 1.05, -.2]]; pasx(40); const b = 1.25 - (J.P.tete.p.y - .02) / 1.18, n = Math.max(3, Math.round(T * 72)), x0 = J.P.tete.p.x; let p = J.P.tete.p.clone(), vm = 0;
+    for (let i = 0; i < 8 + n + apres; i++) { let z, y; if (i < 8) { z = -.34; y = b + .1 * (1 - i / 8); } else if (i < 8 + n) { const k = (i - 8) / n; z = -.34 + .595 * k * k * (3 - 2 * k); y = b - .015; } else { const k = Math.min(1, (i - 8 - n) / 10); z = .255 - .595 * k; y = b + .1 + .16 * Math.sin(k * 3.14); } X.m = [[-.25, y, z], [.25, y, z]]; pasx(1); vm = Math.max(vm, J.P.tete.p.distanceTo(p) * 72); p.copy(J.P.tete.p); }
+    return { vitesse: vm, distance: J.P.tete.p.x - x0 };
+  };
+  return 1;
+}
