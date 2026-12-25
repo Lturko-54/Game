@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "HARD MONKEY",
+  "short_name": "HARD MONKEY",
+  "description": "Jeu d'horreur en réalité virtuelle, de 1 à 4 joueurs : des singes, des zombies et des monstres.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#07130f",
+  "theme_color": "#07130f",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

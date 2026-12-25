@@ -2,6 +2,56 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.6 : prêt pour le casque, premiers pas vers le Meta Store (25 décembre 2026)
+
+### Pourquoi
+
+Meta demande qu'un jeu se mette en pause quand le menu du casque s'ouvre, et qu'il se lance vite. Les deux servent aussi dès maintenant, sur la version web.
+
+### Ce qui change
+
+- **Le menu du Quest met en pause.** Seul, tout s'arrête et repart au retour ; tes mains et ton arme disparaissent pendant ce temps. À plusieurs, le jeu continue pour les autres, mais la gâchette ne tire plus à travers le menu.
+- **Les fichiers restent dans l'appareil.** Au deuxième lancement, 2 fichiers demandés au lieu de 422. On peut même jouer seul sans connexion. Une nouvelle version remplace l'ancienne comme avant.
+- **Une icône.** Le navigateur peut ajouter HARD MONKEY à tes applications ; un bouton apparaît sur la page quand c'est possible.
+- **Un avertissement** sur les lumières qui clignotent, sur la page d'accueil.
+
+### Fichiers
+
+- Nouveaux : `sw.js`, `manifest.webmanifest`, `icones/`, `tests/appareil.py`.
+- Modifiés : `jeu.js` (pause), `index.html`, `tests/casque.js`, `tests/essais.py`, `outils/preparer.py` (vérifie que les fichiers sans numéro ne changent jamais).
+- `PROTO` reste à 105 : la 10.5 et la 10.6 jouent ensemble.
+
+### Ce qui n'a pas changé
+
+Tout le jeu. Aucune règle de déblocage ni de paiement.
+
+### Risques
+
+- Les fichiers gardés prennent de la place : jusqu'à 125 Mo si on visite tout et qu'on utilise le micro. Le navigateur peut les effacer s'il manque de place ; ils se retéléchargent alors.
+- Si un fichier gardé ne va plus avec la page, elle vide tout et recharge une fois, toute seule.
+
+### Vérifié ici
+
+Navigateur sans carte graphique et casque simulé. Rien n'a été essayé sur un vrai Quest.
+
+- Nouvel essai `veille` : seize zombies en marche, le menu s'ouvre, plus rien ne bouge, l'arme disparaît, la gâchette ne tire pas ; au retour tout repart, l'arme est toujours en main. À deux, le temps continue de passer.
+- Nouvel essai `gardien` : 422 fichiers au premier lancement, 2 au deuxième, partie lancée serveur coupé, puis une nouvelle version qui remplace tous les anciens modules.
+- Rejoués aussi, parce que la boucle du jeu a changé : `demarrage`, `physique` (deux fois), `casquebloc`, `arme`, `fusils`, `deplacement`, `piece`, `rapport`, `versions`, `balancer`, `mixte11`, `casque8`, `casque12`, `quatre`, et l'ancienne suite en réalité mixte, en VR et libre. Tout passe.
+
+### À essayer sur un vrai Quest
+
+- Ouvrir le menu du Quest en pleine partie, attendre, revenir.
+- Lancer le jeu deux fois de suite et comparer le temps de chargement.
+- Ajouter le jeu à tes applications depuis le menu du navigateur.
+
+### Défauts connus
+
+- La page web s'ouvre toujours avant la VR : l'ouverture directe en VR demande l'application du Store.
+
+### Revenir en arrière
+
+`git revert` du commit « 10.6 ». La page suivante vide seule les fichiers gardés.
+
 ## 10.5 : la salle d'opération de la sandbox (25 décembre 2026)
 
 ### Pourquoi

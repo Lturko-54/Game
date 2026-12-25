@@ -18,9 +18,12 @@ O = D.parent / 'outils' / 'origine.json'; or_ = json.loads(O.read_text()); emp =
 for p in sorted(q for d in ('mod', 'voix', 'son') for q in (D / d).rglob('*') if q.is_file()):
     n, h = p.relative_to(D).as_posix(), hashlib.sha1(p.read_bytes()).hexdigest()[:8]
     if or_.setdefault(n, h) != h: emp[n] = h
+# lib/, ecoute/, icones/ et fond.jpg n'ont pas de numéro dans leur adresse, et sw.js les garde pour toujours : si l'un change, il faut changer son nom
+fixes = [q for d in ('lib', 'ecoute', 'icones') for q in (D / d).rglob('*') if q.is_file()] + [D / 'fond.jpg']; change = [q.relative_to(D).as_posix() for q in sorted(fixes) if or_.setdefault(q.relative_to(D).as_posix(), hashlib.sha1(q.read_bytes()).hexdigest()[:8]) != hashlib.sha1(q.read_bytes()).hexdigest()[:8]]
+assert not change, f'fichiers sans numéro modifiés : donne-leur un autre nom : {change[:5]}'
 O.write_text(json.dumps(or_, indent=0, sort_keys=True) + '\n')
 (D / 'empreintes.js').write_text('// écrit par outils/preparer.py : les fichiers changés depuis leur première mise en ligne\nexport const EMP = ' + json.dumps(emp, separators=(',', ':')) + ";\n/** à ajouter à l'adresse d'un fichier de mod/, voix/ ou son/ */\nexport const h = f => EMP[f] ? '?h=' + EMP[f] : '';\n", encoding='utf8')
-mods = sorted(p.name for p in D.glob('*.js'))
+mods = sorted(p.name for p in D.glob('*.js') if p.name != 'sw.js')
 carte = '<script type="importmap">' + json.dumps({'imports': {f'./{m}': f'./{m}?b={b}' for m in mods}}, separators=(',', ':')) + '</script>'
 s = (D / 'index.html').read_text(encoding='utf8'); s = re.sub(r'<script type="importmap">.*?</script>\n?', '', s, flags=re.S); assert s.count('<script type="module">') == 1
 (D / 'index.html').write_text(s.replace('<script type="module">', carte + '\n<script type="module">'), encoding='utf8')
