@@ -7,7 +7,8 @@ const L = [
   ['boucher', 'Boucher', 'Couper 100 membres', 100], ['exterminateur', 'Exterminateur', 'Abattre 500 zombies', 500], ['tete', 'Entre les deux yeux', '50 zombies tués à la tête', 50], ['colosse', 'Colossal', 'Abattre un Colosse en Survie', 1],
   ['increvable', 'Increvable', 'Atteindre la vague 10', 1], ['intouchable', 'Intouchable', '3 vagues sans une égratignure', 3], ['agile', 'Singe agile', 'Parcours de la sandbox en moins de 90 s', 1], ['fouineur', 'Fouineur', 'Trouver une pièce secrète de la Backroom', 1],
   ['numero4', 'Le collier', 'Finir le chapitre 7', 1], ['sourd', 'Pas un bruit', 'Finir le chapitre 7 sans le réveiller', 1], ['or7', 'Tout fouillé', 'Trouver les 3 secrets du chapitre 7', 1],
-  ['aline', 'Elle s\'appelait Aline', 'Finir le chapitre 8', 1], ['invisible', 'Élève invisible', 'Finir le chapitre 8 sans être vu', 1], ['or8', 'Bon élève', 'Trouver les 3 secrets du chapitre 8', 1]
+  ['aline', 'Elle s\'appelait Aline', 'Finir le chapitre 8', 1], ['invisible', 'Élève invisible', 'Finir le chapitre 8 sans être vu', 1], ['or8', 'Bon élève', 'Trouver les 3 secrets du chapitre 8', 1],
+  ['thomas', 'Il a répondu', 'Finir le chapitre 9', 1], ['standard', 'Standardiste', 'Finir le chapitre 9 sans rater un appel', 1], ['pizza', 'Quatre fromages', 'Offrir une pizza à SKINLESS', 1], ['or9', 'Oreille d\'or', 'Trouver les 3 secrets du chapitre 9', 1]
 ];
 export const SUC = L.map(([id, n, t, but]) => ({ id, n, t, but }));
 /** accessoires : [identifiant, nom, succès nécessaires] */

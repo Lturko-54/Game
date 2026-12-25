@@ -14,7 +14,7 @@ attribute vec3 iL;
 #ifdef OS
 precision highp sampler2D;uniform highp sampler2D uOs;uniform float uE;attribute float aId;
 #ifdef SOUPLE
-attribute float aW;varying vec4 vP;
+attribute float aW,aA;varying vec4 vP;varying float vA;
 #endif
 vec4 lu(int x){return texelFetch(uOs,ivec2(x,int(aId)),0);}
 #endif
@@ -22,7 +22,7 @@ void main(){u=uv;vL=uL;vec4 p=vec4(position.xyz,1.);vec3 no=normal;
 #ifdef OS
 int k=int(osv*32.767+.5)*3;vec4 a=lu(k),b=lu(k+1),c=lu(k+2);
 #ifdef SOUPLE
-int o=k==51?0:max(k-3,0);a=mix(lu(o),a,aW);b=mix(lu(o+1),b,aW);c=mix(lu(o+2),c,aW);vP=lu(55);
+int o=k==51?0:max(k-3,0);a=mix(lu(o),a,aW);b=mix(lu(o+1),b,aW);c=mix(lu(o+2),c,aW);vP=lu(55);vA=aA;
 #endif
 p=vec4(position*uE,1.);p=vec4(dot(a,p),dot(b,p),dot(c,p),1.);no=vec3(dot(a.xyz,no),dot(b.xyz,no),dot(c.xyz,no));vL=lu(54).rgb;
 #endif
@@ -38,7 +38,7 @@ vec4 q=modelMatrix*p;w=q.xyz;n=mat3(modelMatrix)*no;vec4 mvPosition=viewMatrix*q
 #include <common>
 #include <fog_pars_fragment>
 #ifdef SOUPLE
-varying vec4 vP;
+varying vec4 vP;varying float vA;
 #endif
 void main(){
 #ifdef SOUPLE
@@ -54,6 +54,9 @@ if(te.a<.5)discard;
 op=te.a;if(op<.02)discard;
 #endif
 #endif
+#ifdef BORD
+op=vA;if(op<.01)discard;
+#endif
 #ifdef ORM
 vec3 om=texture2D(orm,u).rgb;ru=om.r;ao=.35+.65*om.g;lx=om.b;
 #endif
@@ -65,7 +68,18 @@ vec3 V_=normalize(cameraPosition-w);
 #ifdef RELIEF
 {vec3 nt=texture2D(nor,u).xyz*2.-1.,p1=dFdx(w),p2=dFdy(w);vec2 t1=dFdx(u),t2=dFdy(u);vec3 q1=cross(p2,N),q2=cross(N,p1),Tg=q1*t1.x+q2*t2.x,Bg=q1*t1.y+q2*t2.y;float iv=inversesqrt(max(max(dot(Tg,Tg),dot(Bg,Bg)),1e-12));N=normalize(Tg*iv*nt.x*mr.z+Bg*iv*nt.y*mr.z+N*max(nt.z,.3));}
 #endif
-vec3 F0=mix(vec3(.045),al,mr.x),hau=vec3(.28,.9,.33);float e=mix(210.,7.,sqrt(ru)),es=(e+8.)*.03,nv=max(dot(N,V_),0.);vec3 D_=vL*(.60+.40*dot(N,hau))*ao+vec3(.018),S=vL*F0*(1.-ru)*(.25+1.6*smoothstep(.1,1.,reflect(-V_,N).y))*ao+vL*F0*pow(max(dot(N,normalize(hau+V_)),0.),e)*es*.55;
+vec3 F0=mix(vec3(.045),al,mr.x),hau=vec3(.28,.9,.33);float e=mix(210.,7.,sqrt(ru)),es=(e+8.)*.03,nv=max(dot(N,V_),0.);float dl=.60+mr.w+.40*dot(N,hau);
+#ifdef BORD
+/* le papier garde la clarté du mur ; seules les bosses prennent le jour et l'ombre */
+vec3 Nw=normalize(vP.xyz);dl=max(.10,mr.w+1.55*dot(N-Nw,vec3(0.,.86,0.)+Nw*.35+vec3(Nw.z,0.,-Nw.x)*.42));
+#endif
+
+#ifdef BORD
+vec3 D_=vL*(dl*ao+.018/max(max(vL.r,vL.g),.05));
+#else
+vec3 D_=vL*dl*ao+vec3(.018);
+#endif
+vec3 S=vL*F0*(1.-ru)*(.25+1.6*smoothstep(.1,1.,reflect(-V_,N).y))*ao+vL*F0*pow(max(dot(N,normalize(hau+V_)),0.),e)*es*.55;
 for(int i=0;i<2;i++){if(uTp[i].w<=0.)continue;vec3 d=uTp[i].xyz-w;float k=dot(d,d);d*=inversesqrt(k);float c=dot(-d,uTd[i].xyz),s=smoothstep(uTd[i].w,1.,c);vec3 li=vec3(1.,.93,.80)*uTp[i].w*(s*s*(.55+.45*smoothstep(.955,.985,c))+.02)/(1.+k*.16);D_+=li*max(0.,dot(N,d)*.85+.15);S+=li*F0*pow(max(dot(N,normalize(d+V_)),0.),e)*es*step(0.,dot(N,d));}
 for(int i=0;i<3;i++){vec3 q=uFp[i].xyz-w;float d2=dot(q,q),R=uFp[i].w;if(d2<R*R){float d=sqrt(d2)+.01,k=1.-d/R;q/=d;vec3 li=uFc[i]*k*k/(1.+d2*.12);D_+=li*max(.10,dot(N,q)*.85+.15);S+=li*F0*pow(max(dot(N,normalize(q+V_)),0.),e)*es*step(0.,dot(N,q));}}
 gl_FragColor=vec4((al*D_*(1.-.75*mr.x)+S*(1.+pow(1.-nv,5.)*4.*(1.-ru))*mix(1.,2.4,mr.x))*uK+lu*lx,op);
@@ -76,8 +90,8 @@ gl_FragColor=vec4((al*D_*(1.-.75*mr.x)+S*(1.+pow(1.-nv,5.)*4.*(1.-ru))*mix(1.,2.
 const UN = { value: 1 };
 /** o : map, nor, orm (rugosité, ombre, lueur), coul, met, rug, f (relief), lueur, decoupe, fondu, double, lumi (une lumière par exemplaire), os ; niv : la carte dont la lumière vacille avec nous */
 export function matDecor(o = {}) {
-  const D = {}; if (o.map) D.IMAGE = 1; if (o.nor) D.RELIEF = 1; if (o.orm) D.ORM = 1; if (o.decoupe) D.DECOUPE = 1; if (o.fondu) D.FONDU = 1; if (o.double) D.DOUBLE = 1; if (o.lumi) D.LUMI = 1; if (o.os) D.OS = 1; if (o.souple) D.SOUPLE = 1;
-  return new T.ShaderMaterial({ fog: true, defines: D, side: o.double ? T.DoubleSide : T.FrontSide, transparent: !!o.fondu, depthWrite: !o.fondu, ...(o.fondu || o.devant ? { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } : {}), uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), map: { value: o.map || null }, nor: { value: o.nor || null }, orm: { value: o.orm || null }, co: { value: new T.Color(o.coul || '#fff') }, lu: { value: new T.Color(o.lueur || 0) }, mr: { value: new T.Vector4(o.met || 0, o.rug ?? .7, o.f ?? 1, 0) }, uL: { value: new T.Color(.2, .2, .2) }, uK: NIVEAUX[o.niv]?.k || UN, uTp: LUM.uTp, uTd: LUM.uTd, uFp: FEUX.p, uFc: FEUX.c, ...(o.os ? { uOs: { value: o.os }, uE: { value: o.ech } } : {}) }, vertexShader: o.os ? VERT.replace('varying vec3 w,n,vL;', 'attribute float osv;varying vec3 w,n,vL;') : VERT, fragmentShader: FRAG });
+  const D = {}; if (o.map) D.IMAGE = 1; if (o.nor) D.RELIEF = 1; if (o.orm) D.ORM = 1; if (o.decoupe) D.DECOUPE = 1; if (o.fondu) D.FONDU = 1; if (o.double) D.DOUBLE = 1; if (o.lumi) D.LUMI = 1; if (o.os) D.OS = 1; if (o.souple) D.SOUPLE = 1; if (o.bord) D.BORD = 1;
+  return new T.ShaderMaterial({ fog: true, defines: D, side: o.double ? T.DoubleSide : T.FrontSide, transparent: !!(o.fondu || o.bord), depthWrite: !o.fondu, ...(o.fondu || o.devant ? { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } : {}), uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), map: { value: o.map || null }, nor: { value: o.nor || null }, orm: { value: o.orm || null }, co: { value: new T.Color(o.coul || '#fff') }, lu: { value: new T.Color(o.lueur || 0) }, mr: { value: new T.Vector4(o.met || 0, o.rug ?? .7, o.f ?? 1, o.mur || 0) }, uL: { value: new T.Color(.2, .2, .2) }, uK: NIVEAUX[o.niv]?.k || UN, uTp: LUM.uTp, uTd: LUM.uTd, uFp: FEUX.p, uFc: FEUX.c, ...(o.os ? { uOs: { value: o.os }, uE: { value: o.ech } } : {}) }, vertexShader: o.os ? VERT.replace('varying vec3 w,n,vL;', 'attribute float osv;varying vec3 w,n,vL;') : VERT, fragmentShader: FRAG });
 }
 /** chaque objet garde sa lumière ; la matière peut servir à plusieurs */
 const avant = function (r, s, c, g, m) { if (!this.L || !m.uniforms?.uL) return; m.uniforms.uL.value.copy(this.L); m.uniformsNeedUpdate = true; };

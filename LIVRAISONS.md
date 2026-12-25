@@ -2,6 +2,67 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.1 : histoire, chapitre 9, « L'homme sans peau » (25 décembre 2026)
+
+### Pourquoi
+
+Suite de l'histoire principale (chapitres 8 à 12, un par un).
+
+### Ce qui change
+
+- **Chapitre 9, dans la Backroom, contre SKINLESS.** Quatre vieux téléphones sonnent l'un après l'autre. Au bout du fil, Thomas, le frère de Léa. Ne pas répondre attire la créature. À plusieurs, deux téléphones sonnent en même temps et chacun peut prendre un appel.
+- **Les murs bougent.** Douze pans de mur descendent ou remontent entre deux appels et coupent le chemin connu. Aucun ne descend sur quelqu'un.
+- **LES ENTRAVÉS.** Des gens pris dans le papier peint : leur visage et leurs mains poussent derrière, leurs bras sortent et retiennent ceux qui longent les murs. On se libère en secouant les bras (environ 2 secondes), ou un ami nous arrache. Rester pris dix secondes coûte une vie.
+- **La lumière vire au rouge** après le quatrième appel. Un cinquième téléphone sonne, avec la voix du joueur. Thomas tend la pierre rouge au milieu de la grande salle, ses côtes s'ouvrent, et il faut courir jusqu'à la sortie. La voix de sa sœur l'arrête quelques secondes.
+- **Un téléphone rose**, une pizzeria, et une vraie pizza livrée dans la Backroom. SKINLESS s'arrête pour la manger.
+- **Trois secrets**, quatre succès, deux points de reprise, 71 nouvelles répliques.
+- **Code de sauvegarde** : il passe de 15 à 20 signes, parce que l'ancien ne gardait que 28 succès et qu'il y en a maintenant 34. Les anciens codes marchent toujours.
+- **Corrigé** : quand le monstre disparaissait en tenant un joueur (fin de chapitre), ce joueur restait bloqué. Il est relâché.
+
+### Fichiers
+
+- Nouveaux : `chap9.js`, `entraves.js`, `mod/entrave*`, `voix/monstres/lea9*`.
+- Modifiés : `recit.js`, `histoire.js`, `succes.js`, `chasse.js`, `betes.js`, `chabot.js`, `monstres.js` (deux poses), `decor.js`, `radio.js` (écriture à la main), `voix/monstres/ecorche*`, `index.html`, `tests/histoire.py`, `tests/essais.py`.
+- `PROTO` passe à 101 : tous les joueurs d'un groupe doivent recharger la page.
+
+### Ce qui n'a pas changé
+
+Chapitres 1 à 8, chasses, survie, sandbox, salle de vote. La Backroom des chasses normales est rendue telle quelle en quittant le chapitre : lumière, brouillard, murs et chemins.
+
+### Risques
+
+- **La voix du joueur.** Pour le cinquième téléphone, trois secondes au plus de sa voix sont gardées dans son appareil, jamais envoyées, et effacées en quittant le chapitre. C'est écrit à côté de la case du micro. Sans micro, une réplique enregistrée passe à la place. À déclarer dans la fiche du Meta Store.
+- La lumière rouge bat à moins d'un battement par seconde pendant la fuite : à vérifier au casque pour le confort.
+- Le chapitre ajoute 260 Ko de modèle, 307 Ko d'images et 900 Ko de voix, chargés seulement à son lancement.
+
+### Vérifié ici
+
+Navigateur sans carte graphique et casque simulé. Rien n'a été essayé sur un vrai Quest, et ces mesures ne disent pas sa vitesse réelle.
+
+- Deux nouveaux essais. `chap9` : le chapitre entier à deux, deux appels à la fois, l'invité attrapé par un mur puis arraché par l'hôte, attrapé de nouveau et libéré seul, pizza livrée au même endroit chez les deux et mangée, pierre prise, fuite de 58 mètres, chapitre gardé chez les deux. `casque9` : décrocher à la main, le combiné suit la main, se libérer en secouant les bras, prendre la pierre dans la paume, sortir.
+- Chaque disposition des murs vérifiée sur la carte des chemins : les six téléphones, le milieu et la sortie restent atteignables à chaque étape.
+- À quatre : pierre prise par un joueur, tombée à sa mort, ramassée par un autre ; au plus 90 appels de dessin et 432 000 triangles.
+- La poursuite mesurée en facile, normal et difficile, pour un bon coureur et pour un lent (2,7 m/s) : le lent s'en sort en facile et en normal, il est rattrapé en difficile.
+- Seul : voix gardée puis rejouée au cinquième téléphone, trois morts, reprise au dernier point avec les bons murs.
+- Tous les anciens essais du dépôt, et l'histoire, la chasse, la survie et le mode chez soi avec l'ancienne série.
+
+### À essayer sur un vrai Quest
+
+1. Décrocher et garder le combiné à l'oreille ; s'éloigner pour couper la ligne.
+2. Longer un mur habité, se libérer en secouant les bras, puis se faire arracher par un ami.
+3. Parler un peu avant le cinquième téléphone et écouter ce qu'il dit.
+4. La fuite avec les bras : est-elle trop facile, trop dure ?
+5. La lumière rouge : confort et lisibilité.
+
+### Défauts connus
+
+- Le visage d'un Entravé peut paraître un peu plus sombre que son mur dans les coins mal éclairés.
+- Le pan de mur qui ferme la petite porte du garage paraît plus sombre que son mur.
+
+### Revenir en arrière
+
+Remettre le dossier `canopee/` de la version 10.0 (commit `3139f71`), puis lancer `outils/preparer.py` avec un nouveau numéro. Les sauvegardes restent lisibles ; un code à 20 signes ne se lit pas dans l'ancienne version.
+
 ## 10.0 : histoire, chapitre 8, « La surveillante » (25 décembre 2026)
 
 ### Pourquoi

@@ -114,3 +114,83 @@ def casque8(L):
     c = j.js("() => { const v = C8.CC.volant.getWorldPosition(JEU.V()), a = JEU.V(); let n = 0; const m = () => a.set(v.x - .10, v.y + .10 * Math.sin(n * .09), v.z + .10 * Math.cos(n * .09)); for (let i = 0; i < 6; i++) { mainA(1, m()); pasx(1); } X.g[1] = 1; for (; n < 700 && rc().cf < 1; n++) { mainA(1, m()); pasx(1); } X.g[1] = 0; pasx(80); return [rc().cf, n / 72]; }"); verifie(c[0] >= 1, f"la poignée ne tourne pas au casque : {c}")
     j.js("() => { const p = C8.CC.pierre.getWorldPosition(JEU.V()); serre8(1, p, 6); }"); verifie(j.js("() => rc().et") == 4, 'la pierre ne se prend pas au casque')
     verifie(not j.erreurs, f'erreurs : {j.erreurs[:2]}'); return f'corde montée en {r[0]} tractions, libéré du mannequin en {q[0]:.1f} s, tableau effacé, casier (tête bloquée à {b} m), coffre en {c[1]:.1f} s'
+
+
+ROUTE9 = """async () => { window.C9 = (await import('./chap9.js')).essai();
+  window.face9 = i => { const q = C9.CC.tel[i]; va(q.p.x + q.n.x * .95, q.p.z + q.n.z * .95, 1.2); }; window.prend9 = i => { const q = C9.CC.tel[i]; E_(q.p.x, q.p.y, q.p.z); };
+  window.mur9 = (i, d = .72) => { const f = C9.murs.l[i]; va(f.p.x + f.n.x * d, f.p.z + f.n.z * d, 1.2); vers(f.p.x, 1.2, f.p.z); }; }"""
+
+
+def courir(g, j, route, stop, pas=70):
+    """j court au clavier de point en point"""
+    for x, z in route:
+        for _ in range(pas):
+            if j.js("([x, z, s]) => { const t = JEU.P.tete.p; if (Math.hypot(x - t.x, z - t.z) < .9 || eval(s)) { JEU.K.KeyW = JEU.K.ShiftLeft = 0; return 1; } vers(x, 1.2, z); JEU.K.KeyW = 1; JEU.K.ShiftLeft = 1; return 0; }", [x, z, stop]): break
+            avancer(g, 1, 3, pause=6)
+
+
+def chap9(L):
+    """chapitre 9 à deux : deux appels à la fois, les bras dans les murs, la pizza, la pierre de Thomas, la fuite"""
+    a, b = g = L.groupe(2); lancer(g, 9, 'couloirs')
+    for j in g: j.js(ROUTE9)
+    jusque(g, "() => rc().et === 1 && '0' in rc().tel", 200, 'le premier téléphone sonne'); fermes = a.js("() => rc().mur"); ba, bb = a.js("() => JEU.N.moi"), b.js("() => JEU.N.moi")
+    # le premier : l'invité décroche
+    a.js("() => va(-2, 21.2)"); b.js("() => face9(0)"); avancer(g, 5); b.js("() => prend9(0)"); avancer(g, 6); verifie(rc(a)['app'].get('0', {}).get('a') == bb and rc(b)['app'].get('0', {}).get('a') == bb, f"l'invité ne décroche pas : {rc(a)}")
+    jusque(g, "() => rc().pris === 1", 90, 'le premier appel est fini'); a.js("() => C9.X().absent()"); jusque(g, "() => '1' in rc().tel && '2' in rc().tel", 90, 'deux téléphones sonnent en même temps'); verifie(rc(b)['mur'] != fermes, "les murs n'ont pas bougé")
+    # deux appels à la fois
+    a.js("() => face9(1)"); b.js("() => face9(2)"); avancer(g, 5); a.js("() => prend9(1)"); b.js("() => prend9(2)"); avancer(g, 6); q = rc(b)['app']; verifie({k: v['a'] for k, v in q.items()} == {'1': ba, '2': bb}, f'pas deux appels à la fois : {q}'); jusque(g, "() => rc().pris === 7 && rc().cp === 1", 90, 'les deux appels sont finis')
+    # un mur l'attrape, l'autre l'en arrache ; puis il se libère seul
+    a.js("() => { C9.HO.dr = 99; va(3.4, 9.2); }"); b.js("() => mur9(1)"); jusque(g, "() => C9.murs.l[1].et === 2", 60, 'les bras attrapent celui qui longe le mur'); verifie(b.js("() => !!JEU.P.mur"), "l'invité n'est pas tenu")
+    a.js("() => { const f = C9.murs.l[1]; va(f.p.x + 1.1, f.p.z + f.n.z * 1.3); }"); avancer(g, 4); a.js("i => { const q = JEU.autres.get(i).tete.p; E_(q.x, q.y - .2, q.z); }", bb); jusque(g, "() => C9.murs.l[1].et !== 2", 20, "l'ami l'arrache du mur"); avancer(g, 4); verifie(not b.js("() => !!JEU.P.mur || !!JEU.P.fixe"), 'il reste collé au mur')
+    a.js("() => va(3.4, 6)"); b.js("() => mur9(7)"); jusque(g, "() => C9.murs.l[7].et === 2", 80, 'un autre mur l\'attrape'); avancer(g, 3); t0 = b.js("() => J_.temps")
+    for _ in range(80):
+        if not b.js("() => !!JEU.P.mur"): break
+        b.js("() => { JEU.K.Space = 1; J_.clavier.Space = 1; }"); avancer(g, 1, 3); b.js("() => { JEU.K.Space = 0; J_.clavier.Space = 0; }"); avancer(g, 1, 3)
+    mur = b.js("() => J_.temps") - t0; verifie(1 < mur < 9, f'se libérer du mur prend {mur:.1f} s'); avancer(g, 6); verifie(a.js("() => C9.murs.l[7].et") != 2, "l'hôte croit encore qu'il est tenu")
+    # la pizza
+    b.js("() => va(18.4, -5)"); a.js("() => { va(18.4, -2.4); C9.HO.dr = .2; }"); jusque(g, "() => '4' in rc().tel", 60, 'le téléphone rose sonne'); b.js("() => face9(4)"); avancer(g, 5); b.js("() => prend9(4)"); jusque(g, "() => rc().pris === 23 && rc().pz === 1", 110, "l'appel de la pizzeria est fini"); a.js("() => { C9.HO.liv = J_.temps + 1; C9.HO.dr = 99; }"); jusque(g, "() => rc().pz === 2", 40, 'la pizza est livrée')
+    p = [j.js("() => { const o = C9.X().LEU.find(o => o.y === 'pizza'); return [o.et, ...o.p.toArray().map(v => +v.toFixed(1))]; }") for j in g]; verifie(p[0] == p[1] and p[0][0] == 'pose', f'la pizza n\'est pas au même endroit : {p}')
+    a.js("() => { va(0, -10); const o = C9.X().LEU.find(o => o.y === 'pizza').p; C9.X().naitre(JEU.V(o.x + (o.x < 20 ? 2.4 : -2.4), .8, o.z)); }"); b.js("() => va(-14, -10)"); jusque(g, "() => rc().pz === 3", 120, 'il ne mange pas la pizza'); mange = a.js("() => CB.B.et"); a.js("() => C9.X().absent()")
+    # le dernier de Thomas, puis le cinquième
+    a.js("() => { C9.HO.dr = .2; }"); jusque(g, "() => '3' in rc().tel", 80, 'le quatrième téléphone sonne'); b.js("() => face9(3)"); a.js("() => va(6, 12.8)"); avancer(g, 5); b.js("() => prend9(3)"); jusque(g, "() => rc().pris === 31 && rc().cp === 2 && rc().rg === 1", 110, 'les quatre appels, la lumière rouge et le point de reprise')
+    a.js("() => { C9.HO.dr = .2; }"); jusque(g, "() => '5' in rc().tel", 80, 'le cinquième téléphone sonne'); b.js("() => face9(5)"); avancer(g, 5); b.js("() => prend9(5)"); jusque(g, "() => rc().et === 2", 90, 'le cinquième appel est fini')
+    # la pierre
+    a.js("() => va(-9.5, 5)"); b.js("() => va(.4, -3.4)"); jusque(g, "() => C9.X().BN.e === 'offre' && C9.CC.pierre.visible", 90, 'Thomas tend la pierre'); verifie(rc(a)['mur'] == a.js("() => C9.FERME[6]") or not avancer(g, 60) and rc(a)['mur'] == a.js("() => C9.FERME[6]"), 'les murs de la fuite ne sont pas en place')
+    b.js("() => { const q = C9.CC.pierre.position; va(q.x + .3, q.z + 1.2); }"); avancer(g, 6); b.js("() => { const q = C9.CC.pierre.position; E_(q.x, q.y, q.z); }"); jusque(g, "() => rc().et === 3", 12, "la pierre n'est pas prise"); verifie(rc(a)['by'] == bb, 'mauvais porteur')
+    # la fuite : l'invité court, Thomas derrière, la voix de sa sœur l'arrête
+    t0 = b.js("() => J_.temps"); a.js("() => va(-20, 22)"); courir(g, b, b.js("() => C9.ROUTE.slice(1).map(p => [p.x, p.z])"), "rc()?.et !== 3")
+    jusque(g, "() => rc()?.et === 4 || JEU.G.ph === 'planque'", 20, 'il ne sort pas'); t = b.js("() => J_.temps") - t0
+    jusque(g, "() => JEU.G.ph === 'planque'", 110, 'retour à la planque'); avancer(g, 30); verifie(all(j.js("() => !!HI.infos(9)") for j in g), "le chapitre 9 n'est pas gardé chez les deux"); verifie(not any(j.js("() => VOI.estNoir()") for j in g), "l'écran reste noir à la planque")
+    for j in g: verifie(not j.erreurs, f'erreurs : {j.erreurs[:2]}')
+    return f'2 appels à la fois, arraché du mur puis libéré seul en {mur:.1f} s, pizza ({mange}), fuite {t:.0f} s'
+
+
+def casque9(L):
+    """chapitre 9 au casque simulé : décrocher à la main, garder le combiné, se libérer d'un mur en secouant les bras, prendre la pierre dans la paume, sortir"""
+    j = L.joueur(); j.casque(); j.js(OUTILS); j.js(ROUTE9); j.js("async () => { window.sim = n => pasx(Math.round(n * 2.4)); J_.phase('chasse', { jeu: 'recit', niveau: 'couloirs', chap: 9, cp: 0 }); }")
+    for _ in range(160):
+        j.js("() => pasx(4)"); j.page.wait_for_timeout(250)
+        if j.js("() => JEU.G.ch?.e === 'jeu' && !!rc()"): break
+    else: raise AssertionError('le chapitre ne commence pas au casque')
+    j.js("""() => { JEU.G.diff = 0; rc().et = 1; rc().tel = { 0: 90 }; pasx(20); window.pose8 = (x, z, a, y) => { X.yaw = 0; X.t = [0, 1.25, 0]; JEU.teleporter(x, z, a, y); JEU.P.vel.set(0, 0, 0); X.g = [0, 0]; X.d = [0, 0]; X.m = [[-.25, 1.0, -.3], [.25, 1.0, -.3]]; pasx(3); };
+      window.serre8 = (h, p, n = 6) => { for (let i = 0; i < 6; i++) { mainA(h, p); pasx(1); } X.g[h] = 1; for (let i = 0; i < n; i++) { mainA(h, p); pasx(1); } }; window.lache8 = h => { X.g[h] = 0; pasx(3); };
+      window.dos9 = (n) => Math.atan2(n.x, n.z); }""")
+    # décrocher, et le combiné suit la main
+    c = j.js("""() => { const q = C9.CC.tel[0], V = JEU.V; pose8(q.p.x + q.n.x * .62, q.p.z + q.n.z * .62, dos9(q.n), 1.25); pasx(12); const p = q.p.clone().addScaledVector(q.n, .02).add(V(0, .03, 0)); serre8(1, p, 5); pasx(6); const a = rc().app[0]?.a, w = V(); X.m[1] = [.12, 1.22, -.05]; pasx(30); q.combine.getWorldPosition(w); return [a, +w.distanceTo(JEU.H[1].ext).toFixed(2), C9.CC.fils[0].visible]; }"""); verifie(c[0] == 0, f'on ne décroche pas à la main : {c}'); verifie(c[1] < .12 and c[2], f'le combiné ne suit pas la main : {c}')
+    for _ in range(90):
+        j.js("() => pasx(12)"); j.page.wait_for_timeout(20)
+        if j.js("() => rc().pris === 1"): break
+    else: raise AssertionError("l'appel ne finit pas au casque")
+    # les bras dans le mur : on secoue les siens
+    j.js("() => { C9.X().absent(); C9.HO.dr = 99; const f = C9.murs.l[1]; pose8(f.p.x + f.n.x * .75, f.p.z + f.n.z * .75, dos9(f.n), 1.25); }"); pris = 0
+    for _ in range(60):
+        if j.js("() => { pasx(6); return !!JEU.P.mur; }"): pris = 1; break
+    verifie(pris, "les bras n'attrapent personne au casque"); r = j.js("""() => { let n = 0; for (; n < 700 && JEU.P.mur; n++) { X.m[0][1] = 1 + .22 * Math.sin(n * .5); X.m[1][1] = 1 - .22 * Math.sin(n * .5); pasx(1); } return [n / 72, !!JEU.P.fixe]; }"""); verifie(.8 < r[0] < 6 and not r[1], f'se libérer du mur prend {r[0]:.1f} s')
+    # la pierre dans la paume, puis la porte
+    j.js("() => { const r = rc(); r.pris = 63; r.n = 5; r.et = 2; r.cp = 2; r.rg = 1; r.tel = {}; C9.HO.offT = 0; pose8(.3, -3.2, 0, 1.25); }")
+    for _ in range(60):
+        j.js("() => pasx(12)")
+        if j.js("() => C9.CC.pierre.visible && C9.HO.offT > 4"): break
+    k = j.js("""() => { const q = C9.CC.pierre.position.clone(); pose8(q.x, q.z + .75, 0, 1.25); pasx(4); serre8(1, C9.CC.pierre.position.clone(), 6); return [rc().et, rc().by, q.toArray().map(v => +v.toFixed(2))]; }"""); verifie(k[0] == 3 and k[1] == 0, f'la pierre ne se prend pas au casque : {k}')
+    j.js("() => { lache8(1); pasx(110); C9.X().absent(); pose8(30.2, 18, -Math.PI / 2, 1.25); pasx(20); }"); verifie(j.js("() => rc()?.et") == 4, f"on ne sort pas au casque : {rc(j)}")
+    verifie(not j.erreurs, f'erreurs : {j.erreurs[:2]}'); return f'décroché à la main (combiné à {c[1]} m de la main), libéré du mur en {r[0]:.1f} s, pierre prise à {k[2]}, sorti'
