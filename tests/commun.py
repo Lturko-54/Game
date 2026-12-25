@@ -37,9 +37,9 @@ class Labo:
         for j in l: j.page.click('#ec'); j.arreter()
         avancer(l, 25); return l
 
-    def arrivant(s):
+    def arrivant(s, avant=None):
         """un joueur de plus rejoint le groupe déjà ouvert ; il lui reste à toucher « Entrer »"""
-        b = s.joueur(); b.page.fill('#code', s.code); b.page.click('#re'); b.page.wait_for_function("/Connecté/.test(document.getElementById('et').textContent)", timeout=90000); return b
+        b = s.joueur(avant=avant); b.page.fill('#code', s.code); b.page.click('#re'); b.page.wait_for_function("/Connecté/.test(document.getElementById('et').textContent)", timeout=90000); return b
 
     def fermer_joueurs(s):
         for j in s.joueurs: j.fermer()

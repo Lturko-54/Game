@@ -186,7 +186,19 @@ def retard(L):
     b.fermer(); g.pop(); L.joueurs.remove(b) if b in L.joueurs else 0; avancer(g, 60); a.page.wait_for_timeout(1500); avancer(g, 20); verifie(a.js("() => !!JEU.bac.BA.mo && JEU.P.zone === 'bac'"), 'son départ a tout arrêté'); sain(a); return f'monstre, coupes et zombies identiques : {r[0]}, écart {d:.2f} m'
 
 
-TOUS = [demarrage, cartes, deplacement, arme, decoupe, piece, rapport, salon, versions, bac, physique, portes, foule, retard, quatre]
+def fond(L):
+    """le fond du couloir est muré tant que l'hôte n'a pas fini le chapitre 7 ; après, il mène à la salle de l'anneau, pour tous"""
+    fini = lambda p: p.add_init_script("localStorage.setItem('hm-histoire', JSON.stringify({ f: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(i => [i, { d: 0, t: 9 }])), i: {}, r: null }))")
+    marche = "() => { JEU.teleporter(0, 12.4, Math.PI); for (let i = 0; i < 60; i++) { JEU.rig.position.z += .12; JEU.pas(1 / 60); JEU.pas(1 / 60); } return +JEU.P.tete.p.z.toFixed(2); }"; r = []
+    for hote_, ami in ((None, fini), (fini, None)):
+        L.neuf(); g = [L.joueur(avant=hote_)]; a = g[0]; a.page.click('#cr'); a.page.wait_for_function("/<b>[A-Z]{4}</.test(document.getElementById('et').innerHTML)", timeout=90000); L.code = re.search(r'<b>([A-Z]{4})<', a.page.inner_html('#et'))[1]
+        g.append(L.arrivant(avant=ami)); [(j.page.click('#ec'), j.arreter()) for j in g]; avancer(g, 60)
+        ouvert = [j.js("async () => (await import('./anneau.js')).fondOuvert()") for j in g]; verifie(ouvert == [1 if hote_ else 0] * 2, f'fond du couloir : {ouvert}'); z = [j.js(marche) for j in g]; verifie(all(q > 18 for q in z) if hote_ else all(q < 13.95 for q in z), f'on avance jusqu\'à z = {z}'); r.append(z)
+    # l'hôte s'en va : son ami, qui n'a pas fini, se retrouve dans son propre groupe et ne reste pas enfermé derrière le mur
+    b = g[1]; a.page.goto('about:blank'); jusque([b], "() => JEU.autres.size === 0 && JEU.N.hote", 80, 'l\'ami a son propre groupe'); avancer([b], 40); e = b.js("async () => [(await import('./anneau.js')).fondOuvert(), +JEU.P.tete.p.z.toFixed(2)]"); verifie(not e[0] and e[1] < 5, f'il devrait être revenu devant le mur de vote : {e}'); sain(b); return f'fermé : {r[0]}, ouvert : {r[1]}, après le départ de l\'hôte : {e}'
+
+
+TOUS = [demarrage, cartes, deplacement, arme, decoupe, piece, rapport, salon, versions, bac, physique, portes, foule, retard, fond, quatre]
 
 if __name__ == '__main__':
     mots = [a for a in sys.argv[1:] if not a.startswith('--')]; choix = [t for t in TOUS if not mots or t.__name__ in mots]; L, rates = Labo(EN_LIGNE if '--en-ligne' in sys.argv else None), 0

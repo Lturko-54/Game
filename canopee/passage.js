@@ -8,6 +8,7 @@ import { PORTE, lieuDe } from './monde.js';
 import { gelerSucces } from './succes.js';
 import { entrouverte } from './portes.js';
 import { lunaire, bacPret } from './bac.js';
+import { fondOuvert } from './anneau.js';
 import { P, G, S, message } from './jeu.js';
 const clamp = T.MathUtils.clamp, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), d_ = V(), f_ = V(), C0 = new T.Color('#120b06'), C1 = new T.Color('#0b0d10');
 const VU = { p: 0, b: 0 }; let fonds = null, lots = null, dit = 0;
@@ -28,7 +29,7 @@ function ranger() {
   lots = { vote: [], anneau: [] }; for (const m of NIVEAUX.planque.groupe.children) { const a = m.geometry?.attributes?.iP; if (!a) continue; let v = 1, r = 1; for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i); if (z > 5.2) v = 0; if (z < 14.4 || x > -1.3) r = 0; } if (v) lots.vote.push(m); else if (r) lots.anneau.push(m); }
 }
 /** la salle de vote et ses panneaux se voient-ils d'ici ? pas depuis le bras de la sandbox, ni depuis la salle de l'anneau */
-export const voitVote = () => !!VU.p && !(P.tete.p.x < -1.7 && P.tete.p.z > 5.3), voitAnneau = () => P.zone === 'planque' && P.tete.p.z > 11 && P.tete.p.x < 1.5 && !(P.tete.p.x < -1.7 && P.tete.p.z < 14.2);
+export const voitVote = () => !!VU.p && !(P.tete.p.x < -1.7 && P.tete.p.z > 5.3), voitAnneau = () => !!fondOuvert() && P.zone === 'planque' && P.tete.p.z > 11 && P.tete.p.x < 1.5 && !(P.tete.p.x < -1.7 && P.tete.p.z < 14.2);
 export function majPassage() {
   if (lieuDe(P.zone) !== 'planque') { VU.b = VU.p = 0; if (fonds) fonds[0].visible = fonds[1].visible = false; return; } const t = P.tete.p, pret = bacPret();
   /* tenu par un monstre contre la porte, on reste de son côté */

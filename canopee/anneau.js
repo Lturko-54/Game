@@ -4,10 +4,11 @@ import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import * as Son from './son.js';
 import { N, hote } from './reseau.js';
 import { NIVEAUX, FEUX } from './niveau.js';
+import { tex } from './charge.js';
 import { aller, lieu, boite, capsule, TEX } from './monde.js';
 import { Lea } from './lea.js';
 import { NC, CHAP, bits, finiDe, murTombe, pierresPosees, garderAnneau, secretsDe } from './histoire.js';
-import { P, G, H, S, temps, nb, emettre, message, vibrer, choc, autres, presents, Rendu, fumee } from './jeu.js';
+import { P, G, H, S, temps, nb, emettre, message, vibrer, choc, autres, presents, Rendu, fumee, teleporter } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, liss = T.MathUtils.smoothstep, al = (a, b) => a + (b - a) * Math.random(), rad = Math.PI / 180, rd = x => Math.round(x * 100) / 100, xr = () => Rendu.xr.isPresenting;
 /** les cinq pierres, dans l'ordre des chapitres 7 à 11 ; a : place sur l'anneau vu de face, en degrés */
 export const PIERRES = [{ n: 'verte', c: '#19ff6a', s: '#0c5a2c', a: -54 }, { n: 'jaune', c: '#ffc21a', s: '#6a4300', a: -126 }, { n: 'rouge', c: '#ff3a22', s: '#5e0d06', a: 18 }, { n: 'bleue', c: '#2f8bff', s: '#0a2a66', a: 162 }, { n: 'argent', c: '#dfe9f5', s: '#8794a6', a: 90 }];
@@ -138,10 +139,28 @@ const marcher = (l, vers) => { LX.ch = l.map(q => [...q]); LX.vers = vers; };
 /** elle parle : dans la pièce si on est près, sinon à l'oreille */
 function direLea(l) { if (P.zone !== 'planque') return; const p = L?.m && L.g.visible ? L.bouche(bL) : null, loin = !p || p.distanceTo(P.tete.p) > 11; const du = LV.dire(l, loin ? null : p), t = LV.texte(l); LX.fin = temps + du; if (l === 'plm') { LX.g = 'montre'; LX.gT = temps + 4; LX.vise = V(D.r.mur[0], 1.3, milieu()); } if (l === 'pl1') { LX.g = 'montre'; LX.gT = temps + 4.6; LX.vise = D.a.place[0].clone(); } if (l === 'pl3' || l === 'pl4') { LX.g = 'montre'; LX.gT = temps + 3.6; LX.vise = D.pa[0].p.clone(); } if (t) message(`LÉA : « ${t} »`, Math.max(2.6, du + .9)); }
 
+/* ================= le fond du couloir ================= */
+const FOND = { l: 1.15, z: 14, h: 2.55 };
+/** cette salle ne sert qu'à l'histoire : tant que l'hôte n'a pas fini le chapitre 7, le couloir s'arrête au tournant */
+export const fondOuvert = () => !!prete && (E.o || E.s || E.k >= 0) ? 1 : 0;
+/** un mur de la même pierre que les autres, avec sa propre lumière calculée d'avance */
+function faireFond(gr) {
+  const { l, z, h } = FOND, n = NIVEAUX.planque, av = lieu.v; aller('planque'); D.fond = { c: boite(0, h / 2, z + .15, l + .15, h / 2, .15, 0, { off: 0 }), m: null }; aller(av);
+  tex('bout_l.webp', false).then(t => {
+    t.minFilter = t.magFilter = T.LinearFilter; t.generateMipmaps = false; const g = new T.BufferGeometry(), A = (k, a, c) => g.setAttribute(k, new T.BufferAttribute(new Float32Array(a), c)), a = .5 / t.image.width, b = .5 / t.image.height;
+    A('position', [l, 0, z, -l, 0, z, -l, h, z, l, h, z], 3); A('normal', [0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1], 3); A('uv', [-l / 2, 0, l / 2, 0, l / 2, -h / 2, -l / 2, -h / 2], 2); A('uvl', [a, b, 1 - a, b, 1 - a, 1 - b, a, 1 - b], 2); g.setIndex([0, 1, 2, 0, 2, 3]);
+    const s = n.coque.material[n.meta.lots.findIndex(q => q[0] === 'pierre')], m = D.fond.m = new T.Mesh(g, new T.ShaderMaterial({ fog: true, defines: { ...s.defines }, uniforms: { ...s.uniforms, uLm: { value: t } }, vertexShader: s.vertexShader, fragmentShader: s.fragmentShader })); m.matrixAutoUpdate = false; m.renderOrder = -21; m.visible = !fondOuvert(); gr.add(m);
+  }).catch(e => console.warn('fond du couloir', e));
+}
+function majFond() {
+  const f = D.fond, o = fondOuvert(); f.c.off = o; if (f.m) f.m.visible = !o; if (o || G.ph !== 'planque' || P.zone !== 'planque' || P.tete.p.z < FOND.z + .12) return;
+  /* il se referme (on a changé de groupe) alors qu'on est derrière */ const p = NIVEAUX.planque.pts.departs[N.moi % 4]; teleporter(p[0], p[2], 0, 1.4);
+}
+
 /* ================= installation ================= */
 export function batirAnneau({ gr, vues }) {
   const r = NIVEAUX.planque.pts.anneau; if (!r) return; const q = new T.Group(); gr.add(q); D = { r, q, u: null }; AMB.value.copy(NIVEAUX.planque.lumiere(r.c[0] + 2.2, r.c[2])).multiplyScalar(.85); (r.pj || []).forEach((o, i) => PJ.value[i].set(o[0], o[1], o[2], o[3])); D.a = faireAnneau(r); D.u = D.a.u; q.add(D.a); lum.copy(NIVEAUX.planque.lumiere(r.mur[0] + 1.1, (r.mur[1] + r.mur[2]) / 2)).multiplyScalar(1.05); D.mur = faireMur(r, q); D.pa = fairePassages(r, vues, q); D.pa.forEach((o, i) => enseigne(o, i === 0)); FEUX.p.value[0].set(r.c[0] + 1.0, r.c[1] - .35, r.c[2], 9); FEUX.p.value[1].set(r.passages[0][0], 1.5, r.passages[0][2] + .55, 5.5);
-  D.k = [0, 0, 0, 0, 0]; D.tient = PIERRES.slice(0, 4).map((p, i) => { const m = gemme(i); m.scale.setScalar(.8); m.visible = false; S.add(m); return m; }); D.fl = new T.Mesh(new T.ConeGeometry(.12, .32, 4).rotateX(Math.PI), new T.MeshBasicMaterial({ color: '#7dffb8', fog: false, transparent: true, opacity: .9 })); D.fl.visible = false; q.add(D.fl);
+  D.k = [0, 0, 0, 0, 0]; D.tient = PIERRES.slice(0, 4).map((p, i) => { const m = gemme(i); m.scale.setScalar(.8); m.visible = false; S.add(m); return m; }); D.fl = new T.Mesh(new T.ConeGeometry(.12, .32, 4).rotateX(Math.PI), new T.MeshBasicMaterial({ color: '#7dffb8', fog: false, transparent: true, opacity: .9 })); D.fl.visible = false; q.add(D.fl); faireFond(gr);
 }
 /** l'hôte prépare la salle à chaque retour : ce qui a été cassé et posé le reste */
 const aPoser = () => { const b = bits(); for (let k = 0; k < 4; k++) if (finiDe(b, 7 + k) && !(E.s >> k & 1)) return k; return -1; };
@@ -177,9 +196,9 @@ function frapper(h, y, z, f) { if (temps < (D.fT || 0)) return; D.fT = temps + .
 function majTient() { D.tient.forEach((q, i) => { q.visible = i === E.k && E.t >= 0; if (!q.visible) return; const a = autres.get(E.t), g = E.t === N.moi ? H[1].ext : a?.zone === 'planque' ? a.mains?.[1]?.p : null; if (!g) { q.visible = false; return; } q.position.copy(g).add(tm.set(0, .085 + .008 * Math.sin(temps * 2.6), 0)); q.rotation.y = temps * .9; q.halo.material.opacity = .34 + .10 * Math.sin(temps * 3.1); }); }
 /* ================= à chaque image ================= */
 export function majAnneau(dt) {
-  if (!D) return; if (G.ph !== 'planque') { if (prete) { prete = 0; D.anim = 0; LX.ou = ''; LX.ch = []; if (L) L.g.visible = false; LV.taire(); D.tient.forEach(m => m.visible = false); FEUX.c.value.forEach(c => c.setScalar(0)); } return; } if (N.hote && !prete && P.zone === 'planque') preparerHote(); if (!prete || P.zone !== 'planque') { D.tient.forEach(m => m.visible = false); if (L) L.g.visible = false; return; }
+  if (!D) return; if (G.ph !== 'planque') { if (prete) { prete = 0; D.anim = 0; LX.ou = ''; LX.ch = []; if (L) L.g.visible = false; LV.taire(); D.tient.forEach(m => m.visible = false); FEUX.c.value.forEach(c => c.setScalar(0)); } majFond(); return; } /* l'hôte est parti : chacun retrouve sa propre avancée */ if (N.hote && D.inv) prete = 0; D.inv = !N.hote; if (N.hote && !prete && P.zone === 'planque') preparerHote(); majFond(); if (!prete || P.zone !== 'planque') { D.tient.forEach(m => m.visible = false); if (L) L.g.visible = false; return; }
   if (N.hote && file.length) { const i = file.findIndex(q => q.t < temps); if (i >= 0) emettre({ k: 'anl', l: file.splice(i, 1)[0].l }); }
-  const u = D.u, m = D.mur, [XO, z0, z1, h] = m.r; u.uT.value = temps % 600; const loin = !(P.tete.p.z > 5 && P.tete.p.x < 1.5) || P.tete.p.x < -1.7 && P.tete.p.z < 14.3; D.q.visible = !loin; if (loin) { /* de loin, tout avance sans qu'on le dessine */ majMur(dt); const po = D.pose ? temps - D.pose.t : 99; for (let i = 0; i < 5; i++) if (E.s >> i & 1 && po > 4) D.k[i] = 1; if (E.s & 1 && po > 9) D.pa.forEach(o => { o.u.k.value = 1; }); if (L?.m) L.g.visible = false; if (LX.ch.length || D.rdv && temps > D.rdv.t) { const v = LX.ch.length ? LX.vers : D.rdv.v; D.rdv = LX.ch.length ? D.rdv : null; placerLea(v); } majTient(); return; }
+  const u = D.u, m = D.mur, [XO, z0, z1, h] = m.r; u.uT.value = temps % 600; const loin = !fondOuvert() || !(P.tete.p.z > 5 && P.tete.p.x < 1.5) || P.tete.p.x < -1.7 && P.tete.p.z < 14.3; D.q.visible = !loin; if (loin) { /* de loin, tout avance sans qu'on le dessine */ majMur(dt); const po = D.pose ? temps - D.pose.t : 99; for (let i = 0; i < 5; i++) if (E.s >> i & 1 && po > 4) D.k[i] = 1; if (E.s & 1 && po > 9) D.pa.forEach(o => { o.u.k.value = 1; }); if (L?.m) L.g.visible = false; if (LX.ch.length || D.rdv && temps > D.rdv.t) { const v = LX.ch.length ? LX.vers : D.rdv.v; D.rdv = LX.ch.length ? D.rdv : null; placerLea(v); } majTient(); return; }
   /* frapper le mur : poings, armes, clic */ if (!E.o && temps > (D.fT || 0)) { const dans = (y, z, k = .12) => y > 0 && y < h + k && z > z0 - k && z < z1 + k; for (const q of H) { if (P.perdu & 1 << q.i) continue; if (xr()) { const v = q.v.length(); tm.copy(q.ext); if (q.objet?.k === 'arme') tm.add(tn.set(0, 0, -.45).applyQuaternion(q.q)); if (v > 1.3 && (q.ext.x < XO + .10 || tm.x < XO + .08) && tm.x > XO - .9 && dans(tm.y, tm.z, .1)) { frapper(q, clamp(tm.y, .1, h - .1), clamp(tm.z, z0 + .1, z1 - .1), clamp(v / 2.2, .6, 2) * (q.objet?.k === 'arme' ? 1.5 : 1)); break; } } else if (q === H[1] && q.tir && !D.tirP) { const d = tm.set(0, 0, -1).applyQuaternion(P.tete.q), k = (XO - P.tete.p.x) / d.x; if (k > 0 && k < 2.6) { const y = P.tete.p.y + d.y * k, z = P.tete.p.z + d.z * k; if (dans(y, z, .02)) frapper(q, y, z, 1.4); } } } D.tirP = H[1].tir; }
   majMur(dt); if (!E.o) { const a = E.k >= 0 ? .5 + .5 * Math.sin(temps * 1.7) : 0; m.lu.visible = !m.b.some(o => o.et); m.lu.material.color.setRGB(.08 * a + .004, .62 * a + .004, .24 * a + .004); }
   majTient();

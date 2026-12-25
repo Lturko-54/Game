@@ -2,6 +2,48 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 9.9.3 : le fond du couloir se ferme tant que le chapitre 7 n'est pas fini (25 décembre 2026)
+
+### Pourquoi
+
+La salle de l'anneau ne sert qu'à l'histoire, après le chapitre 7. Avant, le bout du couloir n'était qu'un cul-de-sac devant un mur de briques.
+
+### Ce qui change
+
+- Tant que l'hôte n'a pas fini le chapitre 7, un mur de la même pierre ferme le couloir juste après le tournant : en sortant de la salle de vote, il ne mène plus qu'à la sandbox. Dès que le chapitre 7 est fini, le mur n'est plus là et tout se passe comme avant (Léa, mur de briques, pierre verte).
+- Comme pour les chapitres ouverts, c'est l'avancée de l'hôte qui compte pour tout le groupe. Si l'hôte s'en va, chacun retrouve sa propre avancée ; celui qui se trouvait derrière le mur revient au mur de vote.
+- Corrigé en passant : un joueur resté seul après le départ de l'hôte gardait la salle de l'anneau de cet hôte jusqu'à la partie suivante, et pouvait y poser la pierre sans avoir fini le chapitre 7.
+
+### Fichiers
+
+- Modifiés : `canopee/anneau.js`, `canopee/passage.js`, `tests/commun.py`, `tests/essais.py`, `index.html`, `version.js`.
+- Nouveau : `canopee/mod/bout_l.webp` (la lumière de ce mur, 2 Ko). La carte n'est pas recalculée.
+- `PROTO` reste à 98 : compatible avec la 9.9.2.
+
+### Ce qui n'a pas changé
+
+La salle de l'anneau elle-même, les sauvegardes, la sandbox, tous les modes.
+
+### Risques
+
+Aucun repéré. Le mur est propre à chaque joueur et suit l'état envoyé par l'hôte : à l'arrivée dans un groupe, il peut s'effacer une seconde après.
+
+### Vérifié ici
+
+Navigateur sans carte graphique, casque simulé. Rien n'a été essayé sur un vrai Quest.
+
+- Nouvel essai `fond` à deux joueurs : hôte sans le chapitre 7, les deux sont arrêtés par le mur, même si l'ami l'a fini ; hôte avec le chapitre 7, les deux passent ; l'hôte s'en va, son ami revient devant le mur de vote.
+- Salle de l'anneau après le chapitre 7 : mur cassé, pierre posée, Léa jusqu'à sa chaise.
+- Dans le couloir fermé, 31 appels de dessin au lieu de 50.
+
+### Régressions connues
+
+Aucune trouvée par les essais ci-dessus.
+
+### Revenir en arrière
+
+`git revert` du commit de la 9.9.3, puis `python3 outils/preparer.py 9.9.2 9.9.2b` et pousser.
+
 ## 9.9.2 : la sandbox au bout du couloir, une seule carte continue (25 décembre 2026)
 
 ### Pourquoi
