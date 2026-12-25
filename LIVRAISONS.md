@@ -2,6 +2,64 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.0 : histoire, chapitre 8, « La surveillante » (25 décembre 2026)
+
+### Pourquoi
+
+Suite de l'histoire principale demandée par Fatih. Le scénario validé de l'acte 2 prévoit six chapitres (7 à 12), ajoutés un par un.
+
+### Ce qui change
+
+- **Chapitre 8, au collège, contre MORDÉLIA.** La clé pend en haut d'une corde du gymnase ; la prendre coupe le courant et réveille LES FIGÉS, des mannequins d'anatomie qui n'avancent que lorsque personne ne les regarde. Quatre chiffres, un par salle : gardé par les mannequins, sous un gribouillage à effacer, à la craie qui luit dans le noir, dans la gaine du plafond. Un coffre à quatre molettes, un micro qui envoie la vraie voix du joueur dans les haut-parleurs du collège pour attirer la surveillante, puis une course jusqu'à une grille pendant que les portes coupe-feu se ferment.
+- **La sonnerie.** Elle sonne à intervalles réguliers. Quand elle s'arrête, MORDÉLIA fait sa ronde en courant. On se cache dans dix casiers ou sous quatre bureaux ; bouger ou parler près d'elle fait trembler la porte, et la deuxième fois elle l'arrache.
+- **Trois secrets** (deux enregistrements, une banane d'or), trois succès, deux points de reprise.
+- **Voix** : 57 nouvelles répliques (Léa à la radio, le journal d'Aline, une note de Morvan, MORDÉLIA).
+- **Pierres de l'anneau** : la jaune, la rouge et la bleue sont taillées en facettes.
+- **Corrigé** : en histoire, après avoir perdu toutes ses vies, le joueur seul revenait dans la carte avec les murs de la planque (il restait coincé en l'air) et la reprise se déclenchait deux fois. Le défaut était dans la version en ligne, chapitre 7 compris. Entre-temps, l'écran reste noir au lieu de montrer la planque.
+- **Corrigé** : un titre trop long sur fond noir dépassait du panneau au casque.
+
+### Fichiers
+
+- Nouveaux : `chap8.js`, `figes.js`, `recit.js` (choisit le chapitre), `decor.js` (matière et objets posés dans une carte), `radio.js` (voix de Léa, secrets, craie), `mod/fige*`, `voix/monstres/lea8*`, `tests/histoire.py`.
+- Modifiés : `anneau.js`, `betes.js`, `chasse.js`, `histoire.js`, `jeu.js`, `son.js`, `succes.js`, `voix/monstres/traqueuse*`, `index.html`, `tests/essais.py`.
+- `PROTO` passe à 100 : tous les joueurs d'un groupe doivent recharger la page.
+
+### Ce qui n'a pas changé
+
+Chapitres 1 à 7, chasses, survie, sandbox, salle de vote, sauvegardes. Le collège des chasses normales est rendu tel quel en quittant le chapitre : portes, casiers et obstacles.
+
+### Risques
+
+- La cachette bloque la tête à 20 cm près : au casque, avancer pour de vrai dans la pièce fait reculer le décor. À essayer assis et debout.
+- Le micro de l'école demande l'autorisation du micro. Sans elle, un enregistrement de Léa passe à la place.
+- Le chapitre ajoute un fichier de 304 Ko, 740 Ko d'images et 800 Ko de voix, chargés seulement à son lancement.
+
+### Vérifié ici
+
+Navigateur sans carte graphique et casque simulé. Rien n'a été essayé sur un vrai Quest, et ces mesures ne disent pas sa vitesse réelle.
+
+- Tous les essais du dépôt, dont deux nouveaux. `chap8` : le chapitre entier à deux, l'invité prend la clé, efface le tableau, ouvre le coffre et porte la pierre jusqu'à la grille ; les Figés avancent sans regard et s'arrêtent sous un regard, au même endroit chez les deux ; elle passe à 1,1 m des casiers sans trouver personne. `casque8` : la corde montée main après main, se libérer d'un mannequin en 1,4 s, effacer à la main, entrer et sortir du casier, molettes et poignée.
+- Chapitre 7 rejoué du début à la fin, chasses au collège après avoir quitté le chapitre, survie, chez soi en réalité mixte simulée, dévoré et réanimé à deux.
+- À quatre joueurs dans le chapitre 8 : au plus 117 appels de dessin et 382 000 triangles, comme une chasse normale au collège.
+- Mourir trois fois seul : écran noir, puis reprise au dernier point, une seule fois, avec les bons murs.
+
+### À essayer sur un vrai Quest
+
+1. Grimper à la corde, décrocher la clé, sortir du gymnase à reculons.
+2. Se cacher dans un casier pendant la ronde, sans bouger, puis en bougeant.
+3. Effacer le tableau à la main et avec l'éponge ; tourner les molettes, tenir la poignée.
+4. Parler dans le micro du bureau et vérifier que les amis entendent la voix.
+5. La course finale à deux, avec une porte fermée à pousser.
+
+### Défauts connus
+
+- Un Figé peut s'arrêter à moitié dans une table : il ne la pousse pas.
+- MORDÉLIA peut traverser la porte du bureau tant qu'elle est fermée à clé.
+
+### Revenir en arrière
+
+`git revert` de ce commit. Une sauvegarde qui contient le chapitre 8 reste lisible : l'ancienne version ignore ce chapitre.
+
 ## 9.10.1 : l'écran noir après le chapitre 7 (25 décembre 2026)
 
 ### Pourquoi
