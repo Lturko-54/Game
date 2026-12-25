@@ -134,7 +134,7 @@ const SC = { roule: 2.6, prise: 1.5, tire: 1.35 }; function finale(dt, viv) {
   if (HO.fin && temps > HO.fin) { HO.fin = 0; passer(7); radio.dire('f5', { vite: 1, dans: .6 }); return; }
   suite(['f0', 1.2, () => { emettre({ k: 'r11', e: 'roule' }); HO.att = temps + 1; }, 'f1', 1, () => { emettre({ k: 'r11', e: 'va' }); HO.att = temps + 3.4; }, 'f2', () => { emettre({ k: 'r11', e: 'prend' }); HO.att = temps + 1.5; }, 'f3', () => { emettre({ k: 'r11', e: 'bras' }); radio.dire('f4', { vite: 1, dans: .45 }); HO.att = temps + 3.2; }, () => { emettre({ k: 'r11', e: 'mor', l: 'mo6' }); HO.fin = temps + 3.4; HO.att = 1e9; }]);
 }
-function sauter(dt, J) { if (HO.fin) { if (temps > HO.fin) { HO.fin = 0; r.et = 8; const p = { fc: 11, ev: ['maison11', ...(HO.rate ? [] : ['pasvolee'])] }; phase('planque', p); } return; } const l = [N.moi, ...presents().map(a => a.id)]; if (l.every(i => HO.saut.has(i)) || HO.t > 34) { HO.fin = temps + 3.4; emettre({ k: 'r11', e: 'fin' }); } else if (HO.t > 12 && radio.depuis('v6') > 10) radio.dire('v6', { vite: 1 }); }
+function sauter(dt, J) { if (HO.fin) { if (temps > HO.fin) { HO.fin = 0; r.et = 8; emettre({ k: 'r11', e: 'ev', l: ['maison11', ...(HO.rate ? [] : ['pasvolee'])] }); phase('c12', { dir: 1 }); } return; } const l = [N.moi, ...presents().map(a => a.id)]; if (l.every(i => HO.saut.has(i)) || HO.t > 34) { HO.fin = temps + 3.4; emettre({ k: 'r11', e: 'fin' }); } else if (HO.t > 12 && radio.depuis('v6') > 10) radio.dire('v6', { vite: 1 }); }
 /** plus personne debout : la vague recommence */
 export function perdu() { if (!r) return; const cp = r.cp, sec = r.sec; r = { ...etat0(cp), sec }; razH(); razF(); for (const Z of [ZS, ZJ]) for (const z of [...Z.values()]) if (z.c11) Z.delete(z.id); radio.raz(); poserTout(); if (!L.mr) placerMoi(); munir(3); if (N.hote) { HO.vite = 1; radio.dire('r1', { dans: 1.2 }); etat(); } }
 /** A ou Entrée : on passe la scène du début */
@@ -182,7 +182,7 @@ function evenement(m) {
     case 'pouvoir': pouvoirVu(m, A); break; case 'roule': CC.pierre.visible = true; FA.pi = { t: temps, s: 0 }; Son.jouer('roulette', ouPortail(.1)); break;
     case 'va': { const q = pointPierre(), d = V().subVectors(pas.p, q).setY(0).normalize(); pas.ch = [[q.x + d.x * .52, q.z + d.z * .52]]; FA.ci = { va: temps, q }; break; } case 'prend': FA.ci = { ...FA.ci, pr: temps }; lea.pose = 'libre'; CC.boitier.visible = false; break;
     case 'bras': FA.ci = { ...FA.ci, br: temps, p0: pas.p.clone(), a0: pas.a }; Son.jouer('portail', ouPortail()); Son.jouer('fouet', ouPortail()); choc(.5); H.forEach(h => vibrer(h, 1, 500)); break;
-    case 'parti': if (!A) message(`${nomDe(m.a)} a sauté`, 2.5); break; case 'fin': FA.fin = temps; Son.jouer('portail'); Son.jouer('silence'); noir('À SUIVRE', 'Chapitre 12 : L\'autre côté', 0, 1.6); break;
+    case 'parti': if (!A) message(`${nomDe(m.a)} a sauté`, 2.5); break; case 'fin': FA.fin = temps; Son.jouer('portail'); Son.jouer('silence'); noir('', '', 0, 1.6); break; case 'ev': (m.l || []).forEach(e => evt(e)); break;
   }
 }
 function ouvrir(bruit) { if (trous.length) return; const t = L.por; creerTrou(t.x, t.z, t.a, !L.mr, { mat: CC.voile, parent: carte }); if (CC.patch) CC.patch.visible = false; if (bruit) { Son.jouer('boum', ouPortail()); Son.jouer('portail', ouPortail()); choc(1); H.forEach(h => vibrer(h, 1, 600)); } }

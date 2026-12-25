@@ -71,7 +71,9 @@ export const BRUME = new T.FogExp2('#120b06', .03);
 /** la boule qui contient toutes les poses d'un objet : quand elle est hors du champ, rien n'est dessiné */
 function englober(p, c, iP) { let r = 0; for (let i = 0; i < p.count; i++) r = Math.max(r, Math.hypot(p.getX(i) - c[0], p.getY(i) - c[1], p.getZ(i) - c[2])); const b = new T.Box3(), v = new T.Vector3(); let e = 0; for (let i = 0; i < iP.count; i++) { b.expandByPoint(v.set(iP.getX(i), iP.getY(i), iP.getZ(i))); e = Math.max(e, r * iP.getW(i)); } const s = b.getBoundingSphere(new T.Sphere()); s.radius += e + .02; return s; }
 /** charge un niveau une seule fois ; il reste caché tant qu'on n'y va pas */
-export function chargerNiveau(nom, S) { return cours[nom] ||= construire(nom, S); }
+export function chargerNiveau(nom, S) { return cours[nom] ||= (AILLEURS[nom] || construire)(nom, S); }
+/** les cartes qui ont leur propre fabrication */
+export const AILLEURS = {};
 async function construire(nom, S) {
   const [m, b, lm, pl, at, lv] = await Promise.all([desc(nom + '.json'), donnees(nom + '.bin'), tex(nom + '_l.webp', false), tex(nom + '_p.webp', true), desc(nom + '.json').then(j => j.dec ? tex(nom + '_a.webp', true) : null), desc(nom + '.json').then(j => j.fl ? tex(nom + '_v.webp', false) : null)]); if (lv) { lv.format = T.RedFormat; lv.minFilter = lv.magFilter = T.LinearFilter; lv.generateMipmaps = false; lv.flipY = false; lv.colorSpace = T.NoColorSpace; lv.anisotropy = 1; }
   const A = (k, C) => new C(b, m.ent[k][0], m.ent[k][1]), G = new T.Group(); lm.minFilter = lm.magFilter = T.LinearFilter; lm.generateMipmaps = false; lm.flipY = false; lm.colorSpace = T.NoColorSpace; pl.minFilter = T.LinearMipmapLinearFilter;

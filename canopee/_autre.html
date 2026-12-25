@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}</style><script type=module>
+import * as T from './lib/three.module.js';import{chargerNiveau,NIVEAUX}from'./niveau.js';import*as A from'./autre.js';import*as M from'./monde.js';
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(innerWidth,innerHeight);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;document.body.append(R.domElement);const S=new T.Scene(),c=new T.PerspectiveCamera(70,innerWidth/innerHeight,.05,160);S.fog=new T.FogExp2('#5b6676',.0085);S.background=new T.Color('#333');
+await chargerNiveau('autre',S);A.groupeAutre().visible=true;window.A=A;window.M=M;window.T=T;
+window.vue=(p,q,f=70,env=0,t=3)=>{A.basculer(env);c.fov=f;c.updateProjectionMatrix();c.position.set(...p);c.lookAt(...q);c.updateMatrixWorld(true);A.majAutre(t,.01,c.position);R.render(S,c);return [R.info.render.calls,R.info.render.triangles]};window.pret=1;
+</script>

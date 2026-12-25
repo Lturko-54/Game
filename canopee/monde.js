@@ -47,7 +47,7 @@ export const falE = (x, z) => { const e = Math.hypot(x / 32, z / 25); return e >
 /** la salle de vote et la sandbox sont le même endroit : on passe de l'une à l'autre à pied, par la porte battante. Les collisions sont communes ;
  *  le nom de la zone ('planque' ou 'bac') dit seulement quelles règles valent de ce côté de la porte */
 export const PORTE = { x: -12.05, z: 12.85, l: 1.15, h: 2.45 }, lieuDe = z => z === 'bac' ? 'planque' : z, PLA = new Map();
-const C = 4, LIEUX = { jungle: new Map(), labo: new Map(), arene: new Map(), epave: new Map(), planque: PLA, bac: PLA }, FOND = { jungle: 1, labo: 2, arene: 3, epave: 5 }, SOLS = { 1: sol, 3: solA, 5: solE }; let cases = LIEUX.jungle, fond = 0; export const lieu = { v: 'salon' }; export const aller = v => { lieu.v = v; fond = v === 'salon' ? 0 : FOND[v] || 4; if (LIEUX[v]) cases = LIEUX[v]; }, ouvrirLieu = v => LIEUX[v] ||= new Map();
+const C = 4, LIEUX = { jungle: new Map(), labo: new Map(), arene: new Map(), epave: new Map(), planque: PLA, bac: PLA }, FOND = { jungle: 1, labo: 2, arene: 3, epave: 5 }, SOLS = { 1: sol, 3: solA, 5: solE }; let cases = LIEUX.jungle, fond = 0, gri = null; export const lieu = { v: 'salon' }; export const aller = v => { lieu.v = v; fond = v === 'salon' ? 0 : FOND[v] || 4; if (LIEUX[v]) cases = LIEUX[v]; gri = cases.gri || null; }, ouvrirLieu = v => LIEUX[v] ||= new Map();
 function ranger(p, x, z, r) {
   for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((z - r) / C); j <= Math.floor((z + r) / C); j++) {
     const k = i * 1000 + j; (cases.get(k) || cases.set(k, []).get(k)).push(p);
@@ -58,6 +58,14 @@ export const boite = (x, y, z, hx, hy, hz, a = 0, o = {}) => ranger({ t: 1, x, y
 /** branche : capsule entre deux points */
 export const capsule = (a, b, r, o = {}) => ranger({ t: 3, a, b, r, ...o }, (a.x + b.x) / 2, (a.z + b.z) / 2, Math.hypot(b.x - a.x, b.z - a.z) / 2 + r + 1.2);
 export const formes = z => LIEUX[z];
+/** grille de distances (rochers sculptés) : { d: Int8Array, n, o, h, q, H, env } ; env = 1 : la pesanteur est retournée, (x, y, z) se lit en (x, H - y, -z) */
+function lireGrille(x, y, z) {
+  const g = gri; if (g.env) { y = g.H - y; z = -z; } const [nx, ny, nz] = g.n; let u = (x - g.o[0]) / g.h, v = (y - g.o[1]) / g.h, w = (z - g.o[2]) / g.h; if (u < 0 || v < 0 || w < 0 || u >= nx - 1 || v >= ny - 1 || w >= nz - 1) return 2.5;
+  const i = u | 0, j = v | 0, k = w | 0, d = g.d, B = ny * nz, a = i * B + j * nz + k; u -= i; v -= j; w -= k; const w1 = 1 - w, v1 = 1 - v;
+  return (((d[a] * w1 + d[a + 1] * w) * v1 + (d[a + nz] * w1 + d[a + nz + 1] * w) * v) * (1 - u) + ((d[a + B] * w1 + d[a + B + 1] * w) * v1 + (d[a + B + nz] * w1 + d[a + B + nz + 1] * w) * v) * u) * g.q;
+}
+/** la pesanteur se retourne : toutes les formes du lieu changent de sens, d'un coup */
+export function retourner(v, env) { const D = LIEUX[v], g = D.gri; if (!!g.env === !!env) return; const L = new Map(), av = lieu.v, vu = new Set(), H = g.H; if (D.autre) { LIEUX[v] = D.autre; } else { for (const l of D.values()) for (const p of l) vu.add(p); LIEUX[v] = L; L.gri = { ...g, env: env ? 1 : 0 }; L.autre = D; D.autre = L; aller(v); for (const p of vu) { const q = { ...p }; if (p.t === 0) Object.assign(q, { z: -p.z, y0: H - p.y1, y1: H - p.y0 }); else if (p.t === 1) Object.assign(q, { y: H - p.y, z: -p.z, s: -p.s }); else if (p.t === 3) Object.assign(q, { a: { x: p.a.x, y: H - p.a.y, z: -p.a.z }, b: { x: p.b.x, y: H - p.b.y, z: -p.b.z } }); else if (p.t === 4) Object.assign(q, { y: H - p.y, z: -p.z }); p.env = q; q.env = p; ranger(q, q.t === 3 ? (q.a.x + q.b.x) / 2 : q.x, q.t === 3 ? (q.a.z + q.b.z) / 2 : q.z, (q.t === 0 || q.t === 4 ? q.r : q.t === 1 ? Math.hypot(q.hx, q.hz) : Math.hypot(q.b.x - q.a.x, q.b.z - q.a.z) / 2 + q.r) + 1.2); } } aller(av); }
 export const boule = (x, y, z, r, k = 1, o = {}) => ranger({ t: 4, x, y, z, r, k, ...o }, x, z, r + 1.2);
 const ombre = (x, y, z, r) => ranger({ t: 2, x, y, z, r }, x, z, r);
 function dist(p, x, y, z) {
@@ -86,7 +94,7 @@ export function distance(x, y, z, prise = false) {
   if (!fond) {
     let d = y; if (salon.murs) d = Math.min(d, salon.hx - Math.abs(x), salon.hz - Math.abs(z)); else if (salon.plein) { d = pieceReelle(x, y, z, .06, d, _pr, 1.5); for (const q of salon.poses) d = Math.min(d, Math.max(Math.hypot(x - q.x, z - q.z) - q.r, y - q.h)); } return d;
   }
-  let d = fond === 4 ? 9 : fond === 2 ? Math.min(y, 3.1 - y) : (y - SOLS[fond](x, z)) * .85; if (prise) d = 9;
+  let d = gri ? lireGrille(x, y, z) : fond === 4 ? 9 : fond === 2 ? Math.min(y, 3.1 - y) : (y - SOLS[fond](x, z)) * .85; if (prise && !gri) d = 9;
   const l = cases.get(Math.floor(x / C) * 1000 + Math.floor(z / C));
   if (l) for (const p of l) if (p.t !== 2 && !p.off && (prise ? !p.sol && !p.gl : !p.liane)) d = Math.min(d, dist(p, x, y, z));
   return d;
@@ -98,7 +106,7 @@ export function presPrise(x, y, z) { let d = 9; const l = cases.get(Math.floor(x
 /** contact rapide pour les corps mous : distance et normale en un passage */
 export const LEGER = /OculusBrowser|Quest/.test(navigator.userAgent); export function contact(x, y, z, r, o) {
   if (!fond) { let d = y; o.set(0, 1, 0); if (salon.murs) { const a = salon.hx - Math.abs(x), b = salon.hz - Math.abs(z); if (a < d) { d = a; o.set(-Math.sign(x), 0, 0); } if (b < d) { d = b; o.set(0, 0, -Math.sign(z)); } } else if (salon.reel.length) d = pieceReelle(x, y, z, r, d, o); return d; }
-  let d, m = null; if (fond === 4) { d = 9; o.set(0, 1, 0); } else if (fond === 2) { d = y; o.set(0, 1, 0); if (3.1 - y < d) { d = 3.1 - y; o.set(0, -1, 0); } } else { d = (y - SOLS[fond](x, z)) * .9; o.set(0, 1, 0); }
+  let d, m = null; if (gri) { d = lireGrille(x, y, z); if (d < r) o.set(lireGrille(x + .06, y, z) - lireGrille(x - .06, y, z), lireGrille(x, y + .06, z) - lireGrille(x, y - .06, z), lireGrille(x, y, z + .06) - lireGrille(x, y, z - .06)).normalize(); else o.set(0, 1, 0); } else if (fond === 4) { d = 9; o.set(0, 1, 0); } else if (fond === 2) { d = y; o.set(0, 1, 0); if (3.1 - y < d) { d = 3.1 - y; o.set(0, -1, 0); } } else { d = (y - SOLS[fond](x, z)) * .9; o.set(0, 1, 0); }
   const l = cases.get(Math.floor(x / C) * 1000 + Math.floor(z / C)); if (l) for (const p of l) if (p.t !== 2 && !p.off && !p.liane) { const q = dist(p, x, y, z); if (q < d) { d = q; m = p; } }
   if (m && d < r) o.set(dist(m, x + e, y, z) - dist(m, x - e, y, z), dist(m, x, y + e, z) - dist(m, x, y - e, z), dist(m, x, y, z + e) - dist(m, x, y, z - e)).normalize(); return d;
 }

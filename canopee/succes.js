@@ -10,7 +10,8 @@ const L = [
   ['aline', 'Elle s\'appelait Aline', 'Finir le chapitre 8', 1], ['invisible', 'Élève invisible', 'Finir le chapitre 8 sans être vu', 1], ['or8', 'Bon élève', 'Trouver les 3 secrets du chapitre 8', 1],
   ['thomas', 'Il a répondu', 'Finir le chapitre 9', 1], ['standard', 'Standardiste', 'Finir le chapitre 9 sans rater un appel', 1], ['pizza', 'Quatre fromages', 'Offrir une pizza à SKINLESS', 1], ['or9', 'Oreille d\'or', 'Trouver les 3 secrets du chapitre 9', 1],
   ['keller', 'Il s\'est souvenu', 'Finir le chapitre 10', 1], ['courtjus', 'Pas de courant', 'Finir le chapitre 10 sans que FERROX t\'attrape', 1], ['aimant', 'Attraction fatale', 'Coller un chariot à FERROX', 1], ['or10', 'Chef de service', 'Trouver les 3 secrets du chapitre 10', 1],
-  ['maison11', 'Fais comme chez toi', 'Finir le chapitre 11', 1], ['pasvolee', 'Pas touche', 'Finir le chapitre 11 sans perdre une pierre', 1], ['quatuor', 'Quatuor', 'Employer les quatre pierres dans la même vague', 1], ['or11', 'Propriétaire', 'Trouver les 3 secrets du chapitre 11', 1]
+  ['maison11', 'Fais comme chez toi', 'Finir le chapitre 11', 1], ['pasvolee', 'Pas touche', 'Finir le chapitre 11 sans perdre une pierre', 1], ['quatuor', 'Quatuor', 'Employer les quatre pierres dans la même vague', 1], ['or11', 'Propriétaire', 'Trouver les 3 secrets du chapitre 11', 1],
+  ['lautre', 'Plus de bruit', 'Finir le chapitre 12', 1], ['piedsur', 'Pied sûr', 'Finir le chapitre 12 sans tomber dans le vide', 1], ['foudre12', 'Coup de foudre', 'Faire foudroyer ta propre doublure', 1], ['visage', 'Trois visages', 'Briser les trois visages de Morvan', 3], ['or12', 'De l\'autre côté', 'Trouver les 3 secrets du chapitre 12', 1]
 ];
 export const SUC = L.map(([id, n, t, but]) => ({ id, n, t, but }));
 /** accessoires : [identifiant, nom, succès nécessaires] */

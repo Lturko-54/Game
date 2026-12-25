@@ -2,6 +2,69 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.4 : histoire, chapitre 12, « L'autre côté », et la fin du jeu (25 décembre 2026)
+
+### Pourquoi
+
+Terminer l'histoire principale. Après ce chapitre, l'histoire se joue d'un bout à l'autre : douze chapitres, un épilogue, un générique.
+
+### Ce qui change
+
+- **Une nouvelle carte.** Des rochers et un temple suspendus dans un ciel d'argent, sans sol. La carte entière se retourne : chaque pierre touchée inverse la pesanteur, et ce qui était au-dessus de ta tête devient le sol. Tomber dans le vide ramène au dernier rocher, sans perdre de vie.
+- **LES DOUBLURES.** Des singes d'argent refont tes propres gestes, trois secondes après toi. Si l'une d'elles te rattrape, elle prend ta place. On les détruit avec les bornes à foudre du temple : tu touches une borne, tu t'éloignes, ta doublure la touche à son tour et prend la foudre.
+- **DARKMONKEY casse la roche.** Une pierre est prise dans un bloc. Un gong l'attire, et il frappe. Il écrase aussi les doublures : il est aveugle, elles ne le trompent pas.
+- **Le grand tronc** à escalader, avec ta doublure derrière toi.
+- **Le dernier combat.** Morvan, en argent liquide, prend le visage de SKINLESS, de MORDÉLIA, puis de FERROX. Il faut l'attirer contre la pierre de sa couleur et la toucher. La verte ne le vise pas : elle réveille DARKMONKEY.
+- **La fin et l'épilogue** dans la planque : le collier « N° 4 », un téléphone qui n'est pas branché, un sixième emplacement. Ensuite l'anneau reste éteint et le collier y pend.
+- Le chapitre 11 mène directement au chapitre 12.
+- **Trois secrets**, cinq succès (47 au total), trois points de reprise, 69 répliques.
+- **Corrigé** : un ami qui rejoignait un groupe en plein chapitre (7 à 10) gardait un écran noir. Il voit et il est au bon endroit.
+
+### Fichiers
+
+- Nouveaux : `chap12.js`, `autre.js`, `epilogue.js`, `mod/autre*`, `mod/ciel12.webp`, `voix/monstres/lea12*`.
+- Modifiés : `recit.js`, `histoire.js`, `succes.js`, `chasse.js`, `chap11.js`, `anneau.js`, `argent.js`, `jeu.js`, `monde.js` (collisions par grille et retournement), `nav.js`, `niveau.js`, `son.js`, `mod/acte2.webp`, `index.html`, `tests/histoire.py`, `tests/essais.py`.
+- `PROTO` passe à 104 : tous les joueurs d'un groupe doivent recharger la page.
+
+### Ce qui n'a pas changé
+
+Chapitres 1 à 10 (sauf l'écran noir ci-dessus), chasses, survie, sandbox. Aucune règle de déblocage ni de paiement.
+
+### Risques
+
+- **Le vertige.** On grimpe au-dessus du vide et la carte se retourne derrière un voile d'argent. C'est le chapitre le plus dur pour quelqu'un qui supporte mal la VR.
+- Le ciel lance des éclairs et les bornes éclatent en lumière. Un avertissement et une option sont prévus avant le Meta Store.
+- Trois monstres en plus sont chargés pour le dernier combat. À quatre : au plus 98 appels de dessin et 415 000 triangles avec les réglages du Quest.
+- Le chapitre ajoute 1,4 Mo de carte et 1,2 Mo de voix, chargés seulement à son lancement.
+
+### Vérifié ici
+
+Navigateur sans carte graphique et casque simulé. Rien n'a été essayé sur un vrai Quest, et ces mesures ne disent pas sa vitesse réelle.
+
+- Trois nouveaux essais. `chap12` : le chapitre entier à deux, chute rattrapée, quatre doublures foudroyées et vues au même endroit sur les deux écrans, gong frappé par l'invité, trois visages, pierre d'argent posée par l'invité, épilogue chez les deux. `casque12` : relais, borne, gong et pierres touchés à la main. `renfort` : un ami arrive en plein chapitre retourné.
+- Un robot a parcouru au clavier tous les rochers, le temple et le tronc, sans tomber.
+- À quatre : doublures de chacun, tout le monde à terre puis reprise au bon point.
+- Les trois secrets, et le retour à la planque en plein milieu d'une carte retournée.
+- Tous les anciens essais du dépôt.
+
+### À essayer sur un vrai Quest
+
+1. Sauter de rocher en rocher avec les bras : un saut est-il trop long ?
+2. Toucher un relais : le retournement est-il supportable ?
+3. Toucher une borne puis s'écarter : comprend-on l'idée du premier coup ?
+4. Le gong : a-t-on le temps de fuir ?
+5. Attirer SKINLESS contre la pierre rouge et la toucher sans se faire prendre.
+6. La fin : la voix de DARKMONKEY s'entend-elle bien ?
+
+### Défauts connus
+
+- Les doublures traversent les murs et les colonnes comme toi trois secondes plus tôt : elles ne les contournent pas si tu viens de réapparaître ailleurs.
+- Au clavier, le pied du tronc se grimpe d'une traite, sans avoir besoin des champignons.
+
+### Revenir en arrière
+
+Remettre le dossier `canopee/` de la version 10.3 (commit `6954a9d`), puis lancer `outils/preparer.py` avec un nouveau numéro. Les sauvegardes restent lisibles.
+
 ## 10.3 : histoire, chapitre 11, « Chez toi », et le mur de choix refait (25 décembre 2026)
 
 ### Pourquoi

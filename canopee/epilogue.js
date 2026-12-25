@@ -1,0 +1,53 @@
+// Hard Monkey — l'épilogue : la planque au petit matin, le collier du numéro quatre, un téléphone débranché, et un sixième emplacement que personne n'avait vu
+import * as T from './lib/three.module.js';
+import * as Son from './son.js';
+import { TEX, appui } from './monde.js';
+import { collier } from './objets7.js';
+import { B as bx, C as cy, tuyau, uni, doux } from './decor.js';
+import { etatAnneau } from './anneau.js';
+import { personnages } from './chap12.js';
+import { secretsDe } from './histoire.js';
+import { noir, eclaircir } from './chasse.js';
+import { N } from './reseau.js';
+import { P, G, S, Rendu, temps, message, teleporter, objectifSet, fumee, choc } from './jeu.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, lisse = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, tn = V(), PI = Math.PI;
+let E = null, tel = null; const O = {};
+/** le collier pendu à une griffe, dans le repère de l'anneau ; le sixième emplacement, tout en bas, sous la poussière */
+const CROC = V(1.42, -.62, .36), SIX = V(0, -1.33, .30);
+function objets(D) {
+  if (O.g) return; const g = O.g = new T.Group(); D.a.add(g); g.matrixAutoUpdate = true; const c = O.col = collier(TEX.halo); c.eclat(.12); c.scale.setScalar(.92); g.add(c); O.clou = new T.Mesh(cy(.012, .012, .14, 8).rotateX(PI / 2), new T.MeshStandardMaterial({ color: '#3a332c', roughness: .7, metalness: .5 })); O.clou.position.copy(CROC).add(V(0, .27, -.05)); g.add(O.clou);
+  /* un disque de pierre, une étoile à six branches gravée, et ce qui l'habite */ const u = O.u = { uT: { value: 0 }, k: { value: 0 }, po: { value: 1 } }; O.six = new T.Mesh(new T.CircleGeometry(.17, 48), new T.ShaderMaterial({ transparent: true, uniforms: u, vertexShader: 'varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 p;uniform float uT,k,po;float h_(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float n_(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h_(i),h_(i+vec2(1,0)),f.x),mix(h_(i+vec2(0,1)),h_(i+vec2(1,1)),f.x),f.y);}
+void main(){float r=length(p);if(r>1.)discard;float a=atan(p.y,p.x),s=cos(floor(.5+a/1.0472)*1.0472-a)*r,b=cos(floor(a/1.0472)*1.0472+.5236-a)*r;float e=max(smoothstep(.055,.02,abs(s-.52)),smoothstep(.05,.02,abs(r-.86)));e=max(e,smoothstep(.05,.02,abs(b-.30))*step(r,.6));float n=n_(p*9.)*.6+n_(p*23.)*.4;vec3 c=mix(vec3(.050,.046,.044),vec3(.10,.093,.088),n);c*=1.-.6*e;float d=smoothstep(.25,.75,n+po*1.2-.3);c=mix(c,vec3(.19,.17,.145)*(.7+.5*n),d*po);float l=k*(.75+.25*sin(uT*1.7)+.2*sin(uT*5.1)*k);c+=vec3(.78,.42,1.5)*l*(e*1.6+.35*exp(-r*r*3.))*(1.-.6*d*po);gl_FragColor=vec4(c,smoothstep(1.,.93,r));
+#include <colorspace_fragment>
+}` })); O.six.position.copy(SIX); g.add(O.six); const h = O.halo = new T.Sprite(new T.SpriteMaterial({ map: TEX.halo, color: '#a45cff', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0, fog: false })); h.scale.setScalar(.9); h.position.copy(SIX).add(V(0, 0, .04)); g.add(h);
+}
+/** après la fin : l'anneau reste éteint, le collier y pend, et quelque chose luit en bas */
+export function trophee(D, dt, on) { if (!on && !E) { if (O.g) O.g.visible = false; return; } objets(D); O.g.visible = true; O.u.uT.value = temps % 600; if (E) return; pendre(1, 0); O.u.po.value = .25; O.u.k.value = .42; O.halo.material.opacity = .16 + .05 * Math.sin(temps * 1.7); }
+/** 0 : dans la main de Léa ; 1 : pendu */
+function pendre(k, t, main) { const c = O.col; c.visible = O.clou.visible = true; tn.copy(CROC); if (main && k < 1) { const q = O.g.worldToLocal(main.clone()).add(tn.set(0, -.20, .04)); c.position.copy(q).lerp(CROC, k); } else c.position.copy(CROC); c.rotation.set(PI / 2 - .10 + .10 * Math.sin(t * 3.3) * Math.exp(-t * .5) * (k >= 1 ? 1 : .3), 0, .06 * Math.sin(t * 2.6) * Math.exp(-t * .5)); }
+/* ---------- un vieux téléphone sur une caisse ; son fil ne mène nulle part ---------- */
+function telephone() {
+  if (tel) return tel; const g = tel = new T.Group(), st = o => new T.MeshStandardMaterial({ roughness: .5, ...o }), n = st({ color: '#15110f', roughness: .28 }), b = st({ color: '#6d5236', roughness: .9 }), o = (q, m) => { const x = new T.Mesh(q, m); g.add(x); return x; }; o(uni([bx(.62, .05, .46, 0, .50, 0), bx(.62, .05, .46, 0, .04, 0), ...[-1, 1].flatMap(s => [bx(.05, .44, .05, s * .27, .27, .19), bx(.05, .44, .05, s * .27, .27, -.19)]), bx(.54, .10, .02, 0, .38, .215), bx(.54, .10, .02, 0, .22, .215), bx(.54, .10, .02, 0, .38, -.215), bx(.54, .10, .02, 0, .22, -.215), bx(.02, .10, .42, .285, .38, 0), bx(.02, .10, .42, -.285, .22, 0), bx(.02, .10, .42, .285, .22, 0), bx(.02, .10, .42, -.285, .38, 0)]), b);
+  o(uni([doux(.22, .07, .20, .02).translate(0, .56, 0), doux(.17, .05, .13, .02).translate(0, .615, -.02), bx(.03, .05, .05, -.07, .655, -.03), bx(.03, .05, .05, .07, .655, -.03)]), n); o(cy(.062, .066, .012, 32).rotateX(1.05).translate(0, .605, .062), st({ color: '#cdc3ab', roughness: .4 })); o(uni(Array.from({ length: 10 }, (_, i) => cy(.0085, .0085, .006, 10).translate(Math.cos(.5 + i * .52) * .044, .007, Math.sin(.5 + i * .52) * .044)).map(q => q.rotateX(1.05).translate(0, .605, .062))), n);
+  const c = g.comb = o(uni([tuyau([[-.095, .015, 0], [-.06, .035, 0], [.06, .035, 0], [.095, .015, 0]], .014, 14, 10), cy(.027, .031, .035, 18).translate(-.105, -.005, 0), cy(.027, .031, .035, 18).translate(.105, -.005, 0)]), n); c.position.set(0, .69, -.03); o(tuyau([[0, .53, -.10], [.02, .44, -.25], [.16, .10, -.27], [.30, .012, -.18], [.44, .010, .02], [.40, .010, .18]], .0055, 40, 6), n); o(uni([bx(.03, .022, .05, .40, .012, .20), cy(.0025, .0025, .024, 6).rotateX(PI / 2).translate(.393, .012, .235), cy(.0025, .0025, .024, 6).rotateX(PI / 2).translate(.407, .012, .235)]), st({ color: '#8a8378', roughness: .5 }));
+  const h = g.h = new T.Sprite(new T.SpriteMaterial({ map: TEX.halo, color: '#a45cff', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0, fog: false })); h.scale.setScalar(.9); h.position.y = .64; g.add(h); S.add(g); return g;
+}
+export const enEpilogue = () => !!E;
+/** tout le monde se retrouve devant l'anneau ; chez chacun, la même scène au même moment */
+export function ouvrirEpilogue() {
+  const { D } = etatAnneau(), Q = personnages(); if (!D || !Q.lea?.m) { eclaircir(); return; } const c = D.r.c; objets(D); O.g.visible = true; O.u.po.value = 1; O.u.k.value = 0; O.halo.material.opacity = 0; O.col.visible = O.clou.visible = false; const t = telephone(), y = (x, z) => appui(x, 1.6, z), TX = c[0] + 1.15, TZ = c[2] + 2.35; t.position.set(TX, y(TX, TZ), TZ); t.rotation.y = 2.25; t.visible = true;
+  E = { t0: temps, f: {}, c, D, ...Q, p: V(c[0] + 1.42, y(c[0] + 1.42, c[2] - 1.12), c[2] - 1.12) }; teleporter(c[0] + 3.7, c[2] + (N.moi % 4 - 1.5) * .75, PI / 2, 1.3); noir('', '', 0, 9); objectifSet('');
+}
+const DIT = [['z1', 2.4], ['z2', 7.0], ['z3', 14.0], ['z4', 22.4], ['z5', 29.0]], SONNE = [18.4, 20.6, 22.8, 25.0], CARTE = 37, FIN = 47;
+export function passerEpilogue() { if (E && temps - E.t0 > 2 && !E.f.carte) { E.t0 = temps - CARTE; return true; } if (E?.f.carte && temps - E.f.carte > 1.5) { E.t0 = temps - FIN; return true; } return false; }
+export function majEpilogue(dt) {
+  if (!E) return; const t = temps - E.t0, f = E.f, { lea, radio, c, D } = E, une = (k, q, g) => { if (t >= q && !f[k]) { f[k] = temps; g(); } }; if (G.ph !== 'planque') return fermerEpilogue();
+  une('jour', 1.1, () => { eclaircir(); Son.jouer('souf', V(c[0], 1.4, c[2])); }); const lv = E.lv ||= V(), dit = l => { const p = lea.bouche(lv).clone(), d = radio.b.dire(l, p), x = radio.b.texte(l); f.parle = temps + d; if (x) message(`LÉA : « ${x} »`, d + .9); }; une('aide', 5.9, () => message(`A${Rendu.xr.isPresenting ? '' : ' (ou Entrée)'} : passer la scène`, 1.1)); if (t < CARTE) for (const [l, q] of DIT) une(l, q, () => dit(l));
+  /* Léa : elle pend le collier, se retourne au premier coup de sonnette, puis montre l'emplacement */ lea.g.visible = t < FIN - 7; const tp = tel.position.clone().add(V(0, .7, 0)), s6 = D.a.localToWorld(tn.copy(SIX)).clone(), croc = D.a.localToWorld(tn.copy(CROC)).clone(), aA = Math.atan2(croc.x - E.p.x, croc.z - E.p.z), aT = Math.atan2(tp.x - E.p.x, tp.z - E.p.z), aS = Math.atan2(s6.x - E.p.x, s6.z - E.p.z), aJ = Math.atan2(P.tete.p.x - E.p.x, P.tete.p.z - E.p.z), but = t < 6 ? aJ : t < 17.5 ? aA : t < 27.6 ? aT : t < 34 ? aS : aJ; E.a ??= aJ; E.a += Math.atan2(Math.sin(but - E.a), Math.cos(but - E.a)) * Math.min(1, dt * 2.6); lea.g.position.copy(E.p); lea.g.rotation.y = E.a; lea.tenue = 'debout'; lea.tenue2 = 'debout'; lea.pose = 'prise'; lea.k = 0; lea.pas = null;
+  lea.geste = t > 6.6 && t < 13 || t > 28.6 && t < 34 ? 'montre' : ''; if (lea.geste) lea.montre.subVectors(t < 20 ? croc.clone().add(V(0, .24, 0)) : s6, V(E.p.x, E.p.y + 1.25, E.p.z)).normalize(); lea.animer(dt, temps, { bouche: temps < (f.parle || 0) ? radio.b.levres(lea.bouche(lv)) : 0, danger: .05, cible: t < 6 || t > 34 ? P.tete.p : t < 17.5 ? croc : t < 27.6 ? tp : s6, yeux: t > 14.2 && t < 17 ? .85 : 0 }); lea.g.updateMatrixWorld(true);
+  if (t > 6.4) { const k = lisse((t - 8.6) / 1.4); pendre(k, Math.max(0, t - 10), lea.main(V(), 10)); une('croc', 10, () => { Son.jouer('chaine', croc); }); } O.col.eclat(.10 + .5 * Math.max(0, 1 - Math.abs(t - 14.5) / 3));
+  /* le téléphone, puis le sixième emplacement */ SONNE.forEach((q, i) => une('s' + i, q, () => Son.jouer('dring', tp))); const so = SONNE.some(q => t > q && t < q + 1.7); tel.comb.position.y = .69 + (so ? .004 * Math.abs(Math.sin(temps * 70)) : 0); tel.comb.rotation.z = so ? .03 * Math.sin(temps * 61) : 0; const k6 = lisse((t - 26.8) / 3.2); O.u.k.value = .9 * k6; O.u.po.value = 1 - .8 * k6; O.halo.material.opacity = .40 * k6 * (.85 + .15 * Math.sin(temps * 1.7)); tel.h.material.opacity = so ? .10 + .30 * lisse((t - 21) / 5) : 0; une('six', 26.8, () => { Son.jouer('jump', s6); choc(.12); fumee(s6.clone(), 6, '#8d8474', .12, .7, 1.8, -.12, .4); });
+  une('carte', CARTE, () => { noir('HARD MONKEY', 'Fin de l\'acte 2', 0, 1.1); Son.jouer('jump'); }); if (f.carte && temps - f.carte > 4.4 && !f.deux) { f.deux = 1; let n = 0; for (let i = 7; i <= 12; i++) n += secretsDe(i); noir('MERCI D\'AVOIR JOUÉ', `Secrets trouvés dans l'acte 2 : ${n} sur 18`, 0, 9); }
+  if (t > FIN) { fermerEpilogue(); eclaircir(); teleporter(-.9 + N.moi * .6, .2, 0, 1.4); message('L\'histoire est terminée. Chaque chapitre se rejoue depuis le mur.', 6); }
+}
+export function fermerEpilogue() { if (!E) return; E.lea.g.visible = false; E.lea.geste = ''; E.radio.taire(); if (tel) tel.visible = false; E = null; }
