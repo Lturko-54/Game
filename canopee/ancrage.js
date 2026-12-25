@@ -1,7 +1,7 @@
 // Hard Monkey — planter une arme dans un mur : elle y reste, et sa poignée devient une prise. On se hisse dessus, comme sur une griffe
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
-import { contact, distance } from './monde.js';
+import { contact, distance, glissant } from './monde.js';
 import { AX, TR, QI, caler, prevenir } from './poigne.js';
 import { bruit } from './chasse.js';
 import { H, P, OPT, temps, hors, vibrer, eclabousse, fumee, message } from './jeu.js';
@@ -15,7 +15,7 @@ export const MESURE = { t: -9, v: 0, a: 0, ok: '', p: V(), n: V() };
 /** l'arme vient de buter à `choc` m/s : assez vite, assez droit, contre un mur, et parce que la main l'y envoie ? Alors elle est prise : EMBEDDED_WALL. vm, wm : vitesse et rotation de la manette */
 export function essayerMur(o, h, choc, vm, wm) {
   const K = PLANTE[o.a]; if (!K || o.mur || o.pl || !hors() || P.zone === 'vol') return 0; pt.copy(K.V ||= V(0, ...K.l).applyQuaternion(QI)).applyQuaternion(o.q).add(o.p); dir.copy(K.t ? TR : AX).applyQuaternion(o.q); const d = contact(pt.x, pt.y, pt.z, .3, nn); if (d > .1) return 0; const ca = -dir.dot(nn), M = MESURE, elan = -w.crossVectors(wm, w.subVectors(pt, o.x)).add(vm).dot(nn); /* ce que ferait le bout s'il ne tenait qu'à la main : une arme qui tombe ou qui revient ne se plante pas */ M.t = temps; M.v = choc; M.a = Math.acos(clamp(ca, -1, 1)) * 57.3; M.p.copy(pt).addScaledVector(nn, -d); M.n.copy(nn);
-  M.ok = nn.y > SOL ? 'sol' : choc < K.v || elan < K.v * .55 ? 'trop lent' : ca < K.a ? 'trop de travers' : temps < (o.murT || 0) || !h.grip || P.terre || P.tenu ? 'main ouverte' : 'plantée'; if (M.ok !== 'plantée') return 0;
+  M.ok = nn.y > SOL ? 'sol' : glissant(M.p.x, M.p.y, M.p.z) ? 'mur trop lisse' : choc < K.v || elan < K.v * .55 ? 'trop lent' : ca < K.a ? 'trop de travers' : temps < (o.murT || 0) || !h.grip || P.terre || P.tenu ? 'main ouverte' : 'plantée'; if (M.ok !== 'plantée') return 0;
   const prof = clamp(K.p[0] + (choc - K.v) * .03, ...K.p); /* le bout s'arrête sous la surface, dans l'axe du coup */ o.p.add(w.copy(M.p).addScaledVector(dir, prof).sub(pt)); o.v.set(0, 0, 0); o.w.set(0, 0, 0); caler(o, 1); /* le poing garde sa place devant le mur : le manche s'en écarte s'il le faut */ { const r = w.subVectors(o.x, M.p), L = r.length(), g = r.dot(nn); if (g < .1 && L > .15) { const k = V().crossVectors(r, nn).normalize(), q = new T.Quaternion().setFromAxisAngle(k, Math.asin(.1 / L) - Math.asin(clamp(g / L, -1, 1))); o.q.premultiply(q); o.p.sub(M.p).applyQuaternion(q).add(M.p); caler(o, 1); } } o.mur = { etat: 'EMBEDDED_WALL', z: P.zone, t: temps, n: nn.clone(), d: dir.clone(), q: o.q.clone(), p: o.p.clone(), s: M.p.clone(), prof, v: choc, a: M.a }; h.pm = null; h.arr = 0; o.coince = 0;
   Son.jouer('planter', M.p); bruit(M.p, 9, 'objet', null); vibrer(h, 1, 55); if (o.g2) vibrer(o.g2.h, 1, 55); eclabousse(M.p, 9, '#ffd890', 2.2, nn); fumee(M.p.clone().addScaledVector(nn, .04), 3, '#8d877c', .05, .28, .7, .4, .45); if ((P.ditMur || 0) < 2) { P.ditMur = (P.ditMur || 0) + 1; message('Plantée ! Tire sur la poignée pour te hisser. Gâchette, ou coup sec en arrière, pour la sortir.', 6); } return 1;
 }

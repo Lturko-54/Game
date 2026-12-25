@@ -87,9 +87,13 @@ export function distance(x, y, z, prise = false) {
   }
   let d = fond === 4 ? 9 : fond === 2 ? Math.min(y, 3.1 - y) : (y - SOLS[fond](x, z)) * .85; if (prise) d = 9;
   const l = cases.get(Math.floor(x / C) * 1000 + Math.floor(z / C));
-  if (l) for (const p of l) if (p.t !== 2 && !p.off && (prise ? !p.sol : !p.liane)) d = Math.min(d, dist(p, x, y, z));
+  if (l) for (const p of l) if (p.t !== 2 && !p.off && (prise ? !p.sol && !p.gl : !p.liane)) d = Math.min(d, dist(p, x, y, z));
   return d;
 }
+/** ce qu'on touche là glisse-t-il ? (le mur d'escalade : on ne tient que sur ses prises, ou debout dessus) */
+export function glissant(x, y, z) { let d = .16, m = null; const l = cases.get(Math.floor(x / C) * 1000 + Math.floor(z / C)); if (l) for (const p of l) if (p.t !== 2 && !p.off && !p.liane) { const q = dist(p, x, y, z) - (p.pr ? .05 : 0); if (q < d) { d = q; m = p; } } return !!m?.gl; }
+/** la prise d'escalade la plus proche, en mètres */
+export function presPrise(x, y, z) { let d = 9; const l = cases.get(Math.floor(x / C) * 1000 + Math.floor(z / C)); if (l) for (const p of l) if (p.pr) d = Math.min(d, dist(p, x, y, z)); return d; }
 /** contact rapide pour les corps mous : distance et normale en un passage */
 export const LEGER = /OculusBrowser|Quest/.test(navigator.userAgent); export function contact(x, y, z, r, o) {
   if (!fond) { let d = y; o.set(0, 1, 0); if (salon.murs) { const a = salon.hx - Math.abs(x), b = salon.hz - Math.abs(z); if (a < d) { d = a; o.set(-Math.sign(x), 0, 0); } if (b < d) { d = b; o.set(0, 0, -Math.sign(z)); } } else if (salon.reel.length) d = pieceReelle(x, y, z, r, d, o); return d; }

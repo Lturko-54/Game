@@ -5,7 +5,7 @@ const L = [
   ['baratineur', 'Baratineur', 'Obtenir sa pitié en le suppliant', 1], ['secouriste', 'Secouriste', 'Relever 3 amis', 3], ['patient0', 'Patient zéro', 'Contaminer 5 joueurs', 5], ['survivant', 'Survivant', 'Tenir jusqu\'au bout en Contagion', 1],
   ['predateur', 'Prédateur', 'Attraper 10 joueurs en DARKMONKEY', 10], ['labo', 'Évadé', 'Sortir du laboratoire de l\'histoire', 1], ['morvan', 'Adieu docteur', 'Vaincre Morvan', 1], ['histoire', 'Bon vol', 'Finir l\'histoire', 1],
   ['boucher', 'Boucher', 'Couper 100 membres', 100], ['exterminateur', 'Exterminateur', 'Abattre 500 zombies', 500], ['tete', 'Entre les deux yeux', '50 zombies tués à la tête', 50], ['colosse', 'Colossal', 'Abattre un Colosse en Survie', 1],
-  ['increvable', 'Increvable', 'Atteindre la vague 10', 1], ['intouchable', 'Intouchable', '3 vagues sans une égratignure', 3], ['agile', 'Singe agile', 'Parcours de la planque en moins de 45 s', 1], ['fouineur', 'Fouineur', 'Trouver une pièce secrète de la Backroom', 1],
+  ['increvable', 'Increvable', 'Atteindre la vague 10', 1], ['intouchable', 'Intouchable', '3 vagues sans une égratignure', 3], ['agile', 'Singe agile', 'Parcours de la sandbox en moins de 90 s', 1], ['fouineur', 'Fouineur', 'Trouver une pièce secrète de la Backroom', 1],
   ['numero4', 'Le collier', 'Finir le chapitre 7', 1], ['sourd', 'Pas un bruit', 'Finir le chapitre 7 sans le réveiller', 1], ['or7', 'Tout fouillé', 'Trouver les 3 secrets du chapitre 7', 1]
 ];
 export const SUC = L.map(([id, n, t, but]) => ({ id, n, t, but }));

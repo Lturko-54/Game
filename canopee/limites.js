@@ -9,7 +9,7 @@ export function combler(x0, z0, x1, z1, y0, y1, vides) { const X = [...new Set([
 export const PLAFOND = { jungle: 27, arene: 20, epave: 20 }, RAYON = { jungle: 53, arene: 27, epave: 34 }, SOLO = { jungle: sol, arene: solA, epave: solE };
 /** de combien de mètres (x, z) dépasse le bord d'un lieu à ciel ouvert */
 export const dehors = (z, x, w) => z === 'epave' ? loinE(x, w) : Math.hypot(x, w) - RAYON[z];
-const BO = { ...BORNES, planque: [-12.3, -.4, -5.2, 6.2, 5.6, 29], bac: [-74.4, -.5, -21.4, -11.9, 12, 42.4] };
+const BO = { ...BORNES, planque: [-12.3, -.4, -5.2, 6.2, 5.6, 29], bac: [-74.4, -.5, -21.4, -11.9, 12, 21.4] };
 /** à quel point ce point est-il interdit ? 0 : permis ; en mètres sinon */
 export function hors(z, p) {
   if (RAYON[z]) return Math.max(0, dehors(z, p.x, p.z) - .6, p.y - PLAFOND[z] - .6, SOLO[z](p.x, p.z) - p.y - .25); /* la porte de la sandbox se passe à pied : chacun des deux côtés vaut pour l'autre */ if (lieuDe(z) === 'planque') z = p.x < PORTE.x ? 'bac' : 'planque'; const b = BO[z]; if (!b) return 0; let m = Math.max(0, b[0] - p.x, p.x - b[3], b[1] - p.y, p.y - b[4] - .3, b[2] - p.z, p.z - b[5]); if (z === 'labo') m = Math.max(m, -p.y, p.y - 3.1); return Math.max(m, -distance(p.x, p.y, p.z) - .02);

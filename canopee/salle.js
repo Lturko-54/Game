@@ -1,4 +1,4 @@
-// Hard Monkey — l'aile d'entraînement de la sandbox : parcours chronométré, mannequins, armes au mur, tableau du groupe, succès ; et le rideau qui ferme le couloir
+// Hard Monkey — ce qu'on fait dans la sandbox en dehors des monstres : parcours chronométré, mannequins, armurerie, tableau du groupe, succès ; et le rideau qui ferme le couloir
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { N, hote } from './reseau.js';
@@ -16,7 +16,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), al = (a, b) => a + (b
 /** de l'autre côté de la porte */
 export const dansSalle = x => x < PORTE.x;
 const PA = { e: 0, k: 0, t: 0, der: 0 }; const REC = {}; /* meilleurs temps du groupe : id -> secondes */
-const lireRecord = () => { try { return +localStorage.canopeeParcours || 0; } catch (e) { return 0; } };
+const lireRecord = () => { try { return +localStorage.hmParcours2 || 0; } catch (e) { return 0; } };
 /** à la planque : le rideau du couloir et la porte battante. L'aile elle-même arrive avec la sandbox */
 export function batirSalle(o) {
   outils = o; PA.der = lireRecord(); batirPortes(S).catch(e => console.error(e));
@@ -24,12 +24,13 @@ export function batirSalle(o) {
 }
 export function batirAile(q_) {
   if (pts || !outils) return; pts = q_; const { ouvrirMur, bouton, cadre } = outils, gr = GA = new T.Group(); S.add(GA);
-  /* le tableau du groupe, sur la tour */
-  { const [x, y, z] = pts.tableau; ouvrirMur(x + .02, z, Math.PI / 2, gr); bouton('tableau', 0, 0, y, 3.7, 2.3, dessinerTableau); }
-  /* le râtelier : on touche une arme, elle vient en main */
-  ouvrirMur(...pts.ratelier, gr); for (const [k, x] of pts.armesR) bouton('arme', k, x, 1.44, k === 'carabine' ? 1.36 : 1.08, 1.4, (c, w, h, a, sur) => { if (a || sur) { c.lineWidth = 10; c.strokeStyle = a ? '#ffcf7a' : 'rgba(244,230,200,.75)'; c.beginPath(); c.roundRect(8, 8, w - 16, h - 78, 18); c.stroke(); } c.fillStyle = a ? '#a8501a' : 'rgba(20,14,10,.92)'; c.beginPath(); c.roundRect(6, h - 62, w - 12, 56, 14); c.fill(); c.textAlign = 'center'; c.fillStyle = '#fff3da'; c.font = '700 32px system-ui,sans-serif'; c.fillText(ARMES[k].nom, w / 2, h - 23, w - 24); });
-  /* le tableau des succès, près des armes, et l'accessoire qu'on a gagné */
-  ouvrirMur(...pts.trophees, gr); bouton('succes', 0, 0, 2.77, 4.9, 3.66, dessinerSucces); bouton('acc', 0, 0, .64, 4.9, .46, (c, w, h, a, sur) => { cadre(c, w, h, sur ? '#4a3a2a' : 'rgba(20,14,10,.92)', '#ffcf7a'); const l = accLibres(), q = ACC.find(o => o[0] === (OPT.acc || '')) || ACC[0], s = ACC[l.length]; c.textAlign = 'center'; c.fillStyle = '#fff3da'; c.font = '700 40px system-ui,sans-serif'; c.fillText(l.length > 1 ? `Accessoire : ${q[1]} (touche pour changer)` : `Accessoire : ${s[1]} à ${s[2]} succès`, w / 2, 58); if (l.length > 1 && s) { c.fillStyle = '#c9b590'; c.font = '500 26px system-ui,sans-serif'; c.fillText(`Prochain : ${s[1]}, à ${s[2]} succès · tu en as ${total()}`, w / 2, 98); } });
+  /* le tableau du groupe et de ses temps, à côté du départ du parcours */
+  { const [x, y, z, a] = pts.tableau; ouvrirMur(x, z, a, gr); bouton('tableau', 0, 0, y, 3.7, 2.3, dessinerTableau); }
+  /* l'armurerie, derrière le pupitre : on touche une arme, elle vient en main */
+  ouvrirMur(...pts.ratelier, gr); for (const [k, x, y] of pts.armesR) bouton('arme', k, x, y - .13, ['carabine', 'pompe'].includes(k) ? 1.34 : 1.12, 1.4, (c, w, h, a, sur) => { if (a || sur) { c.lineWidth = 10; c.strokeStyle = a ? '#ffcf7a' : 'rgba(244,230,200,.75)'; c.beginPath(); c.roundRect(8, 8, w - 16, h - 78, 18); c.stroke(); } c.fillStyle = a ? '#a8501a' : 'rgba(20,14,10,.92)'; c.beginPath(); c.roundRect(6, h - 62, w - 12, 56, 14); c.fill(); c.textAlign = 'center'; c.fillStyle = '#fff3da'; c.font = '700 32px system-ui,sans-serif'; c.fillText(ARMES[k].nom, w / 2, h - 23, w - 24); });
+  /* le tableau des défis et des succès, au coin repos, et l'accessoire qu'on a gagné */
+  const petit = (b, k) => { b.m.scale.setScalar(k); b.L *= k; b.l *= k; };
+  ouvrirMur(...pts.trophees, gr); petit(bouton('succes', 0, 0, 2.3, 4.9, 3.66, dessinerSucces), .8); petit(bouton('acc', 0, 0, .58, 4.9, .46, (c, w, h, a, sur) => { cadre(c, w, h, sur ? '#4a3a2a' : 'rgba(20,14,10,.92)', '#ffcf7a'); const l = accLibres(), q = ACC.find(o => o[0] === (OPT.acc || '')) || ACC[0], s = ACC[l.length]; c.textAlign = 'center'; c.fillStyle = '#fff3da'; c.font = '700 40px system-ui,sans-serif'; c.fillText(l.length > 1 ? `Accessoire : ${q[1]} (touche pour changer)` : `Accessoire : ${s[1]} à ${s[2]} succès`, w / 2, 58); if (l.length > 1 && s) { c.fillStyle = '#c9b590'; c.font = '500 26px system-ui,sans-serif'; c.fillText(`Prochain : ${s[1]}, à ${s[2]} succès · tu en as ${total()}`, w / 2, 98); } }), .8);
   /* la flèche qui montre la prochaine étape du parcours */
   fleche = new T.Mesh(new T.ConeGeometry(.16, .42, 4).rotateX(Math.PI), new T.MeshBasicMaterial({ color: '#7dffb8', fog: false, transparent: true, opacity: .92 })); fleche.visible = false; gr.add(fleche); G.rec = REC;
 }
@@ -50,15 +51,15 @@ function majRideau(dt) { const ouvert = G.ph === 'planque' && bacPret(); rideau.
 /** l'hôte tient quatre mannequins debout quand quelqu'un s'entraîne ; ils laissent la place dès qu'il y a foule */
 function majMannequins(dt) {
   if (!N.hote || !pts) return; const C = pts.mannequins, X = C.reduce((s, q) => s + q[0], 0) / 4, Z = C.reduce((s, q) => s + q[1], 0) / 4, la = compteZ() <= 12 && [P.zone === 'bac' ? P.tete.p : null, ...presents().filter(a => a.zone === 'bac').map(a => a.tete.p)].some(p => p && Math.hypot(p.x - X, p.z - Z) < 13); G.manT = la ? 12 : compteZ() > 12 ? -1 : (G.manT || 0) - dt; if (G.manT < 0) { if (MAN.length) { for (const m of MAN) m.z && ZJ.delete(m.z.id); MAN.length = 0; } return; }
-  if (!MAN.length) C.forEach((q, i) => MAN.push({ z: null, t: i * .5 })); MAN.forEach((m, i) => { if (m.z && ZJ.get(m.z.id) === m.z && m.z.et !== 'x') return; m.z = null; if ((m.t -= dt) > 0) return; m.t = 3.5; P.zoneH = 'bac'; const [x, z] = C[i]; m.z = creerZ(['marcheur', 'marcheur', 'blinde', 'coureur'][i], x, .05, z, Math.PI / 2, ZJ, { et: 'l', leve: 'levV', lt: 2.6, terre: 1, mann: [x, z, Math.PI / 2], dum: 1, zone: 'bac' }); });
+  if (!MAN.length) C.forEach((q, i) => MAN.push({ z: null, t: i * .5 })); MAN.forEach((m, i) => { if (m.z && ZJ.get(m.z.id) === m.z && m.z.et !== 'x') return; m.z = null; if ((m.t -= dt) > 0) return; m.t = 3.5; P.zoneH = 'bac'; const [x, z, a] = C[i]; m.z = creerZ(['marcheur', 'marcheur', 'blinde', 'coureur'][i], x, .05, z, a, ZJ, { et: 'l', leve: 'levV', lt: 2.6, terre: 1, mann: [x, z, a], dum: 1, zone: 'bac' }); });
 }
 /** disque vert, quatre étapes dans l'ordre, puis la cloche */
 function majParcours(dt) {
   const Q = pts.parcours, t = P.tete.p, y = pieds(), d = Math.hypot(t.x - Q.depart[0], t.z - Q.depart[2]), xr = Rendu.xr.isPresenting, C = V(...Q.cloche); fleche.visible = true; let but = null;
   if (d < Q.depart[3] && y < .4) { if (PA.e !== 1) { PA.e = 1; PA.k = 0; PA.t = 0; message('Prêt ? Le chrono part quand tu quittes le disque.', 2.5); Son.jouer('tic', null); } } else if (PA.e === 1) { PA.e = 2; PA.t = 0; Son.jouer('tic2', null); }
-  const sonne = H.some(h => h.ext.distanceTo(C) < .42 && (h.vCl = h.v.length()) > .3) || !xr && t.distanceTo(C) < .95; if (sonne && temps > (PA.cT || 0)) { PA.cT = temps + 1; hote({ k: 'gong' }); vibrer(H[1], 1, 160); if (PA.e === 2 && PA.k >= Q.etapes.length) { const s = PA.t; if (s < 45) evt('agile', 1, { libre: 1 }); PA.e = 0; const mieux = !PA.der || s < PA.der; if (mieux) { PA.der = s; try { localStorage.canopeeParcours = s.toFixed(2); } catch (e) { } } message(`Parcours fini en ${sec(s)}${mieux ? ' : ton record !' : ''}`, 5); Son.jouer('gagne'); hote({ k: 'parc', t: Math.round(s * 100) / 100 }); } else if (PA.e === 2) message('Il manque une étape : suis la flèche.', 2.5); }
+  const sonne = H.some(h => h.ext.distanceTo(C) < .42 && (h.vCl = h.v.length()) > .3) || !xr && t.distanceTo(C) < .95; if (sonne && temps > (PA.cT || 0)) { PA.cT = temps + 1; hote({ k: 'gong' }); vibrer(H[1], 1, 160); if (PA.e === 2 && PA.k >= Q.etapes.length) { const s = PA.t; if (s < 90) evt('agile', 1, { libre: 1 }); PA.e = 0; const mieux = !PA.der || s < PA.der; if (mieux) { PA.der = s; try { localStorage.hmParcours2 = s.toFixed(2); } catch (e) { } } message(`Parcours fini en ${sec(s)}${mieux ? ' : ton record !' : ''}`, 5); Son.jouer('gagne'); hote({ k: 'parc', t: Math.round(s * 100) / 100 }); } else if (PA.e === 2) message('Il manque une étape : suis la flèche.', 2.5); }
   if (PA.e === 2) { PA.t += dt; const q = Q.etapes[PA.k]; if (q && Math.hypot(t.x - q[0], t.z - q[2]) < q[3] && y > q[1] - .4 && y < q[1] + 1.6) { PA.k++; Son.jouer('argent'); vibrer(H[0], .5, 60); vibrer(H[1], .5, 60); } if (PA.t > 240) PA.e = 0; but = q ? V(q[0], q[1] + 1.5, q[2]) : C.clone().add(V(0, 1, 0)); } else but = V(Q.depart[0], 1.9, Q.depart[2]);
-  fleche.position.copy(but); fleche.position.y += .1 * Math.sin(temps * 4); fleche.rotation.y = temps * 2; fleche.visible = PA.e !== 1;
+  fleche.position.copy(but); fleche.position.y += .1 * Math.sin(temps * 4); fleche.rotation.y = temps * 2; fleche.visible = PA.e === 2 || !PA.e && d < 26;
 }
 /** ce que l'objectif affiche pendant le parcours */
 export const texteParcours = () => PA.e === 2 ? `Parcours : ${sec(PA.t)} · ${PA.k < 4 ? `étape ${PA.k + 1}/5` : 'fais sonner la cloche !'}` : PA.e === 1 ? 'Parcours : quitte le disque pour partir' : '';
@@ -69,10 +70,10 @@ export function msgSalle(m, de) {
 }
 /** l'hôte redonne les temps à ceux qui arrivent ; les places libérées sont vidées */
 export function presenceSalle(ids) { for (const k in REC) if (!ids.includes(+k)) delete REC[k]; if (N.hote && Object.keys(REC).length) emettre({ k: 'recs', l: { ...REC } }); }
-/** l'aile : de loin, ou de la salle de vote, elle ne coûte rien */
+/** de loin, ou de la salle de vote, ces panneaux ne coûtent rien */
 const pres = m => { const p = m.parent.position; return Math.hypot(p.x - P.tete.p.x, p.z - P.tete.p.z); };
 export function majSalle(dt) {
   if (!rideau) return; majRideau(dt); majPortes(dt); if (GA) GA.visible = voitBac(); if (G.ph !== 'planque') { if (MAN.length) MAN.length = 0; if (fleche) fleche.visible = false; return; }
-  if (!pts || !bacPret()) return; majMannequins(dt); const [x0, z0] = pts.aile, t = P.tete.p; if (P.zone === 'bac' && t.x > x0 - 1 && t.z > z0 - 4) majParcours(dt); else { fleche.visible = false; if (PA.e) PA.e = 0; }
+  if (!pts || !bacPret()) return; majMannequins(dt); if (P.zone === 'bac') majParcours(dt); else { fleche.visible = false; if (PA.e) PA.e = 0; }
 }
 export const loinDuMur = b => pres(b.m) > (b.k === 'arme' ? 9 : 30);

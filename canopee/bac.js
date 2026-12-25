@@ -6,7 +6,7 @@ import * as Son from './son.js';
 import { N, hote } from './reseau.js';
 import { NIVEAUX, chargerNiveau, prechauffer } from './niveau.js';
 import { chargerNav } from './nav.js';
-import { LEGER, aller, lieu, distance, appui } from './monde.js';
+import { LEGER, aller, lieu, distance, appui, capsule, formes } from './monde.js';
 import { tex } from './charge.js';
 import { MONSTRES } from './monstres.js';
 import { ARMES } from './persos.js';
@@ -20,6 +20,7 @@ import { B as CB } from './chabot.js';
 import { quitter, noir, eclaircir, placer, BR, enBot, chargerBot, naitreBot, installerBot, hoteBot, lacherBot, sonnerBot, alerterBot, retirerBot, peauxEntieres, corpsBot, etatBot, preparerObjets, sync, objets, moiJoue, interChasse, chNoirs } from './chasse.js';
 import { batirAile, texteParcours } from './salle.js';
 import { voitBac } from './passage.js';
+import { batirBalance, majBalance } from './balance.js';
 import { nomE, motE, batirBanc, ecrireBanc, majForces, texteForces } from './banc.js';
 import { cible, visible, plaie, jointDe, blessure, dessinerVif, trancher, abattre, liberer, fiche } from './blesse.js';
 import { P, G, H, S, ZJ, OPT, autres, temps, nb, joueurs, emettre, message, choc as choc_, vibrer, panneau, dessin, subir, pieds, Rendu, cam, objectifSet, presents, nomDe, moi, fumee, relever, armer, perdreBras, lacher, prendreArme, armeDe, eclabousse, gBoss, explosion } from './jeu.js';
@@ -29,7 +30,7 @@ const v0 = V(), v1 = V(), v2 = V(), v3 = V(), v4 = V(), m0 = new T.Matrix4(), q0
 const dedans = () => P.zone === Z0, msg = (t, d) => { if (dedans()) message(t, d); }, choc = v => { if (dedans()) choc_(v); }, annonce = n => { if (dedans()) Son.jouer(n, null); };
 /* ================= ce que tout le monde partage ================= */
 /** mo : le grand monstre { n, k, pv, pvm, t0, z } ; pg : pièges en marche { nom: [départ, fin] } */
-export const BA = { pret: 0, calme: 0, ami: 1, lune: 0, imm: 0, vect: 0, pg: {}, mo: null, dg: { t: 0, d: 0, m: 0, p: {} } }; let pts = null, tour = 0, nMo = 0, att = null, DX = 0;
+export const BA = { pret: 0, calme: 0, ami: 1, lune: 0, imm: 0, vect: 0, vite: 0, pg: {}, mo: null, dg: { t: 0, d: 0, m: 0, p: {} } }; let pts = null, tour = 0, nMo = 0, att = null, DX = 0;
 /** zombies en liberté, au plus : le même nombre pour tous, casque ou PC */
 const MAXZ = 16, PVM = { gorille: 250, ecorche: 210, traqueuse: 185, recousu: 300 }, NOMS = { gorille: 'DARKMONKEY', ecorche: 'SKINLESS', traqueuse: 'MORDÉLIA', recousu: 'FERROX' }, DUREE = 22;
 export const amisBac = () => !!BA.ami;
@@ -45,17 +46,17 @@ const motT = o => NOMS[o.b] || o.b === 'morvan' ? `faire venir ${NOMS[o.b] || 'M
 const vide = () => ({ jeu: Z0, niveau: Z0, monstre: null, ago: {}, e: 'jeu', t: 0, m: [], vies: Object.fromEntries(Array.from({ length: 32 }, (_, i) => [i, 99])), sc: {}, ban: [], obj: [], pris: 0, besoin: 0, ouvert: 0, dehors: [], r: 1 });
 /** on arrive à la planque : la salle d'à côté se prépare pendant qu'on est au mur de vote ; le rideau du couloir se lève quand elle est prête */
 export async function ouvrirBac() {
-  const c = ++tour, la = () => c === tour && G.ph === 'planque'; quitter(); G.ch = null; Object.assign(BA, { pret: 0, rate: 0, calme: 0, ami: 1, lune: 0, imm: 0, vect: 0, pg: {}, mo: null, dg: { t: 0, d: 0, m: 0, p: {} } }); att = null; G.grav = 0;
+  const c = ++tour, la = () => c === tour && G.ph === 'planque'; quitter(); G.ch = null; Object.assign(BA, { pret: 0, rate: 0, calme: 0, ami: 1, lune: 0, imm: 0, vect: 0, vite: 0, pg: {}, mo: null, dg: { t: 0, d: 0, m: 0, p: {} } }); att = null; G.grav = 0;
   try { await chargerNiveau(Z0, S); await chargerNav(Z0); await chargerLieu(Z0); await preparerObjets(); await batir(); } catch (e) { console.error(e); if (la()) { BA.rate = 1; message('La sandbox n\'a pas pu être chargée. Recharge la page pour réessayer.', 6); } return; }
   if (!la()) return; await prechauffer(Z0, Rendu, cam, S, 1); if (!la()) return; try { await Promise.race([Rendu.compileAsync(gB, cam, S), new Promise(f => setTimeout(f, 3500))]); } catch (e) { } if (!la()) return; pts = NIVEAUX[Z0].pts; G.lieu = Z0; G.cuv = {}; G.mod = ''; G.ch = vide(); ouvrirLieuS(Z0); poserMunitions(-7.4 + DX, pts.departs[0][1] + .9, 20); G.ch.obj = pts.objets.map(o => [...o]); G.ch.r++; sync(); BA.pret = 1; /* un invité demande où en est la salle : ce qui s'est passé pendant le chargement */ if (!N.hote) hote({ k: 'resync' });
 }
 /** l'état de la salle, reçu en arrivant dans un groupe */
 export function recevoirBac(p) { if (!p || !bacPret()) return; if (p.e) recevoirEtat(p.e); if (p.mo) reprendre(p.mo); }
-export function quitterBac() { tour++; BA.pret = 0; BA.imm = BA.vect = 0; majForces(0); G.grav = 0; retirerBot(); peauxEntieres(); oublier(); liberer(); quitter(); eclaircir(); for (const o of CH_) o.visible = false; if (gB) gB.visible = false; mireT = .001; majCoup(1); P.elanT = 0; G.ch = null; G.barre = null; }
+export function quitterBac() { tour++; BA.pret = 0; BA.imm = BA.vect = BA.vite = 0; majForces(0); G.grav = 0; retirerBot(); peauxEntieres(); oublier(); liberer(); quitter(); eclaircir(); for (const o of CH_) o.visible = false; if (gB) gB.visible = false; mireT = .001; majCoup(1); P.elanT = 0; G.ch = null; G.barre = null; }
 /** pour celui qui arrive en cours de route */
 export const etatBac = () => ({ e: etat(), mo: BA.mo && !BA.mo.z?.fini ? { k: BA.mo.k, n: BA.mo.n, pv: BA.mo.pv, pvm: BA.mo.pvm, cou: BA.mo.z?.cou || 0, pc: BA.mo.z?.pc || {}, pl: (BA.mo.z?.pl || []).slice(-10) } : null });
-const etat = () => ({ calme: BA.calme, ami: BA.ami, lune: BA.lune, imm: BA.imm, vect: BA.vect, pg: Object.fromEntries(Object.entries(BA.pg).map(([k, [a, b]]) => [k, [rd(temps - a), rd(b - temps)]])), dg: BA.dg });
-function recevoirEtat(e) { BA.calme = e.calme | 0; BA.ami = e.ami | 0; BA.imm = e.imm | 0; BA.vect = e.vect | 0; if (BA.lune !== (e.lune | 0)) { BA.lune = e.lune | 0; } G.grav = dedans() ? lunaire() : 0; const pg = {}; for (const k in e.pg) pg[k] = [temps - e.pg[k][0], temps + e.pg[k][1]]; BA.pg = pg; if (e.dg) BA.dg = e.dg; }
+const etat = () => ({ calme: BA.calme, ami: BA.ami, lune: BA.lune, imm: BA.imm, vect: BA.vect, vite: BA.vite, pg: Object.fromEntries(Object.entries(BA.pg).map(([k, [a, b]]) => [k, [rd(temps - a), rd(b - temps)]])), dg: BA.dg });
+function recevoirEtat(e) { BA.calme = e.calme | 0; BA.ami = e.ami | 0; BA.imm = e.imm | 0; BA.vect = e.vect | 0; BA.vite = clamp(e.vite | 0, 0, 2); if (BA.lune !== (e.lune | 0)) { BA.lune = e.lune | 0; } G.grav = dedans() ? lunaire() : 0; const pg = {}; for (const k in e.pg) pg[k] = [temps - e.pg[k][0], temps + e.pg[k][1]]; BA.pg = pg; if (e.dg) BA.dg = e.dg; }
 const oublier = () => { BA.mo = null; if (G.ch) G.ch.monstre = null; visible(null); };
 /** un joueur arrive pendant qu'un monstre est là */
 async function reprendre(o) { const c = tour; await chargerBot(o.k); if (c !== tour || BA.mo) return; entrerMonstre(o); const z = BA.mo.z; z.cou = o.cou; z.pc = o.pc || {}; z.pl = o.pl || []; boiter(z); }
@@ -94,6 +95,8 @@ export function boumBac(p) { const M = BA.mo, z = M?.z; if (!z || z.fini) return
 let cT = 0, cN = 0; const HIS = [];
 /** réglage d'essai : on coupe tant qu'on veut, rien ne meurt */
 export const immortels = () => !!BA.imm;
+/** zombies rapides : une pression x2, une autre x3, une troisième et c'est fini. Les grands monstres gardent leur allure */
+const allureZ = z => BA.vite && z.zone === Z0 && z.type !== 'boss' ? BA.vite + 1 : 1;
 export function noterZ(par, d) { if (N.hote && enBac()) compter(par, Math.min(d, 60)); }
 function compter(par, d) { const D = BA.dg; D.t += d; D.m = Math.max(D.m, d); if (par >= 0) D.p[par] = (D.p[par] || 0) + d; HIS.push([temps, d]); cN = 1; }
 function majCompteurs(dt) { while (HIS.length && temps - HIS[0][0] > 4) { HIS.shift(); cN = 1; } if ((cT -= dt) > 0 || !cN) return; cT = .3; cN = HIS.length ? 1 : 0; const D = BA.dg; D.d = HIS.reduce((a, h) => a + h[1], 0) / clamp(temps - (HIS[0]?.[0] ?? temps), 1, 4); emettre({ k: 'sbt', t: rd(D.t), d: rd(D.d), m: rd(D.m), p: Object.fromEntries(Object.entries(D.p).map(([k, v]) => [k, Math.round(v)])) }); }
@@ -103,7 +106,7 @@ function appuyer(b, de) {
   if (!BA.pret || (DER[de] || 0) > temps) return; DER[de] = temps + .3; emettre({ k: 'sba', b, a: de });
   if (NOMS[b]) return void (att?.k !== b && appeler(b)); if (b === 'zombie') return void zombies(1); if (b === 'horde') return void zombies(5); if (b === 'abysses') return abyssés(); if (b === 'morvan') return morvan();
   if (b === 'vider') { att = null; emettre({ k: 'sbv' }); return; } if (b === 'soin') return void emettre({ k: 'sbs' });
-  if (b === 'calme') { BA.calme ^= 1; for (const z of ZJ.values()) if (z.type !== 'boss' && !z.dum) z.mann = BA.calme ? [z.x, z.z, z.yaw] : null; } if (b === 'ami') BA.ami ^= 1; if (b === 'lune') BA.lune ^= 1; if (b === 'imm') BA.imm ^= 1; if (b === 'vect') BA.vect ^= 1; if (b === 'neufs') return remettre();
+  if (b === 'calme') { BA.calme ^= 1; for (const z of ZJ.values()) if (z.type !== 'boss' && !z.dum) z.mann = BA.calme ? [z.x, z.z, z.yaw] : null; } if (b === 'ami') BA.ami ^= 1; if (b === 'lune') BA.lune ^= 1; if (b === 'imm') BA.imm ^= 1; if (b === 'vect') BA.vect ^= 1; if (b === 'vite') BA.vite = (BA.vite + 1) % 3; if (b === 'neufs') return remettre();
   if (b === 'pieges') { const on = Object.keys(BA.pg).length; BA.pg = {}; if (!on) for (const k of ['lames', 'piques', 'presse', 'helice']) BA.pg[k] = [temps, temps + DUREE * 2]; } if (['lames', 'piques', 'presse', 'helice'].includes(b)) { if (BA.pg[b]) delete BA.pg[b]; else BA.pg[b] = [temps, temps + DUREE]; }
   emettre({ k: 'sbe', e: etat(), b });
 }
@@ -124,7 +127,7 @@ export function msgBac(m, de) {
   switch (m.k) {
     case 'sbb': if (N.hote) appuyer(String(m.b), de); break;
     case 'sba': enfoncer(m.b, m.a); break;
-    case 'sbe': { const a = { ...BA }; recevoirEtat(m.e); if (m.b === 'calme') msg(BA.calme ? 'Ils sont calmes : ils encaissent sans attaquer.' : 'Ils attaquent !', 3); if (m.b === 'ami') msg(BA.ami ? 'Singe contre singe : vos armes vous blessent.' : 'Vos armes ne vous blessent plus entre vous.', 3.5); if (m.b === 'imm') msg(BA.imm ? 'Zombies immortels : coupe-les autant que tu veux, ils tiennent debout.' : 'Les zombies peuvent de nouveau mourir.', 3.5); if (m.b === 'vect') msg(BA.vect ? 'Vert, jaune, rouge : ce que tu tires va céder. Bleu : le mur. Violet : ce poing ne te soulève pas.' : 'Forces cachées', BA.vect ? 6 : 2); if (m.b === 'lune') msg(BA.lune ? 'Gravité de la Lune : saute !' : 'Gravité normale', 3); if (Object.keys(BA.pg).length > Object.keys(a.pg).length) { annonce('alarme'); msg('Les pièges démarrent : écarte-toi, ou attires-y un monstre.', 3.5); } break; }
+    case 'sbe': { const a = { ...BA }; recevoirEtat(m.e); if (m.b === 'vite') msg(BA.vite ? `Zombies rapides : vitesse x${BA.vite + 1}` : 'Zombies : vitesse normale', 2.5); if (m.b === 'calme') msg(BA.calme ? 'Ils sont calmes : ils encaissent sans attaquer.' : 'Ils attaquent !', 3); if (m.b === 'ami') msg(BA.ami ? 'Singe contre singe : vos armes vous blessent.' : 'Vos armes ne vous blessent plus entre vous.', 3.5); if (m.b === 'imm') msg(BA.imm ? 'Zombies immortels : coupe-les autant que tu veux, ils tiennent debout.' : 'Les zombies peuvent de nouveau mourir.', 3.5); if (m.b === 'vect') msg(BA.vect ? 'Vert, jaune, rouge : ce que tu tires va céder. Bleu : le mur. Violet : ce poing ne te soulève pas.' : 'Forces cachées', BA.vect ? 6 : 2); if (m.b === 'lune') msg(BA.lune ? 'Gravité de la Lune : saute !' : 'Gravité normale', 3); if (Object.keys(BA.pg).length > Object.keys(a.pg).length) { annonce('alarme'); msg('Les pièges démarrent : écarte-toi, ou attires-y un monstre.', 3.5); } break; }
     case 'sbx': msg(m.t, 3.5); if (m.s) { const [x0, a, x1, b] = pts.bassin; m.s === 1 ? Son.jouer('plouf', V((x0 + x1) / 2, .5, (a + b) / 2)) : annonce('rug'); } break;
     case 'sbr': sortirMonstre(1); for (let i = CORPS.length; i--;) if (CORPS[i].garde && CORPS[i].type === 'bete') CORPS[i].garde = 0, CORPS[i].t = Math.max(CORPS[i].t, 40); break;
     case 'sbm': { const c = tour; BA.appel = m.g; msg(`${NOMS[m.g]} arrive…`, 3); annonce('alarme'); chargerBot(m.g).then(() => { if (c === tour && enBac()) hote({ k: 'sbp', n: m.n }); }).catch(e => { console.error(e); hote({ k: 'sbp', n: m.n }); }); break; }
@@ -162,14 +165,22 @@ async function batir() {
   const sm = new T.InstancedMesh(so, new T.MeshStandardMaterial({ map: ac, normalMap: acn, roughness: .45, metalness: .6, color: '#c8ccd0' }), L.length); capM = new T.InstancedMesh(ca, new T.MeshBasicMaterial({ vertexColors: true }), L.length); L.forEach((o, i) => { sm.setMatrixAt(i, m0.compose(o.p, o.q, V(1, 1, 1))); capM.setMatrixAt(i, m0); capM.setColorAt(i, col.set(o.c)); }); sm.frustumCulled = capM.frustumCulled = false; G_.add(sm, capM);
   /* le cube : quatre écrans, une seule image */
   { const [x, y, z, l, h] = pts.ecran, g = new T.BufferGeometry(), p = [], u = [], ix = []; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), n = p.length / 3; for (const [e, f] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const X = e * (l - .1), W = l + .045; p.push(x + X * c + W * s, y + f * (h - .03), z - X * s + W * c); u.push((e + 1) / 2, (f + 1) / 2); } ix.push(n, n + 1, n + 2, n, n + 2, n + 3); } g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setIndex(ix); const c = document.createElement('canvas'); c.width = 1024; c.height = 408; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const m = new T.Mesh(g, new T.MeshBasicMaterial({ map: t, toneMapped: false, fog: false })); m.frustumCulled = false; G_.add(m); ecran = { x: c.getContext('2d'), t, cle: '', T: 0 }; }
-  /* le tableau de vitesse, au bout de la piste */
-  { const f = panneau(768, 300, 3.1); f.m.material.depthTest = true; f.m.renderOrder = 0; f.m.position.set(-30.93 + DX, 1.75, 19.1); f.m.rotation.y = Math.PI / 2; f.m.removeFromParent(); G_.add(f.m); const g = f.m.clone(); g.position.set(-30.93 + DX, 1.75, -18.6); G_.add(g); vitM = f; }
-  batirPieges(G_, ac, acn, ray); batirNeons(G_);
-  { const f = panneau(768, 170, 3.5); f.m.material.depthTest = true; f.m.renderOrder = 0; f.m.position.set(-19.4 + DX, 4.5, 20.93); f.m.rotation.y = Math.PI; f.m.removeFromParent(); G_.add(f.m); tirM = f; ecrireTir(); }
+  /* le tableau des épreuves (vitesse et sauts) : au bout de la piste, et en grand au-dessus des sauts */
+  { let f = null; for (const [x, y, z, a, w] of pts.epreuves) { if (!f) { f = panneau(768, 300, w); f.m.material.depthTest = true; f.m.renderOrder = 0; f.m.removeFromParent(); vitM = f; } const g = f.m.clone(); g.scale.setScalar(w / pts.epreuves[0][4]); g.position.set(x, y, z); g.rotation.set(0, a, 0); G_.add(g); } }
+  batirPieges(G_, ac, acn, ray); batirNeons(G_); await batirBalance(pts.balance, G_);
+  { const [x, y, z, a, w] = pts.tirs, f = panneau(768, 170, w); f.m.material.depthTest = true; f.m.renderOrder = 0; f.m.position.set(x, y, z); f.m.rotation.y = a; f.m.removeFromParent(); G_.add(f.m); tirM = f; ecrireTir(); }
+  /* le mur d'escalade glisse, ses prises tiennent */ { const vus = new Set(), av = lieu.v; for (const l of formes(Z0).values()) for (const q of l) if (q.t === 1 && !vus.has(q)) { vus.add(q); if (pts.glisse.some(([x, z]) => Math.abs(q.x - x) < .02 && Math.abs(q.z - z) < .02 && q.y > .5)) q.gl = 1; } aller(Z0); for (const [a, b, c, d, e, g, r] of pts.prises) capsule(V(a, b, c), V(d, e, g), r, { pr: 1 }); aller(av); }
   G_.visible = false; S.add(G_); gB = G_;
 }
 /** liserés lumineux : chaque coin a sa couleur */
-function batirNeons(G_) { const l = [], b = (x, y, z, hx, hy, hz, c) => l.push([x, y, z, hx, hy, hz, c]), VE = '#28ff7a', BU = '#3aa0ff', RO = '#ff3a1e', JA = '#ffb01e'; b(DX - 28.55, 4.28, 0, .012, .02, 20.8, VE); b(DX + 28.55, 4.28, 0, .012, .02, 20.8, RO); b(DX - 16.8, 4.28, -18.55, 11.8, .02, .012, BU); b(DX + 16.8, 4.28, -18.55, 11.8, .02, .012, BU); b(DX, .02, 14.92, 8, .015, .015, JA); b(DX - 28.35, .012, 0, .02, .008, 18.4, VE); b(DX, 8.27, -17.31, 5, .02, .012, BU); /* l'entrée de l'aile d'entraînement */ b((pts.aile[0] + pts.aile[2]) / 2, 5.9, pts.aile[1] - .15, (pts.aile[2] - pts.aile[0]) / 2, .02, .012, JA); for (const [g, y, z] of pts.sauts) { b(DX - 25, y + .01, z + .05, 1, .014, .012, VE); void g; } const { x, z: zl } = pts.lames; for (const z of zl) b(x, 5.28, z + .17, 3.1, .016, .012, RO); const [a, c, d, e] = pts.bassin; b((a + d) / 2, .44, c - .23, (d - a) / 2 + .2, .012, .012, BU); b((a + d) / 2, .44, e + .23, (d - a) / 2 + .2, .012, .012, BU); b(a - .23, .44, (c + e) / 2, .012, .012, (e - c) / 2 + .2, BU); const m = new T.InstancedMesh(new T.BoxGeometry(2, 2, 2), new T.MeshBasicMaterial({ toneMapped: false }), l.length); l.forEach((q, i) => { m.setMatrixAt(i, m0.makeScale(q[3], q[4], q[5]).setPosition(q[0], q[1], q[2])); m.setColorAt(i, col.set(q[6]).multiplyScalar(1.6)); }); m.frustumCulled = false; G_.add(m); NEONS = m; }
+function batirNeons(G_) {
+  const l = [], b = (x, y, z, hx, hy, hz, c) => l.push([x + DX, y, z, hx, hy, hz, c]), VE = '#28ff7a', BU = '#3aa0ff', RO = '#ff3a1e', JA = '#ffb01e', BL = '#ffd9a0';
+  /* passerelles : vert à l'ouest, bleu au nord, rouge à l'est jusqu'à la porte, blanc chaud au-dessus du coin repos */ b(-28.55, 4.28, 0, .012, .02, 20.8, VE); b(28.55, 4.28, -5.8, .012, .02, 15.2, RO); b(28.55, 4.28, 16.1, .012, .02, 4.8, BL); b(-16.8, 4.28, -18.55, 11.8, .02, .012, BU); b(16.8, 4.28, -18.55, 11.8, .02, .012, BU);
+  b(0, .02, 14.92, 8, .015, .015, JA); b(-28.35, .012, 0, .02, .008, 18.4, VE); b(0, 8.27, -17.31, 5, .02, .012, BU); for (const [, y, z] of pts.sauts) b(-25, y + .01, z + .05, 1, .014, .012, VE); { const { x, z: zl } = pts.lames; for (const z of zl) b(x - DX, 5.28, z + .17, 3.1, .016, .012, RO); }
+  { const [a, c, d, e] = pts.bassin.map((v, i) => i % 2 ? v : v - DX); b((a + d) / 2, .44, c - .23, (d - a) / 2 + .2, .012, .012, BU); b((a + d) / 2, .44, e + .23, (d - a) / 2 + .2, .012, .012, BU); b(a - .23, .44, (c + e) / 2, .012, .012, (e - c) / 2 + .2, BU); }
+  /* le parcours finit au balcon ; l'auvent du stand ; au plafond, un trait montre où l'on peut se balancer */ { const [x0, z0, x1, , y] = pts.balcon; b((x0 + x1) / 2 - DX, y + .02, z0 - .02, (x1 - x0) / 2, .014, .012, VE); } b(18.7, 3.2, 13.92, 5.7, .016, .012, RO); b(-9.1, 5.02, -14.27, 1, .014, .012, VE); b(0, 10.33, 9., .014, .012, 8.2, VE); b(18, 10.18, -1.2, .014, .012, 16.4, BU); b(9.6, 11.47, -5.2, 6.2, .012, .014, BU); b(-6.6, 11.47, -5.2, 2.6, .012, .014, BU);
+  const m = new T.InstancedMesh(new T.BoxGeometry(2, 2, 2), new T.MeshBasicMaterial({ toneMapped: false }), l.length); l.forEach((q, i) => { m.setMatrixAt(i, m0.makeScale(q[3], q[4], q[5]).setPosition(q[0], q[1], q[2])); m.setColorAt(i, col.set(q[6]).multiplyScalar(1.6)); }); m.frustumCulled = false; G_.add(m); NEONS = m;
+}
 /* ---------- plaques écrites ---------- */
 function ecrirePupitre() {
   const cle = TOUCHES.map(t => nomT(t[0])).join() + (BA.mo?.k || '') + (BA.appel || ''); if (cle === faces.cle) return; faces.cle = cle;
@@ -211,13 +222,13 @@ function enfoncer(b, a) { for (const o of CAPS) if (o.b === b && !(a === N.moi &
 function majBoutons(dt) {
   const X = xr(); let ch = 0; CAPS.forEach((o, i) => {
     let e = 0; if (X && P.zone === Z0 && !P.terre && o.p.distanceToSquared(P.tete.p) < 6) for (const h of H) { if (P.perdu & 1 << h.i) continue; v0.subVectors(h.ext, o.p); const d = v0.dot(o.n), r = v0.addScaledVector(o.n, -d).length(); if (r < .105 && d > -.09 && d < .115) { const k = clamp((.115 - d) / .06, 0, 1); if (k > e) e = k; if (k > .75 && !o.main) { o.main = h; vibrer(h, 1, 70); touche(o); } } } if (o.main && !e) o.main = null; if (temps - o.t > .22) o.but = 0; const but = Math.max(e, o.but), k = o.k + clamp(but - o.k, -dt * 6, dt * 16); if (Math.abs(k - o.k) > 1e-4 || o.k0 === undefined) { o.k = k; o.k0 = 1; capM.setMatrixAt(i, m0.compose(v1.copy(o.p).addScaledVector(o.n, -.03 * k), o.q, v2.set(1, 1, 1))); ch = 1; }
-    const on = o.b === BA.mo?.k && !BA.mo.z.fini || o.b === 'calme' && BA.calme || o.b === 'ami' && BA.ami || o.b === 'lune' && BA.lune || o.b === 'imm' && BA.imm || o.b === 'vect' && BA.vect || o.b === 'pieges' && Object.keys(BA.pg).length || !!BA.pg[o.b] || o.b === BA.appel, L = (o.borne || !['calme', 'ami', 'lune', 'pieges', 'imm', 'vect'].includes(o.b) ? .82 : .34) + (on ? .75 + .25 * Math.sin(temps * 5) : 0) + .5 * k, q = Math.round(L * 24); if (q !== o.l) { o.l = q; capM.setColorAt(i, col.set(o.c).multiplyScalar(L)); capM.instanceColor.needsUpdate = true; }
+    const on = o.b === BA.mo?.k && !BA.mo.z.fini || o.b === 'calme' && BA.calme || o.b === 'ami' && BA.ami || o.b === 'lune' && BA.lune || o.b === 'imm' && BA.imm || o.b === 'vect' && BA.vect || o.b === 'vite' && BA.vite || o.b === 'pieges' && Object.keys(BA.pg).length || !!BA.pg[o.b] || o.b === BA.appel, L = (o.borne || !['calme', 'ami', 'lune', 'pieges', 'imm', 'vect', 'vite'].includes(o.b) ? .82 : .34) + (on ? .75 + .25 * Math.sin(temps * 5) : 0) + .5 * k, q = Math.round(L * 24); if (q !== o.l) { o.l = q; capM.setColorAt(i, col.set(o.c).multiplyScalar(L)); capM.instanceColor.needsUpdate = true; }
   }); if (ch) capM.instanceMatrix.needsUpdate = true;
 }
 /** ce qu'on peut prendre ou presser d'ici : boutons, armes du râtelier, objets à lancer */
 export function interBac() {
   const l = interChasse(); if (!BA.pret || P.zone !== Z0 || P.terre || P.tenu || P.vue) return l; const t = P.tete.p; for (const o of CAPS) if (o.p.distanceToSquared(t) < 16) l.push({ p: o.p, r: .09, mot: motT(o), agir: () => touche(o) });
-  for (const [k, x, y, z] of pts.armes) if (Math.hypot(x - t.x, z - t.z) < 5) l.push({ p: V(x, y, z - .12), r: .3, mot: 'prendre ' + ARMES[k].nom.toLowerCase(), agir: h => { prendreArme(armeDe(h) === k ? null : k, h); vibrer(h, .6, 60); Son.jouer('recharge', V(x, y, z)); } }); return l;
+  return l;
 }
 /** une balle dans une cible */
 export function tirBac(f) { for (const [x, y, z, r] of pts?.cibles || []) { const d = Math.hypot(f.x - x, f.y - y); if (Math.abs(f.z - z) < .3 && d < r) { const n = 10 - (d / r * 10 | 0); noterTir(n); Son.jouer('metal', f); return; } } }
@@ -269,7 +280,8 @@ function panier() { const [x, y, z] = pts.panier; for (const o of chNoirs.LEU) {
 /* ================= à chaque image ================= */
 export function majBac(dt) {
   if (!enBac() || !BA.pret) return; if (N.hote) { majAppel(); majChamps(dt); const z = BA.mo?.z; if (z && !z.fini) { const j = z.va === 'traqueuse' ? 0 : jambes(z); hoteBot(dt, { calme: BA.calme, dt: j ? j > 1 ? .42 : .58 : 1, mordre: sansBras(z) ? mordre : 0 }); } majCompteurs(dt); }
-  const ici = dedans(), vu = voitBac(); if (ici) { if (P.tenu || P.mortCh) BR.v = Math.max(0, BR.v - dt * 1.1); moiJoue(dt); bouger(dt); } else BR.v = Math.max(0, BR.v - dt); objets(dt); pieges(dt); panier(); majBoutons(dt); if (vu) { ecrirePupitre(); ecrireBanc(bancs, BA); ecrireCube(dt); ecrireVitesse(dt); } majCoup(dt); if (!ici) return;
+  for (const z of ZJ.values()) z.all = allureZ(z);
+  const ici = dedans(), vu = voitBac(); if (ici) { if (P.tenu || P.mortCh) BR.v = Math.max(0, BR.v - dt * 1.1); moiJoue(dt); bouger(dt); } else BR.v = Math.max(0, BR.v - dt); objets(dt); pieges(dt); panier(); majBalance(dt); majBoutons(dt); if (vu) { ecrirePupitre(); ecrireBanc(bancs, BA); ecrireCube(dt); ecrireVitesse(dt); } majCoup(dt); if (!ici) return;
   const M = BA.mo; objectifSet(G.depart > 0 ? `Départ dans ${Math.ceil(G.depart)}` : P.mortCh || P.terre ? 'Tu reviens dans un instant' : M && !M.z.fini ? `${NOMS[M.k]} : ${Math.round(M.pv / M.pvm * 100)} % de vie${dernier() ? ` (−${mille(dernier())})` : ''}` : G.barre ? 'Morvan est là' : texteParcours() || (compteZ() ? `${compteZ()} zombie${compteZ() > 1 ? 's' : ''} dans la sandbox` : 'Sandbox : choisis sur le pupitre'));
 }
 /** la peau du monstre, après son mouvement ; le choc des coups le fait pencher */

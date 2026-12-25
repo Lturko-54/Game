@@ -59,9 +59,9 @@ def decoupe(L):
     """un coup de hache franc tranche le bras, un coup mou ne le tranche pas"""
     j = L.joueur(); j.casque(); j.attendre_sandbox()
     def coup(n):
-        verifie(j.js("() => pose(1.0)"), 'pas de mannequin'); return j.js("""n => { const V = JEU.V, a = Z.pv.reduce((s, v) => s + v, 0); coup('hache', cible(9), V(0, .15, -1), V(0, -1, -.2), n); return { coupe: Z.cou, touche: Z.pv.reduce((s, v) => s + v, 0) < a - .01 }; }""", n)
-    # le mannequin bouge les bras : un coup dans le vide ne compte pas, on recommence
-    franc = next((c for c in (coup(16) for _ in range(8)) if c['touche']), None); verifie(franc, 'huit coups dans le vide'); verifie(franc['coupe'], f"le coup franc touche sans couper : {franc}")
+        verifie(any(j.js("() => pose(1.0)") for _ in range(4)), 'pas de mannequin'); return j.js("""n => { const V = JEU.V, bras = () => Z.pv[8] + Z.pv[9] + Z.pv[10], a = bras(); coup('hache', cible(9), V(0, .15, -1), V(0, -1, -.2), n); return { coupe: Z.cou, touche: bras() < a - .01 }; }""", n)
+    # le mannequin bouge les bras : un coup dans le vide, ou qui tombe sur le torse, ne compte pas, on recommence
+    franc = next((c for c in (coup(16) for _ in range(14)) if c['touche']), None); verifie(franc, 'quatorze coups dans le vide'); verifie(franc['coupe'], f"le coup franc touche sans couper : {franc}")
     mous = [coup(120) for _ in range(3)]; verifie(not any(c['coupe'] for c in mous), f"un coup mou coupe : {mous}"); sain(j); return f"franc : os {[i for i in range(18) if franc['coupe'] >> i & 1]} ; mou : rien"
 
 
@@ -198,7 +198,63 @@ def fond(L):
     b = g[1]; a.page.goto('about:blank'); jusque([b], "() => JEU.autres.size === 0 && JEU.N.hote", 80, 'l\'ami a son propre groupe'); avancer([b], 40); e = b.js("async () => [(await import('./anneau.js')).fondOuvert(), +JEU.P.tete.p.z.toFixed(2)]"); verifie(not e[0] and e[1] < 5, f'il devrait être revenu devant le mur de vote : {e}'); sain(b); return f'fermé : {r[0]}, ouvert : {r[1]}, après le départ de l\'hôte : {e}'
 
 
-TOUS = [demarrage, cartes, deplacement, arme, decoupe, piece, rapport, salon, versions, bac, physique, portes, foule, retard, fond, quatre]
+def balancer(L):
+    """au casque, d'anneau en anneau du cube à la cloche ; au clavier, anneaux et trapèzes ; la prise se balance aussi chez les amis"""
+    j = L.joueur(); j.casque(); j.attendre_sandbox(); j.js("async () => { window.BL = (await import('./balance.js')).essaiBalance; }")
+    r = j.js("""() => { const J = JEU, V = J.V, DX = -43.2, an = BL.L.filter(b => b.k === 'anneau' && Math.abs(b.o.x - DX) < .1).sort((a, c) => a.o.z - c.o.z), st = () => J.P.tete.p;
+      X.t = [0, 1.25, 0]; X.m = [[-.25, 1.05, -.1], [.25, 1.05, -.1]]; X.g = [0, 0]; J.teleporter(DX, .2, Math.PI, 8.9); pasx(20); J.P.vel.set(0, 2.4, 2.6); J.P.sol = false; let main = 1, k = 0, tient = null, haut = 0;
+      for (let i = 0; i < 72 * 30 && k < 5; i++) { const p = st(), s = an[k]; if (s && s.p.distanceTo(p) < .95) { mainA(main, s.p); pasx(1); X.g[main] = 1; pasx(1); if (J.H[main].bal) { X.g[1 - main] = 0; tient = main; main = 1 - main; k++; pasx(1); continue; } X.g[main] = 0; } else X.m[main] = [main ? .18 : -.18, 1.35, -.5];
+        if (tient !== null) { const vz = J.P.vel.z, t = X.m[tient][2], bu = vz > .12 ? .16 : vz < -.12 ? -.3 : t; X.m[tient][2] += Math.max(-.012, Math.min(.012, bu - t)); if (vz > 1.5 && p.z - an[k - 1].o.z > .7 && J.P.vel.y > -.2) { X.g[tient] = 0; tient = null; } } pasx(1); haut = p.y; if (p.y < 6) break; }
+      X.g = [0, 0]; pasx(30); return { anneaux: k, haut }; }""")
+    verifie(r['anneaux'] >= 4 and r['haut'] > 7, f"au casque : {r}"); sain(j); L.neuf(); g = L.groupe(2); a, b = g; dedans(g)
+    for q in g: q.js("async () => { window.BL = (await import('./balance.js')).essaiBalance; JEU.P.protege = 1e9; }")
+    c = a.js("""() => { const J = JEU, K = J.K, DX = -43.2, fait = (x, z, y, but) => { J.teleporter(x + DX, z, Math.PI, y); J.vue(Math.PI, 0); sim(20); K.KeyW = 1; let n = 0, av = 0, t = 0, ok = 0; for (let i = 0; i < 60 * 14 && !ok; i++) { const p = J.P.tete.p; if (p.z > z + .4) K.Space = 1; J.pas(1 / 60); const q = J.H[1].bal; if (q && q.b !== av) { av = q.b; n++; } if (q) { if (++t > 20 && J.P.vel.z > 1.4 && p.z - q.b.o.z > q.b.L * .42) { K.Space = 0; J.pas(1 / 60); K.Space = 1; t = 0; } } else t = 0; ok = p.z > but && p.y > 6; if (p.y < 4) break; } K.KeyW = K.Space = 0; sim(20); return { n, ok, z: +J.P.tete.p.z.toFixed(1) }; }; return [fait(0, -.6, 8.9, 18.4), fait(18, -19.5, 7, 13)]; }""")
+    verifie(c[0]['ok'] and c[0]['n'] >= 6, f"anneaux au clavier : {c[0]}"); verifie(c[1]['ok'] and c[1]['n'] >= 9, f"trapèzes au clavier : {c[1]}")
+    a.js("() => { const J = JEU; J.teleporter(-43.2, -.6, Math.PI, 8.9); J.vue(Math.PI, 0); sim(20); J.K.KeyW = 1; for (let i = 0; i < 200 && !J.H[1].bal; i++) { if (J.P.tete.p.z > -.2) J.K.Space = 1; J.pas(1 / 60); } }"); vu = 0
+    for _ in range(14): avancer(g, 1); vu = max(vu, b.js("() => Math.max(...BL.L.map(b => Math.hypot(b.p.x - b.o.x, b.p.z - b.o.z)))"))
+    a.js("() => { JEU.K.KeyW = JEU.K.Space = 0; }"); verifie(vu > .25, f"son ami ne voit pas l'anneau bouger : {vu:.2f} m"); sain(*g); return f"casque : {r['anneaux']} anneaux de suite ; clavier : {c[0]['n']} anneaux jusqu'au balcon, {c[1]['n']} trapèzes ; l'ami voit l'anneau s'écarter de {vu:.2f} m"
+
+
+def grimpe(L):
+    """le mur d'escalade : la main glisse partout, sauf sur les prises"""
+    j = L.joueur(); j.casque(); j.attendre_sandbox(); j.js("async () => { window.MO = await import('./monde.js'); window.PRI = (await import('./niveau.js')).NIVEAUX.bac.pts.prises; }")
+    r = j.js("""() => { const J = JEU, V = J.V, DX = -43.2, t = (p, z) => { X.t = [0, 1.25, 0]; X.g = [0, 0]; X.m = [[-.25, 1.05, -.1], [.25, 1.05, -.1]]; J.teleporter(p.x - .2, -16.75, 0, 1); pasx(20); for (let k = 0; k < 20; k++) { mainA(1, V(p.x, p.y, p.z + z - k * .012)); pasx(1); } X.g[1] = 1; pasx(3); const y = J.P.tete.p.y, tenu = !!J.H[1].prise; for (let k = 0; k < 40; k++) { X.m[1][1] -= .012; pasx(1); } const d = J.P.tete.p.y - y; X.g[1] = 0; pasx(30); return { tenu, monte: +d.toFixed(2) }; };
+      let nu = null; for (let x = -4.6; x < 4.6 && !nu; x += .1) { const p = V(DX + x, 1.9, -17.3); let ok = 1; for (let d = .2; d > -1; d -= .1) if (MO.presPrise(p.x, p.y + d, p.z) < .3) ok = 0; if (ok) nu = p; } const c = PRI.map(c => V((c[0] + c[3]) / 2, (c[1] + c[4]) / 2, (c[2] + c[5]) / 2)).sort((a, b) => Math.abs(a.y - 1.9) - Math.abs(b.y - 1.9))[0]; return { nu: t(nu, .2), prise: t(c, .3), n: PRI.length }; }""")
+    verifie(not r['nu']['tenu'] and r['nu']['monte'] < .05, f"on tient sur le mur nu : {r['nu']}"); verifie(r['prise']['tenu'] and r['prise']['monte'] > .4, f"on ne tient pas sur la prise : {r['prise']}"); sain(j); return f"{r['n']} prises ; mur nu : {r['nu']}, prise : {r['prise']}"
+
+
+def rapides(L):
+    """zombies rapides : x2, x3, puis arrêt, la même chose chez les deux ; ils ne traversent rien"""
+    L.neuf(); g = L.groupe(2); a, b = g; dedans(g)
+    for q in g: q.js("async () => { JEU.P.protege = 1e9; window.MO = await import('./monde.js'); }")
+    for _ in range(3): b.js("() => JEU.hote({ k: 'sbb', b: 'horde' })"); avancer(g, 14)
+    b.js("() => JEU.teleporter(-2, 0, 0)"); avancer(g, 60); course = """() => { const J = JEU, Z = [...J.ZJ.values()].filter(z => !z.dum), D = Z.map(z => [z.x, z.z, 0, 0]); let mur = 0, a = window.AN ||= 0; for (let i = 0; i < 60 * 6; i++) { a += .007; if (i % 6 === 0) J.teleporter(-43.2 + Math.cos(a) * 19, Math.sin(a) * 8 - 1, 0, 1); J.pas(1 / 60); Z.forEach((z, k) => { const d = Math.hypot(z.x - D[k][0], z.z - D[k][1]); D[k][0] = z.x; D[k][1] = z.z; if (z.et === 'm' && d < 1) { D[k][2] += d; D[k][3] += 1 / 60; } if (MO.distance(z.x, z.y + 1, z.z) < 0) mur++; }); } window.AN = a; const v = D.filter(d => d[3] > .5).map(d => d[2] / d[3]); return [v.reduce((x, y) => x + y, 0) / v.length, mur]; }"""; v = []
+    for k in (0, 1, 2, 0):
+        verifie([q.js("() => JEU.bac.BA.vite") for q in g] == [k, k], 'le réglage doit être le même chez les deux'); v.append(a.js(course)); b.js("() => JEU.hote({ k: 'sbb', b: 'vite' })"); avancer(g, 14)
+    verifie(1.6 < v[1][0] / v[0][0] < 2.4 and 2.2 < v[2][0] / v[0][0] < 3.5 and .75 < v[3][0] / v[0][0] < 1.3, f'vitesses : {v}'); verifie(all(x[1] == 0 for x in v), f'dans un mur : {v}'); sain(*g); return 'vitesse moyenne ' + ', '.join(f'{x[0]:.1f}' for x in v) + ' m/s'
+
+
+def morvan(L):
+    """Morvan : ses cinq pustules, ses bras, son ventre, son cœur ; pareil chez les deux"""
+    L.neuf(); g = L.groupe(2); a, b = g; dedans(g); [q.js("() => { JEU.P.protege = 1e9; }") for q in g]; b.js("() => JEU.hote({ k: 'sbb', b: 'morvan' })"); avancer(g, 60); B = "[...JEU.ZJ.values()].find(z => z.type === 'boss')"; etat = f"() => {{ const z = {B}; return [JEU.G.barre?.e, JEU.G.barre?.pus, z ? z.cou : -1]; }}"
+    verifie(b.js(f"() => !!{B}"), "l'ami ne voit pas Morvan"); suite = []
+    for i in range(5): a.js(f"i => {{ const z = {B}, p = JEU.pustuleT(z, i); JEU.toucherZ(z, [2, 2, 11, 2, 1][i], 60, [0, 0, 1], 0, undefined, [0, 0, 0], 'coup', p.toArray()); }}", i); avancer(g, 6); suite.append(b.js(etat)[1])
+    verifie(suite[:4] == [30, 28, 24, 16], f'pustules vues chez son ami : {suite}'); verifie(a.js(etat)[0] == 1, 'il doit passer aux bras')
+    for os in (6, 9):
+        for _ in range(6): a.js(f"os => {{ const z = {B}; if (z) JEU.toucherZ(z, os, 45, [0, 0, 1], 0, undefined, [0, 0, 0], 'hache'); }}", os); avancer(g, 4)
+        a.js(f"os => {{ const z = {B}; if (z && !(z.cou >> (os - 1) & 1)) JEU.toucherZ(z, os, 999, [0, 0, 1], 0, undefined, [0, 0, 0], 'arrache'); }}", os); avancer(g, 8)
+    e = [q.js(etat) for q in g]; verifie(e[0] == e[1] and e[0][0] == 2 and e[0][2] >> 5 & 1 and e[0][2] >> 8 & 1, f'les deux bras doivent être tombés : {e}')
+    for _ in range(12):
+        if a.js(etat)[0] != 2: break
+        a.js(f"() => JEU.toucherZ({B}, 1, 60, [0, 0, 1], 0, undefined, [.01, 1.06, .15], 'hache')"); avancer(g, 4)
+    verifie(a.js(etat)[0] == 3, f'ventre : {a.js(etat)}'); avancer(g, 10)
+    for _ in range(20):
+        if not a.js(f"() => !!{B}"): break
+        a.js(f"() => {{ const z = {B}; JEU.toucherZ(z, 2, 60, [0, 0, 1], 0, undefined, [.02, 1.31, .1], 'coup', JEU.coeurZT(z).toArray()); }}"); avancer(g, 4)
+    avancer(g, 20); r = [q.js(f"() => [!!{B}, JEU.CORPS.length]") for q in g]; verifie(r[0] == r[1] and not r[0][0] and r[0][1] >= 4, f'mort et morceaux : {r}'); sain(*g); return f'cinq pustules, deux bras, ventre, cœur ; {r[0][1]} morceaux chez les deux'
+
+
+TOUS = [demarrage, cartes, deplacement, arme, decoupe, piece, rapport, salon, versions, bac, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, quatre]
 
 if __name__ == '__main__':
     mots = [a for a in sys.argv[1:] if not a.startswith('--')]; choix = [t for t in TOUS if not mots or t.__name__ in mots]; L, rates = Labo(EN_LIGNE if '--en-ligne' in sys.argv else None), 0

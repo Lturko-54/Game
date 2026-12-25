@@ -1,4 +1,4 @@
 // Hard Monkey — numéro de version. Écrit par outils/preparer.py au moment de publier : ne pas modifier à la main
-export const VERSION = '9.9.3', BUILD = '9.9.3';
+export const VERSION = '9.10', BUILD = '9.10';
 /** à changer seulement quand les messages entre joueurs changent : deux numéros différents ne peuvent pas jouer ensemble */
-export const PROTO = 98;
+export const PROTO = 99;

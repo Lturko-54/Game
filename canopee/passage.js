@@ -17,7 +17,7 @@ export const voitBac = () => !!VU.b, voitPlanque = () => !!VU.p, voitZone = z =>
 /** je change de côté : rien ne bouge, seules les règles changent */
 export function changerDeCote(z) {
   if (P.zone === z) return; P.zone = z; gelerSucces(z === 'bac' ? 1 : 0); G.grav = z === 'bac' ? lunaire() : 0; Son.ambiance(z); G.peur = 0;
-  if (z === 'bac' && !dit) { dit = 1; message('SANDBOX. Armes au mur à ta gauche, boutons des monstres au pupitre du fond. Derrière la porte, personne ne te touche.', 7); }
+  if (z === 'bac' && !dit) { dit = 1; message('SANDBOX. Tout droit, le poste de commande : les monstres et les armes. Derrière la porte, personne ne te touche.', 7); }
 }
 /** ce qu'on aperçoit par les hublots quand l'autre côté n'est pas dessiné : une image, une seule surface de chaque côté */
 function batirFonds() {

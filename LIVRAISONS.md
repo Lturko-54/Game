@@ -2,6 +2,61 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 9.10 : la sandbox refaite, Morvan refait, zombies rapides (25 décembre 2026)
+
+### Pourquoi
+
+Retours de Fatih après la 9.9.3 : deux tables de commande, une première petite sandbox mal rangée, des tableaux cachés, un mur d'escalade où l'on tenait partout et dont les prises n'étaient que des cubes, un Morvan qui paraissait inachevé, avec des pustules laides. Il a aussi demandé un bouton « zombies rapides » et des prises pour se balancer au plafond.
+
+### Ce qui change
+
+- **Une seule grande salle.** La première sandbox (salle d'entraînement) a disparu. Ses éléments sont répartis dans la grande : armes au mur sud, stand de tir juste à côté avec un comptoir face aux cibles et dix emplacements marqués, mannequins, coin repos avec les succès près de la porte, tableau des épreuves au nord. Un seul poste de commande ; la table au pied du mur d'escalade est enlevée.
+- **Parcours neuf** : disque vert, marches, plateforme suspendue, haut du mur, cube central, anneaux au plafond, cloche. Le temps se garde sous une nouvelle clé : les records de l'ancien tracé ne se mélangent pas.
+- **Mur d'escalade** (`ancrage.js`, `monde.js`) : 53 prises redessinées (réglettes, bacs, pinces, trous, plats), cinq voies de couleur, trois volumes. On ne tient que sur les prises ; le reste du mur glisse, au casque comme au clavier.
+- **Se balancer** (`balance.js`, nouveau) : 9 anneaux, 11 trapèzes, 4 cordes et 3 pneus qui bougent avec leur porteur. Au casque, la corde retient la main et l'élan se garde en lâchant ; au clavier, on tient Espace et on se balance avec ZQSD. Les autres joueurs voient la prise bouger.
+- **Zombies rapides** : un bouton du poste, une pression pour x2, une autre pour x3, une troisième pour revenir à la normale. La foulée s'allonge avec la vitesse (`mouv.js`), pour que les pieds ne patinent pas.
+- **Morvan** : modèle, textures et organes refaits. Blouse déchirée, cicatrice d'autopsie, bras écorché, poumons dans le dos, huit yeux, seringues. Ses cinq pustules sont de vrais volumes qui battent, éclatent et laissent un cratère (`pustule.js`, nouveau).
+- **Corrigé** : après un coup sur une pustule, tout son corps restait orange ; au-delà de 14 blessures, le ventre et la poitrine ouverts ne s'affichaient plus. Les deux défauts touchaient aussi le chapitre 6.
+
+### Fichiers
+
+- Nouveaux : `canopee/balance.js`, `canopee/pustule.js`, `mod/pustule*`, `mod/pustulec*`, `mod/morvan_n.webp`, `mod/morvan_o.webp`, `mod/t_prise_*`, `mod/t_escal_*`.
+- Modifiés : `ancrage.js`, `bac.js`, `banc.js`, `chair.js`, `charge.js`, `jeu.js`, `limites.js`, `monde.js`, `mouv.js`, `nav.js`, `passage.js`, `salle.js`, `succes.js`, `survie.js`, `zombis.js`, `index.html`, la carte `mod/bac*` et ses grilles, `mod/morvan*`, `mod/leger*`, `mod/interieur.json`, `mod/zombis.json`, `tests/`.
+- `PROTO` passe à 99 : tous les joueurs d'un groupe doivent recharger la page.
+
+### Ce qui n'a pas changé
+
+Salle de vote, couloir, porte battante, salle de l'anneau, histoire, chasses, survie, sauvegardes, réseau. Les fichiers des autres zombies sont identiques au bit près.
+
+### Risques
+
+- Se balancer déplace vite le regard : à essayer en premier par quelqu'un qui supporte bien la VR.
+- Morvan pèse plus lourd qu'avant : 19 000 triangles de près, 6 500 au loin, et deux textures de plus (1,3 Mo).
+
+### Vérifié ici
+
+Navigateur sans carte graphique, casque simulé. Rien n'a été essayé sur un vrai Quest, et ces mesures ne disent pas sa vitesse réelle.
+
+- Tous les essais du dépôt, dont quatre nouveaux : `balancer` (5 anneaux de suite au casque, 8 anneaux et 11 trapèzes au clavier, l'ami voit l'anneau s'écarter), `grimpe` (mur nu : aucune prise ; sur une prise : 0,58 m), `rapides` (1,4 / 2,9 / 4,2 m/s puis retour à 1,4), `morvan` (cinq pustules, deux bras, ventre, cœur, mort, pareil chez les deux joueurs).
+- Anciens essais : histoire et sauvegardes, chasse, Survie, deux joueurs, réalité mixte et réalité virtuelle simulées, corps démembrés.
+- Quatre joueurs et 16 zombies : 82 appels de dessin, 466 000 à 509 000 triangles ; avec Morvan en plus, 88 à 94 appels, 518 000 à 537 000 triangles ; 40 Ko/s envoyés par l'hôte.
+- Morvan regardé dans la sandbox et dans la jungle du chapitre 6, aux quatre étapes du combat.
+
+### À vérifier sur un vrai Quest
+
+1. Images par seconde au poste de commande avec 16 zombies, puis avec Morvan.
+2. Balancement : enchaîner trois anneaux, lâcher en fin d'élan, tomber.
+3. Mur d'escalade : la main ne tient que sur les prises, sans vibration sur le mur nu.
+4. Lisibilité des boutons du poste et des tableaux.
+
+### Régressions connues
+
+Aucune trouvée par les essais ci-dessus.
+
+### Revenir en arrière
+
+`git revert` du commit de la 9.10, puis `python3 outils/preparer.py 9.9.3 9.9.3b` et pousser.
+
 ## 9.9.3 : le fond du couloir se ferme tant que le chapitre 7 n'est pas fini (25 décembre 2026)
 
 ### Pourquoi

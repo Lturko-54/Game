@@ -3,7 +3,7 @@ import * as T from './lib/three.module.js';
 import { donnees, desc } from './charge.js';
 import { ZV, ZDEC, PLAN, PAR, ORDRE, BITS, AUDELA, NO } from './chair.js';
 import { contact, LEGER } from './monde.js';
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp;
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, Y1 = V(0, 1, 0);
 export const OSM = [0, 1, 2, 17, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], C = {};
 export async function chargerMouv(f = 'mouv') { const [m, b] = await Promise.all([desc(f + '.json'), donnees(f + '.bin')]); for (const k in m) { const c = m[k]; C[k] = { n: c.n, v: c.v, f: c.f, q: new Int16Array(b, c.o, c.n * 68), p: new Float32Array(b.slice(c.o + c.n * 136, c.o + c.n * 148)) }; } }
 export const CLIPS = C;
@@ -25,7 +25,7 @@ export function ik(M, a, cible, pole, w = 1) {
 }
 /* ---------- animation ---------- */
 const DEMARCHES = { marcheur: ['zombie', 'traineG', 'traineD', 'boite', 'ivre', 'vieux', 'plie'], coureur: ['course', 'rage', 'fou'], grimpeur: ['dinoc', 'plie'], blinde: ['lourd'], boss: ['dino', 'lourd'], docteur: ['ivre'], cobaye: ['rage'] };
-export function demarche(z) { const l = DEMARCHES[z.type] || DEMARCHES.marcheur, j = z.type === 'marcheur' && z.vit > 1.35 ? ['course', 'ivre', 'plie'] : l; if (z.boiteux && z.type !== 'boss') return z.boiteux === 11 ? 'traineG' : 'traineD'; return j[z.id % j.length]; }
+export function demarche(z) { const l = DEMARCHES[z.type] || DEMARCHES.marcheur, j = z.type !== 'boss' && z.all > 1 ? ['course', 'rage', 'fou'] : z.type === 'marcheur' && z.vit > 1.35 ? ['course', 'ivre', 'plie'] : l; if (z.boiteux && z.type !== 'boss') return z.boiteux === 11 ? 'traineG' : 'traineD'; return j[z.id % j.length]; }
 const RIG = 18 * 3;
 export function preparerZ(z) { z.M = Array.from({ length: NO }, () => new T.Matrix4()); z.Mp = null; z.sr = new Float32Array(RIG); z.sv = new Float32Array(RIG); z.clA = z.clB = null; z.tA = z.tB = Math.random() * 9; z.mx = 1; z.pl ||= []; z.tir ||= []; z.cou ||= 0; z.mach = .1; z.crie = 0; }
 /** impulsion sur les ressorts d'un os : le corps encaisse le coup */
@@ -36,13 +36,15 @@ const ME = new T.Euler(), pole = V();
 export function animer(z, dt, t, e) {
   const M = z.M, s = z.s, D = ZDEC[z.va], L = jambe(z.va), rampe = !!z.bas || (z.cou & (1 << 11 | 1 << 12 | 1 << 13 | 1 << 14 | 1 << 15 | 1 << 16 | 2)) !== 0; if (dt > .06) dt = .06;
   let nom = z.et === 'l' ? z.leve : rampe ? 'levV' : z.et === 'm' && !z.fixe || z.et === 'e' ? demarche(z) : z.type === 'boss' || z.type === 'coureur' ? 'colere' : 'attente'; if (z.et === 'a' && !rampe) nom = demarche(z); if (!C[nom]) nom = 'zombie'; clip(z, nom, dt); const c = C[nom], an = c.v * L * s;
-  const v = z.vr || 0; if (nom === 'levV' && rampe && z.et !== 'l') z.tA = .1; else z.tA += z.et === 'l' ? dt * (z.lv || 1.25) : an > .05 ? dt * clamp(v / an, z.et === 'a' ? 0 : .18, 2.4) : dt * .9; lire(nom, z.tA, qA, pA); if (z.mx < 1 && z.clB) { z.tB += dt * .5; lire(z.clB, z.tB, qB, pB); const k = z.mx * z.mx * (3 - 2 * z.mx); for (const i of OSM) { qB[i].slerp(qA[i], k); qA[i].copy(qB[i]); } pA.lerpVectors(pB, pA, k); }
+  /* lancé à toute allure, il allonge la foulée au lieu de patiner */ const ra = an > .05 ? (z.vr || 0) / an : 0, fo = z.all > 1 && z.et === 'm' && !rampe && !z.boiteux && ra > 2.2 ? clamp(ra / 2.2, 1, 2.3) : 1; z.fo = (z.fo || 1) + (fo - (z.fo || 1)) * Math.min(1, dt * 6);
+  const v = (z.vr || 0) / z.fo; if (nom === 'levV' && rampe && z.et !== 'l') z.tA = .1; else z.tA += z.et === 'l' ? dt * (z.lv || 1.25) : an > .05 ? dt * clamp(v / an, z.et === 'a' ? 0 : .18, z.fo > 1.02 ? 3.1 : 2.4) : dt * .9; lire(nom, z.tA, qA, pA); if (z.mx < 1 && z.clB) { z.tB += dt * .5; lire(z.clB, z.tB, qB, pB); const k = z.mx * z.mx * (3 - 2 * z.mx); for (const i of OSM) { qB[i].slerp(qA[i], k); qA[i].copy(qB[i]); } pA.lerpVectors(pB, pA, k); }
   /* ressorts, respiration, regard */
   const sr = z.sr, sv = z.sv, id = z.id * 1.7, bo = z.type === 'boss'; for (let i = 0; i < RIG; i++) { sv[i] += (-sr[i] * 62 - sv[i] * 7.5) * dt; sr[i] = clamp(sr[i] + sv[i] * dt, -1.15, 1.15); }
   let ry = 0, rx = 0; if (e?.cible && !z.dort) { const dx = e.cible.x - z.x, dz = e.cible.z - z.z, d = Math.hypot(dx, dz); ry = Math.atan2(dx, dz) - z.yaw; ry = clamp(Math.atan2(Math.sin(ry), Math.cos(ry)), -1.2, 1.2); rx = clamp(-Math.atan2(e.cible.y - z.y - (rampe ? .4 : 1.55 * s), d), -.7, .7); } z.ry = (z.ry || 0) + (ry - (z.ry || 0)) * Math.min(1, dt * 5); z.rx = (z.rx || 0) + (rx - (z.rx || 0)) * Math.min(1, dt * 5);
   const tic = Math.sin(t * 13 + id) * Math.max(0, Math.sin(t * .9 + id * 3) - .72) * 1.6; if (sr) { }
   m1.makeRotationY(z.yaw).setPosition(z.x, z.y + (z.dy || 0), z.z); const ech = m2.makeScale(s, s, s); M[0].copy(m1).multiply(ech).multiply(m2.compose(v1.set(pA.x * L, rampe && z.et !== 'l' ? .13 : pA.y * L, pA.z * L), qA[0], U1));
   for (const i of ORDRE) { if (!i) { if (sr[0] || sr[2]) { q1.setFromEuler(ME.set(sr[0] * .4, 0, sr[2] * .4)); M[0].multiply(m2.makeRotationFromQuaternion(q1)); } continue; } const q = i === 4 ? q3.setFromAxisAngle(v2.set(1, 0, 0), z.mach) : q3.copy(qA[i]); const o = i * 3; let ax = sr[o], ay = sr[o + 1], az = sr[o + 2]; if (i === 1 || i === 2) { ay += z.ry * .28; ax += Math.sin(t * 1.9 + id) * .025; } if (i === 17) { ay += z.ry * .22; ax += z.rx * .35 - (rampe ? .55 : 0); } if (i === 3) { ay += z.ry * .25 + tic * .5; ax += z.rx * .4 + (z.crie > 0 ? -.22 * Math.min(1, z.crie * 3) : 0) - (rampe ? .5 : 0); az += tic * .35 + Math.sin(t * .8 + id) * .12; } if (ax || ay || az) q.multiply(q2.setFromEuler(ME.set(ax, ay, az))); M[i].copy(M[PAR[i]]).multiply(m2.compose(D[i], q, U1)); }
+  if (z.fo > 1.02 && !rampe) { const av = v1.set(Math.sin(z.yaw), 0, Math.cos(z.yaw)).clone(), dr = V(av.z, 0, -av.x), k = z.fo - 1; q1.setFromAxisAngle(dr, .13 * k); tourner(M, 1, q1); for (const a of [11, 14]) { if (z.cou >> a & 1 || z.cou >> a + 1 & 1) continue; const h = posOs(M[a], v3).clone(), f = posOs(M[a + 2], v4).clone(), d = f.clone().sub(h).dot(av), y0 = z.y + .085 * s, m = q3.setFromRotationMatrix(m2.extractRotation(M[a + 2])).clone(); f.addScaledVector(av, d * k); f.y += Math.max(0, f.y - y0) * k * .45; ik(M, a, f, av.clone().addScaledVector(Y1, .1)); /* le pied garde son angle */ q1.setFromRotationMatrix(m2.extractRotation(M[a + 2])).invert().premultiply(m); tourner(M, a + 2, q1); } }
   /* mâchoire */
   z.crie = Math.max(0, (z.crie || 0) - dt); const mv = z.crie > 0 ? .34 + .2 * Math.sin(t * 27 + id) + .1 * Math.sin(t * 17) : z.et === 'a' ? .42 : .06 + .09 * Math.max(0, Math.sin(t * 1.3 + id)); z.mach += (mv - z.mach) * Math.min(1, dt * 16);
   /* il te regarde dans les yeux */
