@@ -2,6 +2,68 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.5 : la salle d'opération de la sandbox (25 décembre 2026)
+
+### Pourquoi
+
+Une pièce blanche dans la sandbox pour poser un élément sur une table, le couper, l'étirer, et mesurer ce qui se passe. Un vrai laboratoire d'essais, avec ses règles.
+
+### Ce qui change
+
+- **La salle.** Une porte battante blanche au fond du coin repos de la sandbox. On la pousse et on y est, sans chargement ni téléportation. Voyant au-dessus de la porte : LIBRE, ESSAI EN COURS, À NETTOYER.
+- **Le poste de commande**, dix touches : élément d'avant, élément d'après, POSER, SANGLES, ÉLASTIQUE, TRACTION, DÉCHARGE, RALENTI, PROTOCOLE, NETTOYER.
+- **Six éléments** : un bloc de gel, un zombie, DARKMONKEY, SKINLESS, MORDÉLIA, FERROX.
+- **Le gel** est une vraie matière molle : il plie, s'étire à deux mains (ou à deux joueurs), s'amincit, puis se déchire vers +120 %. Une lame le tranche là où elle passe, jusqu'à quatorze morceaux. Une balle y laisse son trajet : le pistolet s'arrête à 33 cm, le fusil à pompe à 18 cm, la carabine traverse.
+- **Les corps** : sanglés, on tire un membre à la main ou à la machine ; l'écran donne la force, l'allongement, la courbe et l'articulation qui cède.
+- **La scie** pend au plafond au bout de son câble : gâchette serrée, on l'appuie, elle coupe en une à deux secondes.
+- **Le règlement**, affiché au mur et appliqué : un seul élément à la fois ; pas de traction sans sangles ; jamais trois décharges de suite (il se réveille et te saute dessus) ; pas de bagarre entre joueurs ; on nettoie avant de sortir.
+- **Le protocole** : six étapes chronométrées, avec une note de A à D.
+- L'arche d'entrée souffle le sang de tes bras et de tes armes.
+- **Corrigé** : le tableau des succès était illisible, les 47 lignes se chevauchaient (visible aussi en 10.3 et 10.4). L'ombre d'un corps coupé dessinait des parois grises sous lui quand il était en hauteur.
+
+### Fichiers
+
+- Nouveaux : `bloc.js`, `blocvue.js`, `gel.js`, `mod/bloc*`, `mod/t_clinique*`, `mod/t_inox*`, `mod/t_laque*`, `mod/t_plafond*`, `mod/t_resine*`, `tests/bloc.py`.
+- Modifiés : `bac.js`, `chair.js` (ombre), `chasse.js`, `diagnostic.js`, `jeu.js`, `limites.js`, `monde.js`, `mouv.js` (sangles, élastique, ralenti), `niveau.js`, `passage.js`, `portes.js`, `son.js`, `succes.js`, `tension.js`, `zombis.js`, `mod/bac*` (la porte), `index.html`, `tests/essais.py`.
+- `PROTO` passe à 105 : tous les joueurs d'un groupe doivent recharger la page.
+
+### Ce qui n'a pas changé
+
+L'histoire, les chasses, la survie, le reste de la sandbox. Aucune règle de déblocage ni de paiement.
+
+### Risques
+
+- C'est l'endroit le plus sanglant du jeu : à regarder de près avant le Meta Store.
+- Le gel demande du calcul : environ 1 ms par image ici quand un bloc bouge, davantage dans un casque. Quand plus de deux morceaux bougent, chacun est calculé moins finement.
+- Les chiffres (newtons, centimètres) sont cohérents entre eux, mais ce sont des valeurs de jeu, pas des mesures médicales.
+
+### Vérifié ici
+
+Navigateur sans carte graphique et casque simulé. Rien n'a été essayé sur un vrai Quest, et ces mesures ne disent pas sa vitesse réelle.
+
+- Nouvel essai `bloc` : deux joueurs entrent à pied, posent, sanglent, arrachent, tirent à la machine, étirent le gel chacun de son côté ; un troisième puis un quatrième arrivent en cours de route et voient la même table.
+- Nouvel essai `casquebloc` : au casque simulé, du bout du doigt et avec de vrais gestes, bras arraché à la main, cuisse sciée, gel étiré à deux mains et tranché au katana, trois armes à feu, trois décharges, protocole complet, et chaque monstre posé sur la table. Il a trouvé que la rangée du bas du poste était hors de portée du doigt : corrigé.
+- Tous les essais passent (35 en tout, plus l'ancienne suite). Trois ont dû être relancés seuls : `bloc` (un clic trop lent, machine chargée), `physique` (un corps mal attrapé, réussi quatre fois de suite ensuite), `portes` (il comptait deux battants, il y en a quatre).
+- Au plus 131 appels de dessin et 147 000 triangles dans la salle, avec les réglages d'un ordinateur.
+
+### À essayer sur un vrai Quest
+
+- Appuyer sur les dix touches du bout du doigt, surtout la rangée du bas.
+- Attraper la main du zombie sanglé et reculer jusqu'à la rupture ; recommencer avec ÉLASTIQUE.
+- Le gel à deux mains, puis à deux joueurs.
+- La scie : est-ce qu'on la prend bien, est-ce que le câble gêne ?
+- La fluidité quand le gel est coupé en dix morceaux.
+
+### Défauts connus
+
+- Un bras de MORDÉLIA reste levé quand elle est couchée.
+- Au clavier, on ne tient qu'un bout du gel à la fois : sangle-le ou demande à un ami.
+- Le dessous du gel ondule un peu au repos.
+
+### Revenir en arrière
+
+Remettre le commit de la version 10.4 : `git revert` du commit « 10.5 ».
+
 ## 10.4 : histoire, chapitre 12, « L'autre côté », et la fin du jeu (25 décembre 2026)
 
 ### Pourquoi

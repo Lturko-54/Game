@@ -10,6 +10,7 @@ jamais la fluidité d'un vrai Quest : pour ça, il faut le rapport technique d'u
 """
 import json, re, sys, time, traceback
 from commun import RACINE, Labo, avancer, dedans, jusque
+from bloc import bloc, casquebloc
 from histoire import chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11, chap12, casque12, renfort
 
 EN_LIGNE = 'https://lturko-54.github.io/Game/canopee/index.html'
@@ -169,12 +170,12 @@ def portes(L):
     """de la salle de vote à la sandbox à pied : la porte bat, aucun chargement, et les règles changent en la passant"""
     L.neuf(); g = L.groupe(2); a, b = g; jusque(g, "() => JEU.bac.BA.pret === 1", 300, 'la sandbox est prête chez les deux')
     for q in g: q.js("async () => { window.PT = (await import('./portes.js')).essaiPortes; window.VU = await import('./passage.js'); JEU.P.protege = 1e9; }")
-    verifie(a.js("() => PT.L.length") == 2, 'il faut deux battants'); cache = a.js("async () => { const n = (await import('./niveau.js')).NIVEAUX; return [n.bac.groupe.visible, n.planque.groupe.visible]; }"); verifie(cache == [False, True], f'de la salle de vote, la sandbox ne doit pas se dessiner : {cache}')
+    verifie(a.js("() => PT.L.length") == 4, "il faut quatre battants : deux à l'entrée, deux à la salle d'opération"); cache = a.js("async () => { const n = (await import('./niveau.js')).NIVEAUX; return [n.bac.groupe.visible, n.planque.groupe.visible]; }"); verifie(cache == [False, True], f'de la salle de vote, la sandbox ne doit pas se dessiner : {cache}')
     a.js("() => JEU.teleporter(-10.2, 12.7, 1.57)"); b.js("() => JEU.teleporter(-9.4, 13.3, 1.57)"); avancer(g, 60); mx = [0, 0]; arr = 0; ph = a.js("() => JEU.G.ph"); suite = []
     for _ in range(26):
-        a.js("() => { JEU.rig.position.x -= .17; }"); avancer(g, 1); e = [q.js("() => PT.etat()") for q in g]; mx = [max(m, max(abs(x) for x in v)) for m, v in zip(mx, e)]; arr = max(arr, -min(e[0])); suite.append(a.js("() => [JEU.P.zone, +JEU.P.tete.p.x.toFixed(2)]"))
+        a.js("() => { JEU.rig.position.x -= .17; }"); avancer(g, 1); e = [q.js("() => PT.etat().slice(0, 2)") for q in g]; mx = [max(m, max(abs(x) for x in v)) for m, v in zip(mx, e)]; arr = max(arr, -min(e[0])); suite.append(a.js("() => [JEU.P.zone, +JEU.P.tete.p.x.toFixed(2)]"))
     verifie(mx[0] > .5 and mx[1] > .2, f'les battants ne s\'ouvrent pas chez les deux : {mx}'); verifie(arr > .1, f'ils ne balancent pas au retour : {arr}'); sauts = [round(p[1] - q[1], 2) for p, q in zip(suite, suite[1:])]; verifie(max(sauts) < .5 and suite[-1][0] == 'bac' and a.js("() => JEU.G.ph") == ph == 'planque', f'passer la porte doit se faire en marchant : {suite[-1]}, sauts {max(sauts)}')
-    avancer(g, 70); r = [q.js("() => PT.etat()") for q in g]; verifie(r == [[0, 0]] * 2, f'ils ne se referment pas : {r}'); vu = b.js("() => [...JEU.autres.values()][0].zone"); verifie(vu == 'bac', f'son ami le voit dans : {vu}')
+    avancer(g, 70); r = [q.js("() => PT.etat().slice(0, 2)") for q in g]; verifie(r == [[0, 0]] * 2, f'ils ne se referment pas : {r}'); vu = b.js("() => [...JEU.autres.values()][0].zone"); verifie(vu == 'bac', f'son ami le voit dans : {vu}')
     for q in g: q.js("() => { JEU.P.protege = 0; }")
     d = [q.js("() => { const h = JEU.P.hp; JEU.subirT(20); return h - JEU.P.hp; }") for q in g]; verifie(d[0] > 10 and d[1] == 0, f'dégâts dedans, puis dans le couloir : {d}'); ami = [q.js("() => { const o = [...JEU.autres.values()][0], V = JEU.V, t = o.tete.p; return !!JEU.testerAmi(V(t.x - .5, t.y, t.z), V(t.x + .5, t.y, t.z), .1); }") for q in g]; verifie(ami == [False, False], f'un coup passe la porte entre deux amis : {ami}')
     a.js("() => { JEU.vue(-1.57, 0); }"); 
@@ -271,7 +272,7 @@ def morvan(L):
     avancer(g, 20); r = [q.js(f"() => [!!{B}, JEU.CORPS.length]") for q in g]; verifie(r[0] == r[1] and not r[0][0] and r[0][1] >= 4, f'mort et morceaux : {r}'); sain(*g); return f'cinq pustules, deux bras, ventre, cœur ; {r[0][1]} morceaux chez les deux'
 
 
-TOUS = [demarrage, cartes, deplacement, arme, fusils, decoupe, piece, rapport, salon, versions, bac, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11, chap12, casque12, renfort, quatre]
+TOUS = [demarrage, cartes, deplacement, arme, fusils, decoupe, piece, rapport, salon, versions, bac, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, bloc, casquebloc, chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11, chap12, casque12, renfort, quatre]
 
 if __name__ == '__main__':
     mots = [a for a in sys.argv[1:] if not a.startswith('--')]; choix = [t for t in TOUS if not mots or t.__name__ in mots]; L, rates = Labo(EN_LIGNE if '--en-ligne' in sys.argv else None), 0

@@ -1,6 +1,6 @@
 // Les limites des cartes : personne n'en sort, ni en se penchant, ni en trichant
 import * as T from './lib/three.module.js';
-import { aller, lieu, distance, pousser, boite, sol, solA, solE, loinE, lieuDe, PORTE } from './monde.js';
+import { aller, lieu, distance, pousser, boite, sol, solA, solE, loinE, lieuDe, PORTE, BLOC, dansBloc } from './monde.js';
 import { BORNES } from './nav.js';
 const V = () => new T.Vector3(), q = V(), d = V(), clamp = T.MathUtils.clamp;
 /** remplit de plein tout ce qui, dans le grand rectangle, n'est pas dans une des pièces */
@@ -9,10 +9,10 @@ export function combler(x0, z0, x1, z1, y0, y1, vides) { const X = [...new Set([
 export const PLAFOND = { jungle: 27, arene: 20, epave: 20 }, RAYON = { jungle: 53, arene: 27, epave: 34 }, SOLO = { jungle: sol, arene: solA, epave: solE };
 /** de combien de mètres (x, z) dépasse le bord d'un lieu à ciel ouvert */
 export const dehors = (z, x, w) => z === 'epave' ? loinE(x, w) : Math.hypot(x, w) - RAYON[z];
-const BO = { ...BORNES, planque: [-12.3, -.4, -5.2, 6.2, 5.6, 29], bac: [-74.4, -.5, -21.4, -11.9, 12, 21.4] };
+const BO = { ...BORNES, planque: [-12.3, -.4, -5.2, 6.2, 5.6, 29], bac: [-74.4, -.5, -21.4, -11.9, 12, 21.4], bloc: [BLOC.x0 - .05, -.4, BLOC.z - .4, BLOC.x1 + .05, 3.3, BLOC.z1 + .05] };
 /** à quel point ce point est-il interdit ? 0 : permis ; en mètres sinon */
 export function hors(z, p) {
-  if (RAYON[z]) return Math.max(0, dehors(z, p.x, p.z) - .6, p.y - PLAFOND[z] - .6, SOLO[z](p.x, p.z) - p.y - .25); /* la porte de la sandbox se passe à pied : chacun des deux côtés vaut pour l'autre */ if (lieuDe(z) === 'planque') z = p.x < PORTE.x ? 'bac' : 'planque'; const b = BO[z]; if (!b) return 0; let m = Math.max(0, b[0] - p.x, p.x - b[3], b[1] - p.y, p.y - b[4] - .3, b[2] - p.z, p.z - b[5]); if (z === 'labo') m = Math.max(m, -p.y, p.y - 3.1); return Math.max(m, -distance(p.x, p.y, p.z) - .02);
+  if (RAYON[z]) return Math.max(0, dehors(z, p.x, p.z) - .6, p.y - PLAFOND[z] - .6, SOLO[z](p.x, p.z) - p.y - .25); /* la porte de la sandbox se passe à pied : chacun des deux côtés vaut pour l'autre */ if (lieuDe(z) === 'planque') z = p.x < PORTE.x ? dansBloc(p.x, p.z) ? 'bloc' : 'bac' : 'planque'; const b = BO[z]; if (!b) return 0; let m = Math.max(0, b[0] - p.x, p.x - b[3], b[1] - p.y, p.y - b[4] - .3, b[2] - p.z, p.z - b[5]); if (z === 'labo') m = Math.max(m, -p.y, p.y - 3.1); return Math.max(m, -distance(p.x, p.y, p.z) - .02);
 }
 /** peut-on se poser là ? du vide pour le corps, dans la carte */
 export const permis = (z, p) => { if (RAYON[z] && dehors(z, p.x, p.z) > -1.5) return false; for (const h of [.38, .8]) { q.set(p.x, p.y + h, p.z); if (hors(z, q) > 0 || distance(q.x, q.y, q.z) < .16) return false; } return true; };

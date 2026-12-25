@@ -8,7 +8,7 @@ import { romprePiece, corpsJ } from './corps.js';
 import { H, OBJ, vibrer, lacher } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random();
 /** de combien de mètres il faut étirer chaque articulation, encore saine, avant qu'elle cède : taille, cou, épaules, coudes, poignets, hanches, genoux, chevilles */
-const RES = { 1: .3, 3: .2, 5: .19, 8: .19, 6: .2, 9: .2, 7: .22, 10: .22, 11: .26, 14: .26, 12: .22, 15: .22, 13: .24, 16: .24 };
+export const RES = { 1: .3, 3: .2, 5: .19, 8: .19, 6: .2, 9: .2, 7: .22, 10: .22, 11: .26, 14: .26, 12: .22, 15: .22, 13: .24, 16: .24 };
 /** au-delà, sans rien à rompre, la seconde main glisse */
 const GLISSE = .22, TENUE = .07;
 /* ================= la mesure : l'écart des deux poings, et la vitesse à laquelle il grandit ================= */
@@ -31,11 +31,11 @@ function ressentir(t, dt, p, a, b) { const k = clamp(t.k, 0, 1); if (k < .08) re
 const cede = (t, dt) => (t.l = t.k >= 1 ? (t.l || 0) + dt : 0) > TENUE;
 const choc2 = (a, b) => { vibrer(a, 1, 220); vibrer(b, 1, 220); };
 /* ================= corps morts, membres et têtes ================= */
-function tendre(c, dt) {
-  const a = c.pris, b = c.pris2, A = a.objet, B = b.objet; if (A?.c !== c || B?.c !== c) return; const t = c.tz ||= preparer(c, A, B); ecarter(t, a.ext, b.ext, dt); t.L ??= t.D; let j = 0, R = GLISSE;
-  if (t.tete) { j = 3; R = .15 * (1 - .55 * fragile(c, 3)) * t.s; } else { let m = 1e9; for (const q of t.J) if (detachable(c, q)) { const r = RES[q] * (1 - .6 * fragile(c, q)) * t.s; if (r < m) { m = r; j = q; } } if (j) R = m; }
+function tendre(c, dt, s) {
+  const a = c.pris, b = s || c.pris2, A = a.objet, B = b.objet; if (A?.c !== c || B?.c !== c) return; const t = c.tz ||= preparer(c, A, B); ecarter(t, a.ext, b.ext, dt); t.L ??= t.D; let j = 0, R = GLISSE;
+  if (t.tete) { j = 3; R = .15 * (1 - .55 * fragile(c, 3)) * t.s; } else { let m = 1e9; for (const q of t.J) if (detachable(c, q)) { const r = RES[q] * (1 - .6 * fragile(c, q)) * t.s; if (r < m) { m = r; j = q; } } if (j) R = m; } if (c.el) R *= c.el;
   t.j = j; t.R = R; t.k = traction(t.D - t.L, R, j ? t.v : 0); t.p = j ? moignon(c, j).p : a.ext.clone().lerp(b.ext, .5); if (j) ressentir(t, dt, t.p, a, b); if (!cede(t, dt)) return; c.tz = null; const d = V().subVectors(b.ext, a.ext).normalize();
-  if (!j) return lacher(b, 1); if (t.tete) { eclaterCrane(c, d); choc2(a, b); } else if (detacher(c, j, d, null, 1)) choc2(a, b);
+  if (!j) return lacher(s ? a : b, 1); if (t.tete) { eclaterCrane(c, d); choc2(a, b); } else if (detacher(c, j, d, null, 1)) choc2(a, b);
 }
 /* ================= morceaux de singe : une tête éclate, un bras entier cède au coude ================= */
 function tendrePiece(o, dt) { const a = o.pris, b = o.pris2, t = o.tz ||= {}; ecarter(t, a.ext, b.ext, dt); t.L ??= t.D; const quoi = romprePiece(o); t.R = quoi === 'tete' ? .16 : quoi ? .2 : GLISSE; t.j = quoi ? 3 : 0; t.k = traction(t.D - t.L, t.R, quoi ? t.v : 0); t.p = o.p.clone(); if (quoi) ressentir(t, dt, t.p, a, b); if (!cede(t, dt)) return; o.tz = null; if (!quoi) return lacher(b, 1); romprePiece(o, V().subVectors(b.ext, a.ext).normalize()); choc2(a, b); }
@@ -45,10 +45,12 @@ function tendreTete(dt) {
   const [a, b] = H, z = a.tenu?.z; if (!z?.M || b.tenu?.z !== z || a.tenu.j !== 3 || b.tenu.j !== 3 || z.type === 'boss' || z.fini) { TV = null; return; } if (TV?.z !== z) TV = { z }; const t = TV; ecarter(t, a.ext, b.ext, dt); t.L ??= t.D; t.j = 3; t.R = .15 * (1 - .55 * fragile(z, 3)); t.k = traction(t.D - t.L, t.R, t.v); t.p = V(0, .1, .02).applyMatrix4(z.M[3]); ressentir(t, dt, t.p, a, b);
   if (!cede(t, dt)) return; TV = null; frapperZ(z, 3, 999, V().subVectors(b.ext, a.ext), b.i, t.p, 'eclate'); lacherZ(a); lacherZ(b); choc2(a, b);
 }
+/** un corps sanglé sur la table : la sangle la plus proche de la main tient l'autre bout. [point du corps, os] */
+function ancre(c) { const b = c.pris.objet?.b, bas = b >= 11 && b <= 16 || b === 0, o = [bas ? 0 : 2, bas ? 2 : 0, 1].find(i => c.sg.some(e => e[0] === i) && c.pan.act[i] && c.pan.vis[i]); if (o === undefined || o === b) return null; const s = c.sa_ ||= { ext: V(), objet: { c, b: o, g: V() } }; if (s.objet.b !== o) { s.objet = { c, b: o, g: V() }; c.tz = null; } c.pan.pt(o, s.ext); return s; }
 /** chaque image, après les mains */
-export function majTension(dt) { if (dt <= 0) return; for (const c of [...CORPS]) if (c.pris && c.pris2) tendre(c, dt); for (const o of [...OBJ]) if (o.pris2 && o.pris) tendrePiece(o, dt); tendreTete(dt); }
+export function majTension(dt) { if (dt <= 0) return; for (const c of [...CORPS]) if (c.pris && c.pris2) tendre(c, dt); else if (c.pris && c.sg?.length) { const s = ancre(c); if (s) tendre(c, dt, s); } for (const o of [...OBJ]) if (o.pris2 && o.pris) tendrePiece(o, dt); tendreTete(dt); }
 /** ce qui est tendu en ce moment, pour le panneau d'essai : { a, b, k, j, p, v, e } */
-export function tensions() { const l = [], m = (t, a, b) => t?.D !== undefined && l.push({ a, b, k: t.k || 0, j: t.j | 0, p: t.p, v: t.v, e: t.D - (t.L ?? t.D), R: t.R }); for (const c of CORPS) if (c.pris2) m(c.tz, c.pris.ext, c.pris2.ext); for (const o of OBJ) if (o.pris2) m(o.tz, o.pris.ext, o.pris2.ext); if (TV) m(TV, H[0].ext, H[1].ext); for (const c of corpsJ()) if (c.tv && c.pins.length > 1) l.push(c.tv); for (const h of H) { const t = h.tenu, o = t?.o; if (t?.tz?.a) l.push(t.tz); if (o?.anc && t.j && !(TV && t.j === 3)) l.push({ a: o.anc, b: h.ext, k: (o.et || 0) / (o.max || .29), j: t.j, p: o.anc, v: 0, e: o.et || 0, R: o.max || .29 }); } return l; }
+export function tensions() { const l = [], m = (t, a, b) => t?.D !== undefined && l.push({ a, b, k: t.k || 0, j: t.j | 0, p: t.p, v: t.v, e: t.D - (t.L ?? t.D), R: t.R }); for (const c of CORPS) if (c.pris2) m(c.tz, c.pris.ext, c.pris2.ext); else if (c.pris && c.sg?.length && c.sa_) m(c.tz, c.pris.ext, c.sa_.ext); for (const o of OBJ) if (o.pris2) m(o.tz, o.pris.ext, o.pris2.ext); if (TV) m(TV, H[0].ext, H[1].ext); for (const c of corpsJ()) if (c.tv && c.pins.length > 1) l.push(c.tv); for (const h of H) { const t = h.tenu, o = t?.o; if (t?.tz?.a) l.push(t.tz); if (o?.anc && t.j && !(TV && t.j === 3)) l.push({ a: o.anc, b: h.ext, k: (o.et || 0) / (o.max || .29), j: t.j, p: o.anc, v: 0, e: o.et || 0, R: o.max || .29 }); } return l; }
 /* ================= deux mains sur un objet rigide ================= */
 const va = V(), vb = V(), qr = new T.Quaternion();
 /** a, b : les poings ; g : la seconde prise dans le repère de l'objet ; p, q : la pose voulue par la première main seule. L'objet s'aligne sur les deux poings et se place entre eux */

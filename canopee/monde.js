@@ -46,8 +46,10 @@ export const falE = (x, z) => { const e = Math.hypot(x / 32, z / 25); return e >
 /* ---------- collisions : formes simples rangées dans une grille ---------- */
 /** la salle de vote et la sandbox sont le même endroit : on passe de l'une à l'autre à pied, par la porte battante. Les collisions sont communes ;
  *  le nom de la zone ('planque' ou 'bac') dit seulement quelles règles valent de ce côté de la porte */
-export const PORTE = { x: -12.05, z: 12.85, l: 1.15, h: 2.45 }, lieuDe = z => z === 'bac' ? 'planque' : z, PLA = new Map();
-const C = 4, LIEUX = { jungle: new Map(), labo: new Map(), arene: new Map(), epave: new Map(), planque: PLA, bac: PLA }, FOND = { jungle: 1, labo: 2, arene: 3, epave: 5 }, SOLS = { 1: sol, 3: solA, 5: solE }; let cases = LIEUX.jungle, fond = 0, gri = null; export const lieu = { v: 'salon' }; export const aller = v => { lieu.v = v; fond = v === 'salon' ? 0 : FOND[v] || 4; if (LIEUX[v]) cases = LIEUX[v]; gri = cases.gri || null; }, ouvrirLieu = v => LIEUX[v] ||= new Map();
+export const PORTE = { x: -12.05, z: 12.85, l: 1.15, h: 2.45 }, lieuDe = z => z === 'bac' || z === 'bloc' ? 'planque' : z, PLA = new Map();
+/** la salle d'opération, derrière le mur sud de la sandbox : sa porte (x, z, demi-largeur) et son emprise */
+export const BLOC = { tx: -17.6, ty: .92, tz: 25.7, x: -13.85, z: 21.16, l: 1.0, x0: -20.9, x1: -12.45, z1: 29.6 }, dansBloc = (x, z) => z > BLOC.z && z < BLOC.z1 + .3 && x > BLOC.x0 - .3 && x < BLOC.x1 + .3;
+const C = 4, LIEUX = { jungle: new Map(), labo: new Map(), arene: new Map(), epave: new Map(), planque: PLA, bac: PLA, bloc: PLA }, FOND = { jungle: 1, labo: 2, arene: 3, epave: 5 }, SOLS = { 1: sol, 3: solA, 5: solE }; let cases = LIEUX.jungle, fond = 0, gri = null; export const lieu = { v: 'salon' }; export const aller = v => { lieu.v = v; fond = v === 'salon' ? 0 : FOND[v] || 4; if (LIEUX[v]) cases = LIEUX[v]; gri = cases.gri || null; }, ouvrirLieu = v => LIEUX[v] ||= new Map();
 function ranger(p, x, z, r) {
   for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((z - r) / C); j <= Math.floor((z + r) / C); j++) {
     const k = i * 1000 + j; (cases.get(k) || cases.set(k, []).get(k)).push(p);
