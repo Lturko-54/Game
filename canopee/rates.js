@@ -23,10 +23,12 @@ async function modele(S) {
 function repere(z, po, q) { Z_.copy(z).normalize(); X_.crossVectors(po, Z_); if (X_.lengthSq() < 1e-6) X_.set(1, 0, 0); X_.normalize(); Y_.crossVectors(Z_, X_); return q.setFromRotationMatrix(B4.makeBasis(X_, Y_, Z_)); }
 export class Rates {
   constructor(niv) { this.niv = niv; this.l = []; this.env = 0; this.calme = 0; this.noir = () => 1; }
-  async charger(S) { this.c = await modele(S); this.c.mat.uniforms.uK = NIVEAUX[this.niv].k; return this.c.textures; }
+  async charger(S) { this.c = await modele(S); this.c.mat.uniforms.uK = (this.lieu || NIVEAUX[this.niv]).k; return this.c.textures; }
   /** P0 : [{ x, y, z, yaw, g }] ; g : le groupe qui se réveille ensemble ; ils dorment dans leur cuve jusqu'à sortir(g) */
   poser(P0) { this.l = P0.slice(0, NB).map((h, i) => ({ i, h, g: h.g, p: V(h.x, h.y, h.z), yaw: h.yaw, et: 'dort', t: 0, id: -1, pl: 0, at: 0, lum: 0, l: [], k: 0, reT: 0, v: 0, prot: {}, co: 0, vp: V(h.x, h.y, h.z), vy: h.yaw, ph: i * .37, va: 0, tic: 1 + i * .3, tx: 0, ty: 0, hx: 0, hy: 0, jw: 0, q0: new T.Quaternion(), hb: .2, bend: 0, m: [0, 1, 2, 3].map(() => ({ p: V(), sol: 1, neuf: 1 })), so: 0, s0: V(), s1: V(), bal: V(), balv: V() })); }
   raz() { for (const f of this.l) { f.et = 'dort'; f.p.set(f.h.x, f.h.y, f.h.z); f.yaw = f.h.yaw; f.id = -1; f.t = f.co = f.lum = f.v = 0; f.l = []; f.prot = {}; f.vp.copy(f.p); f.vy = f.yaw; } }
+  /** tous meurent d'un coup ; ceux qui ne sont pas encore sortis retournent dormir */
+  tuer() { for (const f of this.l) { if (f.et === 'sort' && f.t < .45) { f.et = 'dort'; f.t = 0; f.ev = 0; f.p.copy(f.h); f.ann = 1; } else if (!['dort', 'mort'].includes(f.et)) { f.et = 'mort'; f.t = 0; f.id = -1; f.p.y = appui(f.p.x, f.p.y + .3, f.p.z); f.ann = 1; } } }
   sortir(g) { let n = 0; for (const f of this.l) if (f.g === g && f.et === 'dort') { f.et = 'sort'; f.t = -n * .28; n++; } return n; }
   /** ceux qui tiennent ce joueur */
   sur(id) { return this.l.filter(f => f.et === 'tient' && f.id === id); }
@@ -61,8 +63,8 @@ export class Rates {
   recevoir(l) { for (const [i, x, y, z, a, e, id, pl] of l) { const f = this.l[i]; if (!f) continue; f.p.set(x, y, z); f.yaw = a; f.id = id; f.pl = pl; if (f.et !== ET[e]) { f.et = ET[e]; f.t = 0; } } }
   /** chez chacun ; moi : ma tête ; ou(id, k) : tête (k = -1), main droite (0), main gauche (1) ou dos (2) d'un joueur */
   dessiner(dt, t, moi, ou, ici) {
-    const c = this.c; if (!c) return; let np = 0, nl = 0, no = 0; const L = NIVEAUX[this.niv]; if (ici) for (const f of this.l) {
-      const e = f.et, d = f.vp.distanceTo(moi); f.d = d; if (e === 'dort' && d > 16 || e !== 'dort' && d > 26) continue; if (e !== f.ev_) { f.ev_ = e; f.te = 0; } f.te += dt; this.animer(f, dt, t, ou); const D = c.d, y = f.i * LARG * 4, l = L.lumiere(f.vp.x, f.vp.z), k = y + 216, q = e === 'dort' ? 2.6 : 1; D[k] = l.r * q; D[k + 1] = l.g * q; D[k + 2] = l.b * q; if (e === 'dort') { D[k] = D[k] * .5 + .06; D[k + 1] += .22; D[k + 2] += .12; } if (d < LOIN) c.pres.id.array[np++] = f.i; else c.loin.id.array[nl++] = f.i;
+    const c = this.c; if (!c) return; let np = 0, nl = 0, no = 0; const L = (this.lieu || NIVEAUX[this.niv]); if (ici) for (const f of this.l) {
+      const e = f.et, d = f.vp.distanceTo(moi); f.d = d; if (e === 'dort' && (this.dehors || d > 16) || e !== 'dort' && d > 26) continue; if (e !== f.ev_) { f.ev_ = e; f.te = 0; } f.te += dt; this.animer(f, dt, t, ou); const D = c.d, y = f.i * LARG * 4, l = L.lumiere(f.vp.x, f.vp.z), k = y + 216, q = e === 'dort' ? 2.6 : 1; D[k] = l.r * q; D[k + 1] = l.g * q; D[k + 2] = l.b * q; if (e === 'dort') { D[k] = D[k] * .5 + .06; D[k + 1] += .22; D[k + 2] += .12; } if (d < LOIN) c.pres.id.array[np++] = f.i; else c.loin.id.array[nl++] = f.i;
       if (d < 11 && e !== 'dort' && e !== 'tient') { const g = appui(f.vp.x, f.vp.y + .4, f.vp.z), h = clamp(1 - (f.vp.y - g) * 1.4, .2, 1); qa.setFromAxisAngle(AY, f.vy); c.om.setMatrixAt(no++, W4.compose(a0.set(f.vp.x, g + .012, f.vp.z), qa, b0.set(.44 * h, 1, .62 * h))); }
     }
     c.os.needsUpdate = np + nl > 0; for (const [o, n] of [[c.pres, np], [c.loin, nl]]) { o.g.instanceCount = n; o.o.visible = n > 0; if (n) o.id.needsUpdate = true; } c.om.count = no; c.om.visible = no > 0; if (no) c.om.instanceMatrix.needsUpdate = true;

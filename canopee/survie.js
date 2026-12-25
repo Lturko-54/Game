@@ -13,7 +13,7 @@ import { P, G, S, autres, ZJ, temps, joueurs, emettre, fumee, message, memeLieu 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 100) / 100, pif = l => l[Math.random() * l.length | 0];
 /** table : la table des sérums et des munitions [x, y, z, angle] ; coffres : une caisse près du départ, les autres loin */
 export const LIEUX = {
-  bac: { nom: 'Sandbox', cache: 1 },
+  bac: { nom: 'Sandbox', cache: 1 }, maison: { nom: 'Chez toi', cache: 1 },
   jungle: { nom: 'La jungle' },
   arene: { nom: 'La canopée', table: [4.4, 0, 3.6, .9], coffres: [[-3.6, 0, 4.2, -.7], [13, .4, -2, -1.4], [-13, .1, 7, 2.1], [1, -.7, -18, 0]] },
   couloirs: { nom: 'Backroom', table: [.75, 0, 24.51, 0], coffres: [[5.75, 0, 24.53, 0], [12.51, 0, -20.25, 1.571], [-25.75, 0, -7.49, 0], [21.75, 0, 12.51, 0]] },
@@ -21,7 +21,7 @@ export const LIEUX = {
   complexe: { nom: 'Le laboratoire', sombre: 1, table: [-10.48, 0, 16.45, 1.571], coffres: [[-4.05, 0, 21.58, 3.142], [-18.43, 0, -2.55, 1.571], [18.95, 0, -12.52, 3.142], [17.95, 0, 12.52, 0]] }
 };
 /** où se passe la survie en cours */
-const enCarte = () => G.ph === 'survie' || G.ph === 'planque' && G.ch?.jeu === 'bac'; export const lieuS = () => enCarte() && LIEUX[G.lieu] ? G.lieu : 'jungle';
+const enCarte = () => G.ph === 'survie' || G.ph === 'c11' && G.lieu === 'maison' || G.ph === 'planque' && G.ch?.jeu === 'bac'; export const lieuS = () => enCarte() && LIEUX[G.lieu] ? G.lieu : 'jungle';
 export const surCarte = z => enCarte() && z === G.lieu && z !== 'jungle' && !!CM;
 export const lieuSombre = () => !!LIEUX[lieuS()].sombre;
 export const coffresSurvie = () => LIEUX[lieuS()].coffres?.map(q => [G.lieu, ...q]);
@@ -100,7 +100,7 @@ export function majSurvie(dt) {
   /* lampes de poche : la mienne et celle de l'ami le plus proche */
   d_.set(0, -.06, -1).applyQuaternion(P.tete.q); lampePoche(0, P.tete.p, d_, P.lampe && !P.vue ? 3.1 : 0); let b = null, m = 1e9; for (const a of autres.values()) if (a.lampe && memeLieu(a.zone) && !a.absent) { const e = a.tete.p.distanceTo(P.tete.p); if (e < m) { m = e; b = a; } } if (b) lampePoche(1, b.tete.p, d_.set(0, -.06, -1).applyQuaternion(b.tete.q), 3.1); else lampePoche(1, P.tete.p, d_, 0);
   /* vagues spéciales : plus de courant, ou une brume épaisse */
-  const k = 1 - Math.exp(-dt * 1.6); BR.nuit += ((G.mod === 'nuit' ? 1 : 0) - BR.nuit) * k; BR.brume += ((G.mod === 'brume' ? 1 : 0) - BR.brume) * k; const n = BR.nuit > .02 ? BR.nuit < .9 && G.mod === 'nuit' && Math.random() < .3 ? .2 : BR.nuit : 0; panne(P.tete.p.x, P.tete.p.z, 400, n * .96); if (q.fog && G.lieu !== 'bac') q.fog.density = q.meta.brume[1] * (1 + 2.4 * BR.brume) + .05 * BR.brume;
+  const k = 1 - Math.exp(-dt * 1.6); BR.nuit += ((G.mod === 'nuit' ? 1 : 0) - BR.nuit) * k; BR.brume += ((G.mod === 'brume' ? 1 : 0) - BR.brume) * k; const n = BR.nuit > .02 ? BR.nuit < .9 && G.mod === 'nuit' && Math.random() < .3 ? .2 : BR.nuit : 0; if (G.ph !== 'c11') panne(P.tete.p.x, P.tete.p.z, 400, n * .96); /* le chapitre 11 règle lui-même la lumière */ if (q.fog && G.lieu !== 'bac') q.fog.density = q.meta.brume[1] * (1 + 2.4 * BR.brume) + .05 * BR.brume;
 }
 /** lumière du lieu à l'endroit d'un corps, par rapport à celle où se tient le joueur */
 const lz = [1, 1, 1, 0]; export function lumiereZ(x, z) { const q = NIVEAUX[P.zone]; if (!q || P.zone === 'planque' && x > PORTE.x) { lz[0] = lz[1] = lz[2] = 1; lz[3] = 0; return lz; } const f = c => { const m = Math.max(c.r, c.g, c.b, .02), k = (2.9 * m + .12) / m; return [c.r * k, c.g * k, c.b * k]; }, a = f(q.lumiere(P.tete.p.x, P.tete.p.z)), b = f(q.lumiere(x, z)); for (let i = 0; i < 3; i++) lz[i] = clamp((b[i] + .02) / (a[i] + .02), .05, 9); lz[3] = 1; return lz; }

@@ -8,6 +8,7 @@ let D = null; export async function chargerLea() { return D ||= (async () => { c
 const BASSIN = .852, POSES = {
 prise: { b: [.335, .0], dos: -.33, cou: .16, pG: [.125, .068, .735], pD: [-.105, .068, .755], gG: [.18, 1, .1], gD: [-.12, 1, .1], mG: [.21, .485, .33], cG: [.9, .1, -.3], dG: [-.55, -.10, .8], mD: [-.33, .27, .10], cD: [-.7, .2, -.9], dD: [.05, -.75, .65], pied: -1.12 },
   debout: { b: [BASSIN, 0], dos: .03, cou: .03, pG: [.105, .075, .02], pD: [-.105, .075, -.03], gG: [.10, .3, 1], gD: [-.10, .3, 1], mG: [.232, .895, .05], cG: [.7, .1, -1], dG: [-.06, -1, .2], mD: [-.232, .895, .05], cD: [-.7, .1, -1], dD: [.06, -1, .2], pied: 0 },
+  /* debout, un boîtier tenu à deux mains devant elle */ module: { b: [BASSIN, 0], dos: .10, cou: .10, pG: [.115, .075, .06], pD: [-.115, .075, -.06], gG: [.12, .3, 1], gD: [-.12, .3, 1], mG: [.125, 1.055, .315], cG: [.95, -.45, -.35], dG: [-.42, .10, .9], mD: [-.125, 1.055, .315], cD: [-.95, -.45, -.35], dD: [.42, .10, .9], pied: 0 },
   /* à sa radio, sur une chaise tournée vers la pièce */ assise: { b: [.535, .0], dos: .05, cou: .02, pG: [.13, .075, .44], pD: [-.12, .075, .50], gG: [.12, .8, 1], gD: [-.14, .8, 1], mG: [.145, .650, .25], cG: [.9, -.2, -.5], dG: [-.30, -.30, .9], mD: [-.150, .655, .28], cD: [-.9, -.2, -.5], dD: [.35, -.35, .85], pied: 0 },
   libre: { b: [.36, .10], dos: .34, cou: -.22, pG: [.16, .075, .42], pD: [-.15, .075, -.06], gG: [.25, .6, 1], gD: [-.2, .1, 1], mG: [.14, .50, .46], cG: [.9, -.5, -.2], dG: [-.7, .15, .7], mD: [-.13, .46, .45], cD: [-.9, -.5, -.2], dD: [.7, .1, .7], pied: 0 }
 };
@@ -50,4 +51,15 @@ export class Lea extends Squelette {
   /** la bouche, dans le monde */
   bouche(o = V()) { return this.m ? this.os[3].localToWorld(o.copy(this.bo)) : o.copy(this.g.position); }
   main(o = V(), i = 10) { return this.m ? o.setFromMatrixPosition(this.os[i].matrixWorld) : o.copy(this.g.position); }
+}
+/** elle marche : un pied reste planté pendant que l'autre avance ; ch : les points à suivre [[x, z]…] */
+export class Marche {
+  constructor(l) { this.l = l; this.p = V(); this.a = 0; this.v = 0; this.ph = 0; this.ch = []; this.pi = [V(1e3), V(1e3)]; this.po = [0, 0]; this.vit = 1.1; }
+  placer(x, z, a) { this.p.set(x, 0, z); this.a = a; this.v = this.ph = 0; this.ch = []; this.pi.forEach(q => q.set(1e3, 0, 0)); }
+  /** aF : vers où elle se tourne une fois arrivée ; pas(p) : un pied se pose ; rend vrai quand elle est arrivée */
+  maj(dt, aF, pas) {
+    const X = this, ec = v => Math.atan2(Math.sin(v - X.a), Math.cos(v - X.a)); if (X.ch.length) { const [x, z] = X.ch[0], dx = x - X.p.x, dz = z - X.p.z, d = Math.hypot(dx, dz), e = ec(Math.atan2(dx, dz)); X.a += clamp(e, -dt * 3.4, dt * 3.4); const but = Math.abs(e) > 1 ? 0 : X.ch.length === 1 ? Math.min(X.vit, .22 + d * 1.6) : X.vit; X.v += (but - X.v) * Math.min(1, dt * 5); X.p.x += Math.sin(X.a) * X.v * dt; X.p.z += Math.cos(X.a) * X.v * dt; if (d < (X.ch.length === 1 ? .09 : .3)) X.ch.shift(); } else { X.v *= Math.max(0, 1 - dt * 6); if (aF !== undefined) X.a += clamp(ec(aF), -dt * 2.4, dt * 2.4); }
+    const m = Math.min(1, X.v / .8), s = Math.sin(X.a), co = Math.cos(X.a), L = .30 + .25 * m; if (X.v > .06) X.ph += X.v * dt / L; else if (X.ph % 1 > .02) X.ph += dt * 1.6; const i = Math.floor(X.ph) % 2, f = X.ph % 1, mon = [0, 1].map(k => { const d = k ? -.105 : .105, x = X.p.x + co * d, z = X.p.z - s * d, q = X.pi[k]; if (Math.hypot(q.x - x, q.z - z) > 1.2) q.set(x, 0, z); let h = 0, tilt = 0; if (k === i && (X.v > .06 || f > .02)) { const cx = x + s * L * .5 * m, cz = z + co * L * .5 * m, e = f * f * (3 - 2 * f); if (X.po[k] !== 1) { X.po[k] = 1; q.d = q.clone(); } const dd = q.d || q; q.x = dd.x + (cx - dd.x) * e; q.z = dd.z + (cz - dd.z) * e; h = Math.sin(f * Math.PI) * (.05 + .07 * m); tilt = Math.cos(f * Math.PI) * .45 * m; } else if (X.po[k] === 1) { X.po[k] = 0; if (X.v > .3) pas?.(q); } const wx = q.x - X.p.x, wz = q.z - X.p.z, av = wx * s + wz * co; if (X.po[k] !== 1) { const t = clamp((-av - .06) / .22, 0, 1); h = .055 * t * m; tilt = (.5 * t - .45 * clamp((av - .17) / .08, 0, 1)) * m; } return [wx * co - wz * s, .075 + h, av, tilt]; });
+    X.l.pas = { G: mon[0], D: mon[1], m: 1 - X.l.k, s: (i ? 1 : -1) * Math.cos(f * Math.PI) * m, h: (1 - Math.abs(Math.sin(f * Math.PI))) * .028 * m }; X.l.g.position.set(X.p.x, X.p.y, X.p.z); X.l.g.rotation.y = X.a; return !X.ch.length;
+  }
 }

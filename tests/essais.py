@@ -10,7 +10,7 @@ jamais la fluidité d'un vrai Quest : pour ça, il faut le rapport technique d'u
 """
 import json, re, sys, time, traceback
 from commun import RACINE, Labo, avancer, dedans, jusque
-from histoire import chap8, casque8, chap9, casque9, chap10, casque10
+from histoire import chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11
 
 EN_LIGNE = 'https://lturko-54.github.io/Game/canopee/index.html'
 
@@ -54,6 +54,22 @@ def arme(L):
       for (let i = 0; i < 8; i++) { mainA(1, V(t.x + .3, t.y - .3 + .035 * i, t.z - .4)); pasx(1); } X.g[1] = 0; pasx(4); r.lancee = o.et; r.v = o.v.length(); for (let i = 0; i < 30 && o.v.y > 0; i++) pasx(1); mainA(1, o.p.clone().add(V(0, .02, 0))); pasx(1); X.g[1] = 1; pasx(4); r.rattrapee = o.et; r.main = h.objet?.a || null;
       X.g[1] = 0; pasx(3); mainA(1, V(t.x + .3, t.y - .2, t.z - .3)); pasx(260); r.sol = o.et; r.y = o.p.y; return r; }""")
     verifie(r['tenue'] == 'main' and r['lancee'] == 'libre' and r['v'] > .8, f'lancer : {r}'); verifie(r['rattrapee'] == 'main' and r['main'] == 'machette', f'rattraper : {r}'); verifie(r['sol'] == 'libre' and r['y'] < 1.2, f'elle ne retombe pas : {r}'); sain(j); return f"lancée à {r['v']:.1f} m/s, rattrapée, posée au sol"
+
+
+def fusils(L):
+    """chacun son rôle : le pistolet baisse avec la distance, la carabine non ; à deux mains elle est précise, traverse, et frappe plus fort un géant"""
+    j = L.joueur(); j.casque(); j.attendre_sandbox(); r = j.js("""async () => { const J = JEU, V = J.V, M = await import('./monde.js'), h = J.H[1], lib = [];
+      /* une ligne droite de 27 mètres, à hauteur d'épaule */ M.aller('bac'); let li = null; for (let x = -70; x < -16 && !li; x += 3) for (let z = -18; z < 19 && !li; z += 3) for (let k = 0; k < 16 && !li; k++) { const a = k * Math.PI / 8, d = V(-Math.sin(a), 0, -Math.cos(a)), p = V(x, 1.2, z); if (M.distance(x, 1.2, z) > .8 && M.appui(x, 1.2, z) < .1 && M.rayon(p, d, 29) > 28) li = { x, z, a, d }; }
+      if (!li) return { erreur: 'pas de ligne droite' }; const r = { ligne: [li.x, li.z, +li.a.toFixed(2)] };
+      const tir = (a, d, deux, s = 1, n = 1, fois = 1) => { for (const k of [...J.ZJ.keys()]) J.ZJ.delete(k); X.g = [0, 0]; X.d = [0, 0]; X.yaw = 0; X.t = [0, 1.25, 0]; J.teleporter(li.x, li.z, li.a, 1.25); J.P.vel.set(0, 0, 0); pasx(4); const o = J.armes().find(o => o.a === a); if (!o) return 'absente'; const t = J.P.tete.p.clone(), y = 1.2, l = [];
+        for (let i = 0; i < n; i++) { const c = V(li.x, 0, li.z).addScaledVector(li.d, d + i * 1.1), av = new Set(J.ZJ.keys()); J.creerZ('marcheur', c.x, 0, c.z, 0, J.ZJ); const q = [...J.ZJ.values()].find(z => !av.has(z.id)); q.zone = 'bac'; q.vit = 0; q.et = 'm'; q.s = s; q.yaw = li.a + Math.PI; q.surCoup = (z, os, dg) => { l.push([i, +dg.toFixed(2)]); }; q.maj = 0; }
+        mainA(1, t.clone().addScaledVector(li.d, .35).setY(y)); pasx(2); J.enMain(h, o); X.g[1] = 1; const but = V(li.x, y, li.z).addScaledVector(li.d, d); for (let i = 0; i < 6; i++) { mainA(1, t.clone().addScaledVector(li.d, .35).setY(y)); viser(1, but); pasx(1); }
+        if (deux) { const p = V(0, .015, -.36).applyQuaternion(o.q).add(o.p); for (let i = 0; i < 6; i++) { mainA(0, p); pasx(1); } X.g[0] = 1; for (let i = 0; i < 8; i++) { mainA(0, p); viser(1, but); pasx(1); } }
+        const g2 = !!o.g2; let e = 0; for (let f = 0; f < fois; f++) { o.char = 5; h.cad = 0; for (const z of J.ZJ.values()) { const i = [...J.ZJ.values()].indexOf(z), c = V(li.x, 0, li.z).addScaledVector(li.d, d + i * 1.1); z.x = c.x; z.z = c.z; z.y = 0; } X.d[1] = 1; pasx(2); X.d[1] = 0; pasx(3); } return { g2, l, cad: +h.cad.toFixed(2) }; };
+      r.pp = tir('pistolet', 4, 0); r.pl = tir('pistolet', 22, 0, 1, 1, 14); r.cp = tir('carabine', 4, 1); r.cl = tir('carabine', 22, 1); r.file = tir('carabine', 4, 1, 1, 3, 5); r.geant = tir('carabine', 5, 1, 1.5); r.une = tir('carabine', 4, 0); return r; }""")
+    verifie('erreur' not in r, r); d = lambda k: max([x[1] for x in r[k]['l']] or [0]) if isinstance(r[k], dict) else 0
+    verifie(d('pp') > 1.4 * max(d('pl'), .01), f'le pistolet ne baisse pas avec la distance : {r}'); verifie(r['cp']['g2'] and d('cl') >= .99 * d('cp') > 0, f'la carabine baisse avec la distance, ou ne se tient pas à deux mains : {r}'); verifie(len({x[0] for x in r['file']['l']}) >= 2, f'elle ne traverse pas : {r}'); verifie(d('geant') > 1.5 * d('cp'), f'elle ne fait pas plus mal à un géant : {r}'); verifie(r['une']['cad'] > r['cp']['cad'] * 1.2, f'une seule main ne coûte rien : {r}'); sain(j)
+    return f"pistolet {d('pp')} de près, {d('pl')} à 22 m ; carabine {d('cp')} de près, {d('cl')} à 22 m, {d('geant')} sur un géant, elle traverse"
 
 
 def decoupe(L):
@@ -255,7 +271,7 @@ def morvan(L):
     avancer(g, 20); r = [q.js(f"() => [!!{B}, JEU.CORPS.length]") for q in g]; verifie(r[0] == r[1] and not r[0][0] and r[0][1] >= 4, f'mort et morceaux : {r}'); sain(*g); return f'cinq pustules, deux bras, ventre, cœur ; {r[0][1]} morceaux chez les deux'
 
 
-TOUS = [demarrage, cartes, deplacement, arme, decoupe, piece, rapport, salon, versions, bac, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, chap8, casque8, chap9, casque9, chap10, casque10, quatre]
+TOUS = [demarrage, cartes, deplacement, arme, fusils, decoupe, piece, rapport, salon, versions, bac, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11, quatre]
 
 if __name__ == '__main__':
     mots = [a for a in sys.argv[1:] if not a.startswith('--')]; choix = [t for t in TOUS if not mots or t.__name__ in mots]; L, rates = Labo(EN_LIGNE if '--en-ligne' in sys.argv else None), 0

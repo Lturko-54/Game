@@ -1,6 +1,6 @@
 """Les chapitres de l'acte 2, joués au clavier par des joueurs simulés, seuls ou à deux."""
 import json
-from commun import avancer, jusque
+from commun import avancer, jusque, ICI
 
 OUTILS = """async () => {
   window.J_ = await import('./jeu.js'); window.CB = await import('./chabot.js'); window.HI = await import('./histoire.js'); window.VOI = await import('./chasse.js'); J_.OPT.ouie = false;
@@ -283,3 +283,140 @@ def casque10(L):
     # la pierre
     j.js("() => { const r = rc(); r.cab = 3; r.et = 3; C10.HO.mT = 0; r.col = -1; CB.B.et = 'meurt'; CB.B.t = 0; pasx(250); }"); y = j.js("() => { const f = CB.B.f, p = C10.dyn(); pose8(p.x + f.x * .62, p.z + f.z * .62, Math.atan2(f.x, f.z), 1.15); pasx(6); serre8(1, C10.dyn(), 6); lache8(1); pasx(20); return [rc().et, !!JEU.P.fixe, C10.dyn().toArray().map(v => +v.toFixed(2))]; }"); verifie(y[0] == 4, f'la pierre ne se prend pas au casque : {y}')
     verifie(not j.erreurs, f'erreurs : {j.erreurs[:2]}'); return f'levier baissé en {r[2]} s, secoué en {q:.1f} s, un coup : {c}, chariot lancé à {k[1]} m/s sur {k[2]} m, câble en {x[2]} s, pierre à {y[2]}'
+
+
+ROUTE11 = """async () => { window.M11 = await import('./chap11.js'); window.C11 = () => M11.essai11(); window.ZB = await import('./zombis.js'); window.r = () => C11().r;
+  window.tuer = () => { for (const z of [...JEU.ZJ.values(), ...JEU.ZS.values()]) if (z.et !== 'x' && z.et !== 's') ZB.mourir(z, [0, .5, 1], 1.5, 1); };
+  window.morts = () => [...JEU.ZJ.values()].filter(z => z.et !== 'x').map(z => [z.id, +z.x.toFixed(2), +z.z.toFixed(2)]); window.devant = i => { const p = C11().mac.pi[i].p; va(p.x + .15, p.z + .95); }; window.toucher = i => { const p = C11().mac.pi[i].p; E_(p.x, p.y, p.z); }; }"""
+
+def toucher11(g, j, i):
+    """l'hôte vérifie la distance : on s'approche, le message passe, puis on touche"""
+    j.js("i => devant(i)", i); avancer(g, 4); j.js("i => toucher(i)", i); avancer(g, 6)
+
+
+
+def pareil(a, b, tol=.7):
+    """les mêmes bêtes, au même endroit à un pas près"""
+    A, B = {q[0]: q for q in a}, {q[0]: q for q in b}; return set(A) == set(B) and all(abs(A[i][1] - B[i][1]) < tol and abs(A[i][2] - B[i][2]) < tol for i in A)
+
+
+def chap11(L):
+    """chapitre 11 à deux : la scène passée, une vague, trois pouvoirs, la main frappée, le noir, les mannequins, la fenêtre, Léa emportée, le saut"""
+    a, b = g = L.groupe(2)
+    for j in g: j.js(OUTILS); j.js(ROUTE11)
+    a.js("() => J_.phase('c11', { dir: 1, cp: 0 })"); jusque(g, "() => JEU.G.ph === 'c11' && !!r() && JEU.P.zone === 'maison'", 160, 'le salon chez les deux')
+    avancer(g, 30); verifie(all(j.js("() => C11().lea.g.visible && C11().mac.g.visible && JEU.trous.length === 0") for j in g), 'Léa, la machine ou le mur manque')
+    a.js("() => { M11.passerIntro(); va(2.4, 2.4); }"); b.js("() => va(3.2, 1.6)"); jusque(g, "() => r().et === 1 && JEU.trous.length === 1", 90, 'le mur cède chez les deux')
+    # les morts sortent du passage ; l'un d'eux frappe la machine et la charge n'avance plus
+    jusque(g, "() => morts().length >= 2", 140, 'les morts arrivent'); avancer(g, 25); A, B = (j.js("() => morts()") for j in g); verifie(pareil(A, B), f'morts différents : {A} et {B}')
+    a.js("() => { C11().HO.pro = 1e9; }"); jusque(g[:1], "() => ![...JEU.ZJ.values()].some(z => z.et === 's')", 60, 'plus personne dans le trou')
+    a.js("() => { tuer(); const z = C11().arriver('marcheur'); z.app = C11().app(); z.et = 'm'; z.x = -.5; z.z = -1.9; window.zA = z; }"); jusque(g[:1], "() => C11().HO.frap > J_.temps", 90, 'il frappe la machine'); j0 = a.js("() => r().j"); avancer(g, 20); verifie(a.js("() => r().j") <= j0 + .004, 'la charge avance sous les coups')
+    # la verte par l'invité, la rouge par l'hôte, la bleue par l'invité : une fois chacune, pour tous
+    toucher11(g, b, 0); verifie(all(j.js("() => (r().po & 1) && C11().FA.vert > J_.temps") for j in g), 'la verte ne marche pas chez les deux')
+    toucher11(g, a, 2); jusque(g, "() => (r().po & 4) && !morts().length", 30, 'la liane tue'); a.js("() => { for (let i = 0; i < 2; i++) { const z = C11().arriver('marcheur'); z.et = 'm'; z.x = -.5 + i; z.z = -1.7; z.app = null; } }"); toucher11(g, b, 3); jusque(g, "() => (r().po & 8) && (morts().length < 2 || [...JEU.ZJ.values()].some(z => z.choc > 0))", 30, 'la foudre touche')
+    a.js("() => { tuer(); r().j = .331; }"); jusque(g, "() => r().et === 2", 60, 'la première vague est repoussée')
+    # la main : l'invité la frappe
+    a.js("() => { C11().HO.f = 1; C11().radio.raz(); C11().radio.libre = 0; C11().HO.t = 9.6; }"); jusque(g, "() => !!C11().FA.maP && J_.temps - C11().FA.main.t > 4", 120, 'la main descend chez les deux'); d = [j.js("() => C11().FA.maP.toArray()") for j in g]; verifie(max(abs(x - y) for x, y in zip(*d)) < .5, f'mains différentes {d}')
+    b.js("() => { const p = C11().FA.maP; va(p.x + .4, p.z + .8); }"); avancer(g, 3); b.js("() => C11().lame(C11().FA.maP.clone(), JEU.H[1], 3)"); jusque(g, "() => !C11().FA.main && r().vol === -1", 60, 'la main recule')
+    # dans le noir : la meute, chassée par la lampe
+    jusque(g, "() => r().et === 3 && r().noir === 1", 120, 'le noir'); a.js("() => { C11().HO.pro = 1e9; JEU.P.lampe = 0; }"); b.js("() => { JEU.P.lampe = 0; }"); jusque(g, "() => C11().rates.l.some(f => f.et === 'tient')", 140, 'un Raté attrape quelqu\'un')
+    qui = a.js("() => C11().rates.l.find(f => f.et === 'tient').id"); v, s = (a, b) if qui == a.js("() => JEU.N.moi") else (b, a); s.js("() => { JEU.P.lampe = 1; }")
+    for _ in range(60):
+        s.js("i => { const q = J_.autres.get(i); if (q) vers(q.tete.p.x, q.tete.p.y - .2, q.tete.p.z); }", qui); avancer(g, 1)
+        if not a.js("i => C11().rates.sur(i).length", qui): break
+    verifie(not a.js("i => C11().rates.sur(i).length", qui), 'la lampe de l\'ami ne le libère pas'); no = [round(j.js("() => C11().FA.no"), 2) for j in g]; verifie(min(no) > .9, f'pas noir : {no}')
+    a.js("() => { tuer(); r().j = .665; }"); jusque(g, "() => r().et === 4 && r().noir === 0", 60, 'la lumière revient')
+    # les mannequins : mêmes places
+    jusque(g, "() => C11().figs.l.length >= 3", 80, 'les mannequins'); F = [j.js("() => C11().figs.l.map(f => [f.i, +f.p.x.toFixed(2), +f.p.z.toFixed(2)])") for j in g]; verifie(pareil(*F, .1), f'mannequins {F}'); a.js("() => { C11().radio.raz(); C11().HO.f = 2; C11().HO.att = 0; }"); jusque(g, "() => r().et === 5", 40, 'la dernière vague'); a.js("() => { C11().HO.t = 13.2; }"); jusque(g, "() => r().fen === 1 && C11().FA.fk > .5", 60, 'la fenêtre s\'ouvre chez les deux')
+    a.js("() => { tuer(); r().j = .9985; C11().HO.pro = 1e9; }")
+    try: jusque(g, "() => r().et === 6", 60, 'le portail est stable')
+    except AssertionError as e: raise AssertionError(f"{e} : {[j.js('() => [r(), JEU.P.pv, JEU.P.hp, JEU.P.terre, J_.temps - C11().HO.frap, C11().figs.l.map(f => f.et), morts()]') for j in g]}")
+    # la cinquième pierre
+    jusque(g, "() => !!C11().FA.ci?.br", 420, 'le bras sort'); jusque(g, "() => r().et === 7 && !C11().lea.g.visible", 160, 'Léa est emportée chez les deux')
+    for j in (b, a): j.js("() => { const p = C11().L.por; va(p.x + (JEU.N.moi - .5) * .5, p.z + .8); }"); avancer(g, 5)
+    verifie(b.js("() => !!JEU.P.dehors11"), 'l\'invité n\'a pas sauté'); jusque(g, "() => JEU.G.ph === 'planque' && JEU.P.zone === 'planque'", 120, 'retour à la planque'); avancer(g, 30); verifie(all(j.js("() => !!(HI.bits() & 1 << 10) && !JEU.P.fixe && !JEU.trous.length") for j in g), 'chapitre pas gardé, ou joueur bloqué')
+    for i, j in enumerate(g): verifie(not j.erreurs, f'erreur chez le joueur {i + 1} : {j.erreurs[:2]}')
+    return f'morts identiques, machine frappée, verte, rouge et bleue, main frappée par l\'invité, meute chassée par la lampe de l\'ami, {len(F[0])} mannequins aux mêmes places, fenêtre, Léa emportée, deux sauts'
+
+
+def casque11(L):
+    """chapitre 11 au casque simulé, dans le salon en 3D : une pierre touchée du doigt, la main du plafond frappée au poing, un Raté secoué, un mannequin qui serre, le saut"""
+    j = L.joueur(); j.casque(); j.js(OUTILS); j.js(ROUTE11); j.js("async () => { window.sim = n => pasx(Math.round(n * 2.4)); J_.phase('c11', { dir: 1, cp: 0 }); }")
+    for _ in range(160):
+        j.js("() => pasx(4)"); j.page.wait_for_timeout(200)
+        if j.js("() => JEU.G.ph === 'c11' && !!r() && JEU.P.zone === 'maison'"): break
+    else: raise AssertionError('le chapitre ne commence pas au casque')
+    j.js("""() => { window.pose8 = (x, z, a, y) => { X.yaw = 0; X.t = [0, 1.25, 0]; JEU.teleporter(x, z, a, y); JEU.P.vel.set(0, 0, 0); X.g = [0, 0]; X.d = [0, 0]; X.m = [[-.25, 1.0, -.3], [.25, 1.0, -.3]]; pasx(3); };
+      window.serre8 = (h, p, n = 6) => { for (let i = 0; i < 6; i++) { mainA(h, p); pasx(1); } X.g[h] = 1; for (let i = 0; i < n; i++) { mainA(h, p); pasx(1); } }; window.lache8 = h => { X.g[h] = 0; pasx(3); }; JEU.P.max = JEU.P.hp = 9999; }""")
+    # A passe la scène, le mur cède
+    j.js("() => { X.a[1] = 1; pasx(200); X.a[1] = 0; pasx(3); X.a[1] = 1; pasx(3); X.a[1] = 0; }")
+    for _ in range(60):
+        j.js("() => pasx(18)")
+        if j.js("() => r().et === 1"): break
+    else: raise AssertionError('A ne passe pas la scène du début')
+    # la pierre verte, à la main
+    v = j.js("""() => { C11().HO.pro = 1e9; const p = C11().mac.pi[0].p; pose8(p.x + .1, p.z + .62, 0, 1.25); pasx(6); serre8(1, p, 4); lache8(1); pasx(8); return [r().po & 1, C11().FA.vert > J_.temps]; }"""); verifie(v[0] and v[1], f'la pierre ne répond pas à la main : {v}')
+    # la main du plafond, à coups de poing
+    j.js("() => { tuer(); r().j = .331; }")
+    for _ in range(40):
+        j.js("() => pasx(18)")
+        if j.js("() => r().et === 2"): break
+    j.js("() => { C11().HO.f = 1; C11().radio.raz(); C11().radio.libre = 0; C11().HO.t = 9.6; }")
+    for _ in range(80):
+        j.js("() => pasx(18)")
+        if j.js("() => !!C11().FA.maP && J_.temps - C11().FA.main.t > 4.4"): break
+    else: raise AssertionError('la main ne descend pas')
+    m = j.js("""() => { const V = JEU.V, p = C11().FA.maP; for (const h of JEU.H) if (h.objet) JEU.ranger?.(h, h.objet); pose8(p.x, p.z + .7, 0, 1.3); pasx(4); let n = 0; for (; n < 120 && C11().FA.main && !C11().FA.main.x; n++) { const q = C11().FA.maP, k = (n % 14) / 14; mainA(1, V(q.x, q.y - .05, q.z + .45 - .55 * k)); pasx(1); } return [n, !!C11().FA.main?.x || !C11().FA.main, C11().HO.touche]; }"""); verifie(m[1] and m[2] == 1, f'le poing ne chasse pas la main : {m}')
+    # dans le noir, un Raté s'accroche : on secoue les bras
+    for _ in range(80):
+        j.js("() => pasx(18)")
+        if j.js("() => r().et === 3"): break
+    j.js("() => { C11().HO.pro = 1e9; JEU.P.lampe = 0; pose8(2.2, 1.4, 0, 1.25); }")
+    for _ in range(120):
+        if j.js("() => { pasx(18); return C11().rates.sur(0).length; }"): break
+    else: raise AssertionError('la meute ne vient pas')
+    q = j.js("() => { C11().rates.calme = 1; let n = 0; for (; n < 900 && C11().rates.sur(0).length; n++) { X.m[0][1] = 1 + .22 * Math.sin(n * .5); X.m[1][1] = 1 - .22 * Math.sin(n * .5); pasx(1); } return n / 72; }"); verifie(q < 9, f'se secouer prend {q:.1f} s')
+    # un mannequin serre : on se débat, il tombe
+    j.js("() => { tuer(); r().j = .665; }")
+    for _ in range(80):
+        j.js("() => pasx(18)")
+        if j.js("() => r().et === 4 && C11().figs.l.length"): break
+    j.js("() => { C11().radio.raz(); C11().HO.f = 2; C11().HO.att = 0; }")
+    for _ in range(160):
+        j.js("() => pasx(12)")
+        if j.js("() => C11().FA.fige !== null"): break
+    else: raise AssertionError('aucun mannequin ne serre')
+    s = j.js("() => { C11().HO.pro = 1e9; let n = 0; for (; n < 900 && C11().FA.fige !== null; n++) { X.m[0][1] = 1 + .22 * Math.sin(n * .5); X.m[1][1] = 1 - .22 * Math.sin(n * .5); pasx(1); } return [n / 72, !!JEU.P.fixe]; }"); verifie(s[0] < 9 and not s[1], f'on ne se dégage pas du mannequin : {s}')
+    # la fin, et le saut en marchant
+    j.js("() => { C11().passer(7); pasx(30); const p = C11().L.por; pose8(p.x, p.z + .6, 0, 1.25); pasx(20); }"); verifie(j.js("() => !!JEU.P.dehors11"), 'on ne saute pas')
+    for _ in range(80):
+        j.js("() => pasx(18)"); j.page.wait_for_timeout(40)
+        if j.js("() => JEU.G.ph === 'planque' && !JEU.P.fixe"): break
+    else: raise AssertionError('pas de retour à la planque')
+    verifie(not j.erreurs, f'erreurs : {j.erreurs[:2]}'); return f'pierre touchée, main chassée au poing, Raté secoué en {q:.1f} s, mannequin en {s[0]:.1f} s, saut'
+
+
+def mixte11(L):
+    """chapitre 11 en réalité mixte, dans une vraie pièce simulée avec une table : rien ne se pose dedans, le chapitre va jusqu'au bout"""
+    j = L.joueur(); j.page.click('#so'); j.page.wait_for_timeout(300); j.js((ICI / 'casque.js').read_text(encoding='utf8')); j.js("() => { JEU.G.va = 'c11'; }"); mo = j.js("async () => { await M.entrerVR(); return X.mode; }"); verifie(mo == 'immersive-ar', f'mode {mo}'); j.page.wait_for_timeout(1100)
+    j.js(OUTILS); j.js(ROUTE11); j.js("async () => { FRX.detectedPlanes = new Set(); for (let i = 0; i < 300; i++) { X.yaw = i / 300 * 6.4; pasx(1); if (i % 50 === 0) await new Promise(r => setTimeout(r, 5)); } X.yaw = 0; pasx(40); X.a[1] = 1; pasx(3); X.a[1] = 0; pasx(3); }")
+    for i in range(90):
+        j.js("() => pasx(6)"); j.page.wait_for_timeout(200)
+        if j.js("() => JEU.G.ph === 'c11' && !!r()"): break
+        if i % 12 == 5: j.js("() => { X.a[1] = 1; pasx(3); X.a[1] = 0; pasx(3); }")
+    else: raise AssertionError('le chapitre ne commence pas chez soi')
+    p = j.js("() => { const q = C11().L, [a, b, c, d] = X.salle, dans = o => o.x > a + .25 && o.x < c - .25 && o.z > b + .25 && o.z < d - .25, l = [q.eng, q.lea, { x: q.cof[1], z: q.cof[3] }]; let m = 9; for (let i = 0; i < 3; i++) for (let k = i + 1; k < 3; k++) m = Math.min(m, Math.hypot(l[i].x - l[k].x, l[i].z - l[k].z)); return [q.mr, l.every(dans), +m.toFixed(2), Math.min(...l.map(o => Math.hypot(o.x - JEU.P.tete.p.x, o.z - JEU.P.tete.p.z))).toFixed(2)]; }"); verifie(p[0] == 1 and p[1] and p[2] > .65 and float(p[3]) > .6, f'placement dans la pièce : {p}')
+    j.js("() => { JEU.P.max = JEU.P.hp = 9999; pasx(200); M11.passerIntro(); }"); no = 0
+    for but, fait in (("r().et === 1", "0"), ("r().et === 2", "(C11().HO.pro = 1e9, r().j = .331)"), ("r().et === 3 && C11().FA.no > .9", "(C11().HO.f = 1, C11().radio.raz(), C11().HO.t = 9.6)"), ("r().et === 4 && C11().figs.l.length > 0", "(r().j = .665)"), ("r().et === 5", "(C11().radio.raz(), C11().HO.f = 2, C11().HO.att = 0)"), ("r().et === 6", "(C11().HO.pro = 1e9, r().j = .9985)"), ("r().et === 7", "0")):
+        j.js("() => { " + fait + "; }")
+        for _ in range(170):
+            j.js("() => pasx(18)")
+            if j.js("() => " + but): break
+        else: raise AssertionError('jamais atteint chez soi : ' + but)
+        if 'FA.no' in but: no = j.js("() => { let m = 0; for (let i = 0; i < 40; i++) { pasx(1); m = Math.max(m, C11().CC.ombre.visible ? C11().CC.ombre.material.uniforms.k.value : 0); } return m; }"); verifie(no > .9, f'la vraie pièce ne s\'éteint pas : {no}')
+    j.js("() => { const p = C11().L.por; X.t = [p.x, 1.6, p.z + .55]; pasx(20); }"); verifie(j.js("() => !!JEU.P.dehors11"), 'on ne saute pas dans le vrai mur')
+    for _ in range(80):
+        j.js("() => pasx(18)"); j.page.wait_for_timeout(40)
+        if j.js("() => JEU.G.ph === 'planque'"): break
+    else: raise AssertionError('pas de retour à la planque')
+    verifie(not j.erreurs, f'erreurs : {j.erreurs[:2]}'); return f'machine, Léa et caisse à {p[2]} m les unes des autres, pièce éteinte à {no * 100:.0f} %, saut dans le vrai mur'

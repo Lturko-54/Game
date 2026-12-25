@@ -156,13 +156,15 @@ export const INCL = -.75;
 export const ARMES = {
   batte: { nom: 'Batte', niv: 0, y: 'batte', lame: [.2, .64], deg: 2.2, contond: 1, tr: () => X4(tr(0, .1, 0), rx(INCL)) },
   machette: { nom: 'Machette', niv: 0, y: 'lame', lame: [.08, .56], deg: 3, tr: () => X4(tr(0, .06, 0), ry(TOUR.machette), rx(INCL)) },
-  pistolet: { nom: 'Pistolet', niv: 0, deg: 2, cad: .2, char: 12, plombs: 1, disp: .008, recul: .5, bout: [0, .055, -.2], tr: () => X4(tr(.02, .03, 0), ry(Math.PI / 2)) },
+  /* portee : pleine force jusqu'au premier nombre de mètres, puis elle baisse jusqu'au troisième au deuxième */
+  pistolet: { nom: 'Pistolet', niv: 0, deg: 2, cad: .2, char: 12, plombs: 1, disp: .008, recul: .5, portee: [9, 20, .5], regle: 'une seule main, tir rapide. Fait pour le combat de près.', bout: [0, .055, -.2], tr: () => X4(tr(.02, .03, 0), ry(Math.PI / 2)) },
   pied: { nom: 'Pied-de-biche', niv: 1, y: 'pied', lame: [.15, .44], deg: 2.6, contond: 1, tr: () => X4(tr(0, .18, 0), ry(TOUR.pied), rx(INCL)) },
   pompe: { nom: 'Fusil à pompe', niv: 1, deg: 1.5, cad: .8, char: 6, plombs: 9, disp: .055, recul: 1, bout: [0, .062, -.62] },
   hache: { nom: 'Hache', niv: 2, y: 'hache', lame: [.36, .56], deg: 5, tr: () => X4(tr(0, .16, 0), ry(TOUR.hache), rx(INCL)) },
   katana: { nom: 'Katana', niv: 2, y: 'lame', lame: [.1, .74], deg: 4.5, tr: () => X4(tr(0, .12, 0), ry(TOUR.katana), rx(INCL)) },
   masse: { nom: 'Masse', niv: 2, y: 'masse', lame: [.62, .86], deg: 7, contond: 1, tr: () => X4(tr(0, .62, 0), ry(TOUR.masse), rx(INCL)) },
-  carabine: { nom: 'Carabine à lunette', niv: 2, deg: 7, cad: 1.05, char: 5, plombs: 1, disp: .001, recul: 1, perce: 1, bout: [0, .05, -.92], tr: () => X4(tr(.3, .02, 0), ry(Math.PI / 2)) },
+  /* lourd : contre un géant ; main1 : ce qu'elle disperse tenue d'une seule main */
+  carabine: { nom: 'Carabine à lunette', niv: 2, deg: 10, cad: 1.05, char: 5, plombs: 1, disp: .001, recul: 1, perce: 1, lourd: 1.7, main1: .04, regle: 'tiens-la à deux mains. Elle traverse trois ennemis et fait mal de loin, surtout aux géants.', bout: [0, .05, -.92], tr: () => X4(tr(.3, .02, 0), ry(Math.PI / 2)) },
   grenade: { nom: 'Grenades', niv: 2, jet: 1, deg: 1, char: 4, tr: () => X4(tr(0, 0, 0), rx(INCL)) }
 };
 /* autour du manche, pour que le tranchant ou la face qui frappe regarde devant */

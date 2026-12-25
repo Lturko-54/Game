@@ -72,10 +72,11 @@ function dist(p, x, y, z) {
   return Math.min(Math.max(a, b, c), 0) + Math.hypot(Math.max(a, 0), Math.max(b, 0), Math.max(c, 0));
 }
 /** reel : les vrais murs { L, x, z, nx, nz } et meubles { inv, m, a, b } vus par le casque ; trous : là où un mur est percé */
-export const salon = { murs: false, hx: 3.4, hz: 3, reel: [], trous: null }, _l = new T.Vector3();
-function pieceReelle(x, y, z, r, d, o) {
+/** plein : on mesure aussi les vrais murs et les vrais meubles (pour préparer la carte de marche et poser des choses) ; poses : ce que le jeu y a posé */
+export const salon = { murs: false, hx: 3.4, hz: 3, reel: [], trous: null, plein: 0, poses: [] }, _l = new T.Vector3(), _pr = new T.Vector3();
+function pieceReelle(x, y, z, r, d, o, dos = .35) {
   for (const q of salon.reel) {
-    if (q.L) { const dx = x - q.x, dz = z - q.z, k = dx * q.nx + dz * q.nz; if (k < d && k > -.35 && Math.abs(dx * q.nz - dz * q.nx) < q.L / 2 + .1 && !(y < 2.2 && salon.trous?.some(t => Math.hypot(t.x - x, t.z - z) < 1))) { d = Math.max(k, r - .06); o.set(q.nx, 0, q.nz); } continue; }
+    if (q.L) { const dx = x - q.x, dz = z - q.z, k = dx * q.nx + dz * q.nz; if (k < d && k > -dos && Math.abs(dx * q.nz - dz * q.nx) < q.L / 2 + .1 && !(y < 2.2 && salon.trous?.some(t => Math.hypot(t.x - x, t.z - z) < 1))) { d = Math.max(k, r - .06); o.set(q.nx, 0, q.nz); } continue; }
     _l.set(x, y, z).applyMatrix4(q.inv); const { a, b } = q, X = _l.x < (a.x + b.x) / 2 ? a.x - _l.x : _l.x - b.x, Y = _l.y < (a.y + b.y) / 2 ? a.y - _l.y : _l.y - b.y, Z = _l.z < (a.z + b.z) / 2 ? a.z - _l.z : _l.z - b.z, m = Math.max(X, Y, Z), k = m > 0 ? Math.hypot(Math.max(X, 0), Math.max(Y, 0), Math.max(Z, 0)) : Math.max(m, r - .04); /* dedans : on ressort doucement */ if (k >= d) continue; d = k;
     const sx = _l.x < (a.x + b.x) / 2 ? -1 : 1, sy = _l.y < (a.y + b.y) / 2 ? -1 : 1, sz = _l.z < (a.z + b.z) / 2 ? -1 : 1; if (m > 0) o.set(Math.max(X, 0) * sx, Math.max(Y, 0) * sy, Math.max(Z, 0) * sz); else o.set(X === m ? sx : 0, X !== m && Y === m ? sy : 0, X !== m && Y !== m ? sz : 0); o.transformDirection(q.m);
   } return d;
@@ -83,7 +84,7 @@ function pieceReelle(x, y, z, r, d, o) {
 /** distance au solide le plus proche ; genre 'prise' inclut lianes et échelles */
 export function distance(x, y, z, prise = false) {
   if (!fond) {
-    let d = y; if (salon.murs) d = Math.min(d, salon.hx - Math.abs(x), salon.hz - Math.abs(z)); return d;
+    let d = y; if (salon.murs) d = Math.min(d, salon.hx - Math.abs(x), salon.hz - Math.abs(z)); else if (salon.plein) { d = pieceReelle(x, y, z, .06, d, _pr, 1.5); for (const q of salon.poses) d = Math.min(d, Math.max(Math.hypot(x - q.x, z - q.z) - q.r, y - q.h)); } return d;
   }
   let d = fond === 4 ? 9 : fond === 2 ? Math.min(y, 3.1 - y) : (y - SOLS[fond](x, z)) * .85; if (prise) d = 9;
   const l = cases.get(Math.floor(x / C) * 1000 + Math.floor(z / C));

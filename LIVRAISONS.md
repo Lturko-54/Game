@@ -2,6 +2,68 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.3 : histoire, chapitre 11, « Chez toi », et le mur de choix refait (25 décembre 2026)
+
+### Pourquoi
+
+Suite de l'histoire principale. Deux demandes en plus : mettre le mode histoire en avant sur le mur, avec sa propre image, et donner un vrai rôle à la carabine face au pistolet.
+
+### Ce qui change
+
+- **Chapitre 11, dans un vrai salon en 3D, ou dans ta vraie pièce au casque.** Quatre pierres dans l'anneau : il s'ouvre chez toi. Léa est là, en personne, avec une machine qui stabilise le passage. Trois vagues : les morts qui sortent du mur, la nuit avec LES RATÉS, puis LES FIGÉS. Entre les vagues, une main d'argent descend du plafond pour voler une pierre.
+- **Le pouvoir des pierres.** Chacune sert une fois par vague : la verte montre les corps à travers les murs, la jaune ralentit l'ennemi, la rouge lance une liane, la bleue décharge la foudre.
+- **Parler à Léa** : à la voix ou au clavier, elle répond.
+- **La fin** : la pierre d'argent, le bras qui emporte Léa, et le saut derrière elle.
+- **Le mur de choix.** À gauche, une grande affiche avec la progression et un seul bouton : COMMENCER, CONTINUER ou REJOUER. À droite, un onglet par mode, puis les cartes de ce mode.
+- **Pistolet et carabine.** Pistolet : une main, rapide, de près (il perd la moitié de sa force à 20 m). Carabine : à deux mains, 10 par balle à toute distance, elle traverse les ennemis, fait 1,7 fois plus mal aux géants et montre un point rouge là où la balle ira. Tenue d'une seule main, elle est imprécise et lente.
+- **Chez toi, en solo au casque** : une option choisit la vraie pièce ou le salon en 3D.
+- **Trois secrets**, quatre succès (42 au total), trois points de reprise.
+- **Corrigé** : les mannequins restaient parfois coincés contre un meuble ou flottaient une fois tombés. Cela existait aussi dans les chapitres 8 et 10.
+- **Corrigé** : quand quelqu'un quittait brutalement un groupe de quatre, un nouveau venu était refusé. La place se libère.
+
+### Fichiers
+
+- Nouveaux : `chap11.js`, `argent.js`, `pouvoirs.js`, `mur.js`, `mod/bras*`, `mod/maison*`, `mod/histoire.webp`, `mod/t_banane*`, `mod/t_blanc*`, `mod/t_peint*`, `mod/t_tissu*`, `voix/monstres/lea11*`.
+- Modifiés : `anneau.js`, `chasse.js`, `figes.js`, `histoire.js`, `jeu.js`, `lea.js`, `monde.js`, `nav.js`, `persos.js`, `planque.js`, `rates.js`, `reseau.js`, `succes.js`, `survie.js`, `zombis.js`, `mod/acte2.webp`, `index.html`, `tests/histoire.py`, `tests/essais.py`.
+- `PROTO` passe à 103 : tous les joueurs d'un groupe doivent recharger la page.
+
+### Ce qui n'a pas changé
+
+Chapitres 1 à 10 (sauf les mannequins), chasses, survie, sandbox. Aucune règle de déblocage ni de paiement n'a été ajoutée.
+
+### Risques
+
+- **La vraie pièce.** Tout dépend de ce que le casque a scanné : meubles, murs, place libre. Ici, seule une pièce simulée a été essayée.
+- La troisième vague à quatre est la scène la plus lourde : au plus 158 appels de dessin et 387 000 triangles avec les réglages du Quest.
+- Le chapitre ajoute environ 900 Ko de voix, chargés seulement à son lancement.
+- Des lumières clignotent (foudre, coupures). Un avertissement et une option sont prévus avant le Meta Store.
+
+### Vérifié ici
+
+Navigateur sans carte graphique et casque simulé. Rien n'a été essayé sur un vrai Quest, et ces mesures ne disent pas sa vitesse réelle.
+
+- Quatre nouveaux essais. `chap11` : le chapitre entier à deux, pierres touchées par l'un et l'autre, main frappée par l'invité, mannequins aux mêmes places. `casque11` : tout à la main, main du plafond frappée au poing, Raté et mannequin secoués, saut. `mixte11` : la vraie pièce simulée. `fusils` : portée, force et traversée des deux armes.
+- À quatre : tout le monde à terre puis reprise au bon point, un joueur arrivé en pleine troisième vague, un départ en cours de chapitre.
+- Seul : mort et reprise à chaque point, les trois secrets, parler à Léa, l'anneau complet qui ouvre le chapitre.
+- Tous les anciens essais du dépôt.
+
+### À essayer sur un vrai Quest
+
+1. Le chapitre dans ton vrai salon : la machine, Léa et la caisse sont-elles posées à des endroits logiques ?
+2. Toucher les pierres sur la machine : est-ce qu'elles partent du premier coup ?
+3. Frapper la main du plafond.
+4. La carabine à deux mains : le point rouge est-il lisible ?
+5. Le nouveau mur : trouve-t-on tout de suite comment lancer l'histoire ?
+
+### Défauts connus
+
+- Sans scan de la pièce, la réalité mixte ne connaît aucun meuble.
+- Le chapitre 11 emmène à la fin vers le chapitre 12, qui n'est pas encore là : il finit sur « À suivre ».
+
+### Revenir en arrière
+
+Remettre le dossier `canopee/` de la version 10.2 (commit `45120e0`), puis lancer `outils/preparer.py` avec un nouveau numéro. Les sauvegardes restent lisibles.
+
 ## 10.2 : histoire, chapitre 10, « La main de Keller » (25 décembre 2026)
 
 ### Pourquoi

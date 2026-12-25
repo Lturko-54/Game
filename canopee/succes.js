@@ -9,7 +9,8 @@ const L = [
   ['numero4', 'Le collier', 'Finir le chapitre 7', 1], ['sourd', 'Pas un bruit', 'Finir le chapitre 7 sans le réveiller', 1], ['or7', 'Tout fouillé', 'Trouver les 3 secrets du chapitre 7', 1],
   ['aline', 'Elle s\'appelait Aline', 'Finir le chapitre 8', 1], ['invisible', 'Élève invisible', 'Finir le chapitre 8 sans être vu', 1], ['or8', 'Bon élève', 'Trouver les 3 secrets du chapitre 8', 1],
   ['thomas', 'Il a répondu', 'Finir le chapitre 9', 1], ['standard', 'Standardiste', 'Finir le chapitre 9 sans rater un appel', 1], ['pizza', 'Quatre fromages', 'Offrir une pizza à SKINLESS', 1], ['or9', 'Oreille d\'or', 'Trouver les 3 secrets du chapitre 9', 1],
-  ['keller', 'Il s\'est souvenu', 'Finir le chapitre 10', 1], ['courtjus', 'Pas de courant', 'Finir le chapitre 10 sans que FERROX t\'attrape', 1], ['aimant', 'Attraction fatale', 'Coller un chariot à FERROX', 1], ['or10', 'Chef de service', 'Trouver les 3 secrets du chapitre 10', 1]
+  ['keller', 'Il s\'est souvenu', 'Finir le chapitre 10', 1], ['courtjus', 'Pas de courant', 'Finir le chapitre 10 sans que FERROX t\'attrape', 1], ['aimant', 'Attraction fatale', 'Coller un chariot à FERROX', 1], ['or10', 'Chef de service', 'Trouver les 3 secrets du chapitre 10', 1],
+  ['maison11', 'Fais comme chez toi', 'Finir le chapitre 11', 1], ['pasvolee', 'Pas touche', 'Finir le chapitre 11 sans perdre une pierre', 1], ['quatuor', 'Quatuor', 'Employer les quatre pierres dans la même vague', 1], ['or11', 'Propriétaire', 'Trouver les 3 secrets du chapitre 11', 1]
 ];
 export const SUC = L.map(([id, n, t, but]) => ({ id, n, t, but }));
 /** accessoires : [identifiant, nom, succès nécessaires] */
