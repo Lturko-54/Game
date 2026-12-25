@@ -10,7 +10,7 @@ jamais la fluidité d'un vrai Quest : pour ça, il faut le rapport technique d'u
 """
 import json, re, sys, time, traceback
 from commun import RACINE, Labo, avancer, dedans, jusque
-from histoire import chap8, casque8, chap9, casque9
+from histoire import chap8, casque8, chap9, casque9, chap10, casque10
 
 EN_LIGNE = 'https://lturko-54.github.io/Game/canopee/index.html'
 
@@ -255,7 +255,7 @@ def morvan(L):
     avancer(g, 20); r = [q.js(f"() => [!!{B}, JEU.CORPS.length]") for q in g]; verifie(r[0] == r[1] and not r[0][0] and r[0][1] >= 4, f'mort et morceaux : {r}'); sain(*g); return f'cinq pustules, deux bras, ventre, cœur ; {r[0][1]} morceaux chez les deux'
 
 
-TOUS = [demarrage, cartes, deplacement, arme, decoupe, piece, rapport, salon, versions, bac, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, chap8, casque8, chap9, casque9, quatre]
+TOUS = [demarrage, cartes, deplacement, arme, decoupe, piece, rapport, salon, versions, bac, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, chap8, casque8, chap9, casque9, chap10, casque10, quatre]
 
 if __name__ == '__main__':
     mots = [a for a in sys.argv[1:] if not a.startswith('--')]; choix = [t for t in TOUS if not mots or t.__name__ in mots]; L, rates = Labo(EN_LIGNE if '--en-ligne' in sys.argv else None), 0

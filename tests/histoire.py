@@ -194,3 +194,92 @@ def casque9(L):
     k = j.js("""() => { const q = C9.CC.pierre.position.clone(); pose8(q.x, q.z + .75, 0, 1.25); pasx(4); serre8(1, C9.CC.pierre.position.clone(), 6); return [rc().et, rc().by, q.toArray().map(v => +v.toFixed(2))]; }"""); verifie(k[0] == 3 and k[1] == 0, f'la pierre ne se prend pas au casque : {k}')
     j.js("() => { lache8(1); pasx(110); C9.X().absent(); pose8(30.2, 18, -Math.PI / 2, 1.25); pasx(20); }"); verifie(j.js("() => rc()?.et") == 4, f"on ne sort pas au casque : {rc(j)}")
     verifie(not j.erreurs, f'erreurs : {j.erreurs[:2]}'); return f'décroché à la main (combiné à {c[1]} m de la main), libéré du mur en {r[0]:.1f} s, pierre prise à {k[2]}, sorti'
+
+
+ROUTE10 = """async () => { window.C10 = (await import('./chap10.js')).essai();
+  window.gen10 = i => { const g = C10.CC.gen[i]; va(g.pf[1].x + g.n.x, g.pf[1].z + g.n.z, 1.25); };
+  window.fus10 = (i, j) => { const p = C10.CC.gen[i].pf[j]; E_(p.x, p.y, p.z); };
+  window.tenir10 = p => { vers(p.x, p.y, p.z); sim(1); vers(p.x, p.y, p.z); bas('KeyE', 'e'); }; }"""
+
+
+def couper10(g, j, i):
+    """j enlève les trois fusibles du générateur i et baisse le levier"""
+    j.js("i => gen10(i)", i); avancer(g, 5)
+    for k in range(3): j.js("([i, k]) => fus10(i, k)", [i, k]); avancer(g, 4)
+    verifie(rc(g[0])['fu'][i] == 7, f"les fusibles du générateur {i} ne s'enlèvent pas : {rc(g[0])}"); j.js("i => tenir10(C10.CC.gen[i].pl)", i)
+    for _ in range(40):
+        j.js("i => { const p = C10.CC.gen[i].pl; vers(p.x, p.y, p.z); }", i); avancer(g, 1)
+        if rc(g[0])['gen'] >> i & 1: break
+    j.js("() => haut('KeyE', 'e')"); avancer(g, 4); verifie(all(rc(q)['gen'] >> i & 1 for q in g), f'le générateur {i} ne se coupe pas chez les deux')
+
+
+def chap10(L):
+    """chapitre 10 à deux : les trois générateurs, la meute, l'aimant, un câble chacun, la pierre et la clé"""
+    a, b = g = L.groupe(2); lancer(g, 10, 'complexe')
+    for j in g: j.js(ROUTE10)
+    ba, bb = a.js("() => JEU.N.moi"), b.js("() => JEU.N.moi"); jusque(g, "() => C10.X().BN.e === 'branche' && rc().et === 0", 60, 'FERROX dort, branché, chez les deux'); a.js("() => va(-9, 17)"); b.js("() => { va(.5, 7.4); vers(0, 1, 0); }"); jusque(g, "() => rc().et === 1", 30, 'on le voit : la partie commence')
+    # premier générateur : les cuves s'ouvrent, la meute vient dans le noir
+    couper10(g, b, 0); jusque(g, "() => C10.rates.l.filter(f => f.et !== 'dort').length === 3", 40, 'trois Ratés sortent'); jusque(g, "() => rc().rev === 1", 60, "il s'est débranché"); a.js("() => { C10.HO.rev = 1e9; C10.X().absent(); }"); verifie(rc(b)['cp'] == 1, 'pas de point de reprise')
+    b.js("() => { JEU.P.lampe = 0; va(-20.5, 7); }"); jusque(g, "() => C10.rates.sur(%d).length > 0" % bb, 160, 'la meute saute sur un joueur dans le noir'); p = [j.js("() => C10.rates.l.slice(0, 3).map(f => f.et)") for j in g]; verifie(b.js("() => JEU.P.charge") > 0, "l'invité n'est pas alourdi")
+    a.js("() => va(-19.4, 7.2)"); avancer(g, 4); n0 = a.js("i => C10.rates.sur(i).length", bb); a.js("i => { const f = C10.rates.sur(i)[0]; if (f) E_(f.vp.x, f.vp.y + .05, f.vp.z); }", bb); avancer(g, 4); verifie(any(q['e'] in ('sonne', 'mort') for q in json.loads(a.js("() => JSON.stringify(C10.rates.l.map(f => ({ e: f.et })))"))), "l'ami ne l'arrache pas"); a.js("() => va(-9, 17)")
+    jusque(g, "() => C10.rates.sur(%d).length > 0" % bb, 200, 'la meute revient'); t0 = b.js("() => J_.temps")
+    for _ in range(90):
+        if not a.js("i => C10.rates.sur(i).length", bb): break
+        b.js("() => { J_.clavier.Space = 1; }"); avancer(g, 1, 3); b.js("() => { J_.clavier.Space = 0; }"); avancer(g, 1, 3)
+    sec = b.js("() => J_.temps") - t0; verifie(sec < 12, f'se secouer prend {sec:.1f} s')
+    # la lampe les chasse, un coup les assomme, deux les tuent
+    a.js("() => { for (const f of C10.rates.l) if (f.g === 0 && f.et !== 'mort') { f.et = 'guette'; f.t = 0; f.co = 0; f.p.set(-20.5 + f.i * .5, 0, 4.6); } C10.rates.calme = 1; }"); b.js("() => { va(-20.4, 7.4); JEU.P.lampe = 1; }"); avancer(g, 6); f0 = a.js("() => C10.rates.l.findIndex(f => f.g === 0 && f.et !== 'mort')"); verifie(f0 >= 0, 'plus aucun Raté')
+    for k in range(40):
+        if k % 10 == 5: a.js("i => { const f = C10.rates.l[i]; f.et = 'guette'; f.t = 0; f.but = null; f.p.set(-20.4, 0, 5.2); }", f0); avancer(g, 2)
+        b.js("i => { const p = C10.rates.l[i].vp; vers(p.x, p.y + .3, p.z); }", f0); avancer(g, 1)
+        if a.js("i => C10.rates.l[i].et", f0) == 'fuit': break
+    verifie(a.js("i => C10.rates.l[i].et", f0) == 'fuit', 'la lampe ne le fait pas fuir'); b.js("() => { JEU.P.lampe = 0; }")
+    for _ in range(3):
+        a.js("i => { const f = C10.rates.l[i]; if (f.et !== 'mort') { f.et = 'guette'; f.t = 0; f.p.set(-20.4, 0, 6.2); } C10.rates.l.forEach((o, k) => { if (k !== i && o.g === 0 && o.et !== 'mort') { o.et = 'guette'; o.t = 0; o.p.set(-12 + k * .4, 0, 1); } }); }", f0); avancer(g, 6); b.js("i => { const p = C10.rates.l[i].vp; va(p.x, p.z + 1.1); E_(p.x, p.y + .32, p.z); }", f0); avancer(g, 8)
+    jusque(g, "() => C10.rates.l[%d].et === 'mort'" % f0, 10, 'deux coups ne le tuent pas'); a.js("() => { C10.rates.calme = 0; }")
+    # les deux autres générateurs, un chacun
+    b.js("() => va(-9, 17)"); couper10(g, a, 1); verifie(rc(b)['cp'] == 2, 'deuxième point de reprise'); couper10(g, b, 2); jusque(g, "() => rc().et === 2 && rc().cp === 3", 20, 'tout est coupé'); b.js("() => { JEU.P.lampe = 1; }"); avancer(g, 12); verifie(not b.js("() => !!JEU.P.lampe"), 'la lampe marche encore'); noir = [j.js("async () => { const n = await import('./niveau.js'); return +n.eteint(0, 0).toFixed(2); }") for j in g]
+    # l'aimant : il se charge près d'un chariot
+    a.js("() => { va(1.2, 8.2); C10.X().naitre(JEU.V(0, .8, -7)); C10.HO.fT = 0; }"); b.js("() => va(9.6, 7.4)"); jusque(g, "() => C10.X().BN.e === 'colle' && rc().col >= 0", 300, 'aucun chariot ne se colle')
+    for j, c, k in ((a, 0, .35), (b, 1, -.35)): j.js("k => { const b = C10.X().BN, f = b.f; va(b.p.x - f.x * 1.25 + f.z * k, b.p.z - f.z * 1.25 - f.x * k); }", k)
+    avancer(g, 4)
+    for j, c in ((a, 0), (b, 1)): j.js("c => tenir10(C10.prises()[c])", c)
+    for _ in range(40):
+        for j, c in ((a, 0), (b, 1)): j.js("c => { const p = C10.prises()[c]; vers(p.x, p.y, p.z); }", c)
+        avancer(g, 1)
+        if rc(a)['cab'] == 3: break
+    for j in g: j.js("() => haut('KeyE', 'e')")
+    verifie(rc(a)['cab'] == 3, f"les câbles ne s'arrachent pas : {rc(a)}"); jusque(g, "() => rc().et === 3 && C10.X().BN.e === 'meurt'", 10, 'il tombe')
+    # la pierre, la main, la clé
+    avancer(g, 26); b.js("() => { const p = C10.dyn(), f = C10.X().BN.f; va(p.x + f.x * 1.1, p.z + f.z * 1.1); }"); avancer(g, 6); b.js("() => { const p = C10.dyn(); E_(p.x, p.y, p.z); }"); jusque(g, "() => rc().et === 4 && rc().by === %d" % bb, 20, "la pierre n'est pas prise"); avancer(g, 6); verifie(b.js("() => !!JEU.P.fixe") and not a.js("() => !!JEU.P.fixe"), 'sa main ne tient pas le bon joueur')
+    jusque(g, "() => rc()?.et === 5", 160, 'il donne la clé'); verifie(not b.js("() => !!JEU.P.fixe"), "l'invité reste bloqué"); jusque(g, "() => JEU.G.ph === 'planque'", 120, 'retour à la planque'); avancer(g, 30); verifie(all(j.js("() => !!HI.infos(10)") for j in g), "le chapitre 10 n'est pas gardé chez les deux"); verifie(not any(j.js("() => VOI.estNoir()") for j in g), "l'écran reste noir à la planque")
+    for j in g: verifie(not j.erreurs, f'erreurs : {j.erreurs[:2]}')
+    return f'meute {p[0]} et {p[1]}, secoué en {sec:.1f} s, un Raté tué, noir {noir}, deux câbles arrachés ensemble, pierre et clé'
+
+
+def casque10(L):
+    """chapitre 10 au casque simulé : fusibles et levier à la main, un Raté secoué, un coup de poing, un chariot lancé, un câble arraché, la pierre"""
+    j = L.joueur(); j.casque(); j.js(OUTILS); j.js(ROUTE10); j.js("async () => { window.sim = n => pasx(Math.round(n * 2.4)); J_.phase('chasse', { jeu: 'recit', niveau: 'complexe', chap: 10, cp: 0 }); }")
+    for _ in range(160):
+        j.js("() => pasx(4)"); j.page.wait_for_timeout(250)
+        if j.js("() => JEU.G.ch?.e === 'jeu' && !!rc()"): break
+    else: raise AssertionError('le chapitre ne commence pas au casque')
+    j.js("""() => { JEU.G.diff = 0; rc().et = 1; pasx(20); window.pose8 = (x, z, a, y) => { X.yaw = 0; X.t = [0, 1.25, 0]; JEU.teleporter(x, z, a, y); JEU.P.vel.set(0, 0, 0); X.g = [0, 0]; X.d = [0, 0]; X.m = [[-.25, 1.0, -.3], [.25, 1.0, -.3]]; pasx(3); };
+      window.serre8 = (h, p, n = 6) => { for (let i = 0; i < 6; i++) { mainA(h, p); pasx(1); } X.g[h] = 1; for (let i = 0; i < n; i++) { mainA(h, p); pasx(1); } }; window.lache8 = h => { X.g[h] = 0; pasx(3); }; window.dos9 = n => Math.atan2(n.x, n.z); }""")
+    # les fusibles et le levier
+    r = j.js("""() => { const g = C10.CC.gen[0], V = JEU.V; pose8(g.pf[1].x + g.n.x * .55 - g.n.z * .0, g.pf[1].z + g.n.z * .55, dos9(g.n), 1.25); pasx(8); for (let k = 0; k < 3; k++) { serre8(1, g.pf[k].clone().addScaledVector(g.n, .03), 4); lache8(1); pasx(8); } const f = rc().fu[0], p = g.pl.clone().addScaledVector(g.n, .03); serre8(1, p, 5); let n = 0; for (; n < 260 && !(rc().gen & 1); n++) { p.y -= .0045; mainA(1, p); pasx(1); } lache8(1); return [f, rc().gen, +(n / 72).toFixed(1)]; }"""); verifie(r[0] == 7 and r[1] == 1, f'générateur au casque : {r}')
+    # un Raté s'accroche, on secoue les bras
+    j.js("() => { C10.HO.rev = 1e9; C10.X().absent(); pose8(-20.5, 7, 0, 1.25); JEU.P.lampe = 0; }"); pris = 0
+    for _ in range(200):
+        if j.js("() => { pasx(10); return C10.rates.sur(0).length; }"): pris = 1; break
+    verifie(pris, 'la meute ne vient pas au casque'); q = j.js("() => { C10.rates.calme = 1; let n = 0; for (; n < 900 && C10.rates.sur(0).length; n++) { X.m[0][1] = 1 + .22 * Math.sin(n * .5); X.m[1][1] = 1 - .22 * Math.sin(n * .5); pasx(1); } return n / 72; }"); verifie(q < 9, f'se secouer prend {q:.1f} s')
+    # un coup de poing
+    c = j.js("""() => { const f = C10.rates.l.find(f => f.g === 0 && f.et !== 'mort'); f.et = 'guette'; f.t = 0; f.co = 0; f.but = null; const p = JEU.P.tete.p; f.p.set(p.x, 0, p.z - .62); f.vp.copy(f.p); pasx(6); const V = JEU.V, a = V(p.x + .15, .95, p.z - .15); for (let i = 0; i < 8; i++) { mainA(1, a); pasx(1); } let n = 0; for (; n < 40 && !['sonne', 'mort'].includes(f.et); n++) { a.z -= .045; a.y -= .035; if (n > 14) { a.set(p.x + .15, .95, p.z - .15); } mainA(1, a); pasx(1); f.p.set(p.x, 0, p.z - .62); } pasx(4); return f.et; }"""); verifie(c in ('sonne', 'mort'), f'le coup de poing ne touche pas : {c}')
+    # un chariot, saisi puis lancé
+    k = j.js("""() => { const r = rc(); r.gen = 7; r.et = 2; r.cp = 3; r.rev = 1; C10.HO.fT = 1e9; const c = C10.CC.ch[2], V = JEU.V; pose8(c.vp.x, c.vp.z + .75, 0, 1.25); pasx(8); const p = c.vp.clone().setY(.95), d0 = c.p.clone(); serre8(1, p, 6); const tenu = !!C10.FA.ch; for (let i = 0; i < 30; i++) { p.z -= .035; mainA(1, p); pasx(1); } X.g[1] = 0; pasx(2); const v = C10.HO.ch[2].v.length(); pasx(90); return [tenu, +v.toFixed(1), +C10.HO.ch[2].p.distanceTo(d0).toFixed(1)]; }"""); verifie(k[0] and k[2] > 1.2, f'le chariot ne se pousse pas au casque : {k}')
+    # collé : on arrache un câble en tirant
+    j.js("() => { C10.X().naitre(JEU.V(0, .8, 0)); C10.HO.fT = 1e9; CB.B.et = 'tend'; CB.B.t = 0; pasx(4); C10.coller(3); pasx(30); const b = CB.B, f = b.f; const p = C10.prises()[0]; pose8(p.x - f.x * .55, p.z - f.z * .55, Math.atan2(-f.x, -f.z), 1.25); pasx(6); }")
+    x = j.js("""() => { const p = C10.prises()[0].clone(), f = CB.B.f.clone(); serre8(1, p, 6); const tenu = !!C10.FA.cab; let n = 0; const q = p.clone(); for (; n < 400 && !(rc().cab & 1); n++) { q.copy(C10.prises()[0]).addScaledVector(f, -Math.min(.42, n * .012)); mainA(1, q); pasx(1); } lache8(1); return [tenu, rc().cab, +(n / 72).toFixed(1)]; }"""); verifie(x[0] and x[1] & 1, f'le câble ne s\'arrache pas au casque : {x}')
+    # la pierre
+    j.js("() => { const r = rc(); r.cab = 3; r.et = 3; C10.HO.mT = 0; r.col = -1; CB.B.et = 'meurt'; CB.B.t = 0; pasx(250); }"); y = j.js("() => { const f = CB.B.f, p = C10.dyn(); pose8(p.x + f.x * .62, p.z + f.z * .62, Math.atan2(f.x, f.z), 1.15); pasx(6); serre8(1, C10.dyn(), 6); lache8(1); pasx(20); return [rc().et, !!JEU.P.fixe, C10.dyn().toArray().map(v => +v.toFixed(2))]; }"); verifie(y[0] == 4, f'la pierre ne se prend pas au casque : {y}')
+    verifie(not j.erreurs, f'erreurs : {j.erreurs[:2]}'); return f'levier baissé en {r[2]} s, secoué en {q:.1f} s, un coup : {c}, chariot lancé à {k[1]} m/s sur {k[2]} m, câble en {x[2]} s, pierre à {y[2]}'

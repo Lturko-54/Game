@@ -2,6 +2,65 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.2 : histoire, chapitre 10, « La main de Keller » (25 décembre 2026)
+
+### Pourquoi
+
+Suite de l'histoire principale (chapitres 8 à 12, un par un).
+
+### Ce qui change
+
+- **Chapitre 10, dans le grand laboratoire, contre FERROX.** Il dort debout au milieu de la grande salle, branché au plafond. Trois générateurs, un par aile : on arrache trois fusibles, puis on baisse le levier. Chaque coupure éteint une aile entière.
+- **LES RATÉS.** L'ancienne équipe de Morvan, recousue en petites bêtes à quatre pattes. Les coupures ouvrent leurs cuves. Ils chassent en meute dans les ailes éteintes, tournent autour de leur proie, sautent dessus et ralentissent celui qu'ils tiennent. Ta lampe les fait fuir, la lampe d'un ami te libère, on se secoue, on les frappe ou on leur lance un objet. Trop de temps sous la meute coûte une vie.
+- **Le combat dans le noir.** Après la troisième coupure, les lampes meurent aussi : seule la dynamo de FERROX éclaire. Quand il se charge, le métal s'envole vers lui. Un chariot poussé près de lui se colle à son torse et le bloque : c'est le moment d'arracher un des deux câbles de son dos. Deux fois.
+- **La fin.** À genoux, il laisse prendre la pierre bleue. Puis sa main de fer se referme, et c'est la voix de Keller qui sort. Il donne la clé de son bureau.
+- **Des chariots qui roulent** : on les saisit, on les pousse, on les lance. Tout le monde les voit au même endroit.
+- **Trois secrets**, quatre succès, trois points de reprise, et de nouvelles répliques pour Léa, Morvan, FERROX et Keller.
+- **Corrigé** : les dictaphones des secrets flottaient à quelques centimètres du sol dans les chapitres 8 et 9. Ils sont posés.
+- **Corrigé** : dans les chapitres 8, 9 et 10, un feu, une alarme ou une pierre éclairait les murs mais pas les personnages. Ils reçoivent maintenant la même lumière.
+
+### Fichiers
+
+- Nouveaux : `chap10.js`, `rates.js`, `mod/rate*`, `voix/monstres/lea10*`.
+- Modifiés : `recit.js`, `histoire.js`, `succes.js`, `chasse.js`, `betes.js`, `chabot.js`, `monstres.js` (quatre poses), `cuves.js`, `decor.js`, `niveau.js` (trois zones noires au lieu d'une, lumière des personnages), `radio.js`, `son.js`, `jeu.js` (ralentir un joueur chargé), `voix/monstres/recousu*`, `index.html`, `tests/histoire.py`, `tests/essais.py`.
+- `PROTO` passe à 102 : tous les joueurs d'un groupe doivent recharger la page.
+
+### Ce qui n'a pas changé
+
+Chapitres 1 à 9 (sauf les deux corrections ci-dessus), chasses, survie, sandbox, salle de vote. Le grand laboratoire est rendu tel quel en quittant le chapitre : cuves, lumières et chemins.
+
+### Risques
+
+- **Le noir.** Le combat final se joue avec très peu de lumière. Sur l'écran d'un Quest, le réglage exact est à vérifier.
+- Dix Ratés, FERROX et quatre joueurs : au plus 111 appels de dessin et 489 000 triangles. C'est la scène la plus lourde de l'histoire.
+- Le chapitre ajoute 150 Ko de modèle, 560 Ko d'images et environ 800 Ko de voix, chargés seulement à son lancement.
+
+### Vérifié ici
+
+Navigateur sans carte graphique et casque simulé. Rien n'a été essayé sur un vrai Quest, et ces mesures ne disent pas sa vitesse réelle.
+
+- Deux nouveaux essais. `chap10` : le chapitre entier à deux, fusibles et levier faits par l'invité, meute vue pareil des deux côtés, un Raté accroché puis arraché par l'ami, secoué, chassé à la lampe et tué en deux coups, chariot collé, deux câbles arrachés ensemble, pierre et clé, chapitre gardé chez les deux. `casque10` : arracher les fusibles à la main, baisser le levier, secouer un Raté, frapper, lancer un chariot, tirer un câble, prendre la pierre.
+- À quatre : meute, mort sous la meute, chariot tenu par le quatrième joueur et vu au même endroit par tous.
+- Seul : trois morts et reprise aux trois points, avec les bonnes ailes éteintes et les Ratés déjà dehors ; les trois secrets ; le combat final jusqu'à la planque.
+- Tous les anciens essais du dépôt, et l'histoire, la chasse, la survie et le mode chez soi avec l'ancienne série.
+
+### À essayer sur un vrai Quest
+
+1. Enlever les trois fusibles à la main puis baisser le levier : est-ce que tout s'attrape du premier coup ?
+2. Se faire sauter dessus par un Raté et se secouer. Puis laisser un ami l'éclairer.
+3. Pousser un chariot et le lâcher en marchant.
+4. Le combat dans le noir : voit-on assez où sont les chariots ?
+5. Passer derrière FERROX et tirer un câble.
+
+### Défauts connus
+
+- Les chariots traversent les Ratés au lieu de les bousculer.
+- Au clavier, la clé de Keller paraît grande parce qu'elle est tenue près des yeux.
+
+### Revenir en arrière
+
+Remettre le dossier `canopee/` de la version 10.1 (commit `8a78d2c`), puis lancer `outils/preparer.py` avec un nouveau numéro. Les sauvegardes restent lisibles.
+
 ## 10.1 : histoire, chapitre 9, « L'homme sans peau » (25 décembre 2026)
 
 ### Pourquoi

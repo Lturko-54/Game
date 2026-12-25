@@ -285,7 +285,7 @@ export const BITM = [1, 2, 4, 16, 32], brasP = () => (P.perdu & 1) + (P.perdu >>
 export const actif = k => (P.pot?.[k] || 0) > temps;
 /* contagion : le tout dernier survivant court un peu plus vite */
 export const dernier = () => enChasse() && G.ch.jeu === 'contagion' && G.ch.e === 'jeu' && !estMonstre(N.moi) && nb() > 2 && nb() - G.ch.m.length === 1;
-export const forme = () => (actif('vif') ? 1.3 : 1) * (dernier() ? 1.16 : 1) * (P.chocT > temps ? .42 : 1) * (P.lentT > temps ? .62 : 1) * (estMonstre(N.moi) ? 1 : [1, .64, .4][brasP()] * [1, .84, .7][jambesP()] * (corpsEnMain() ? .88 : 1));
+export const forme = () => (actif('vif') ? 1.3 : 1) * (dernier() ? 1.16 : 1) * (P.chocT > temps ? .42 : 1) * (P.lentT > temps ? .62 : 1) * (P.charge ? [1, .72, .54, .40][Math.min(3, P.charge)] : 1) * (estMonstre(N.moi) ? 1 : [1, .64, .4][brasP()] * [1, .84, .7][jambesP()] * (corpsEnMain() ? .88 : 1));
 /** hauteur des yeux d'un singe : pas de jambes, le corps est porté par les bras */
 /** la voix des autres : elle baisse avec la distance, les murs l'étouffent, les lieux lui donnent de l'écho */
 const PORTEE = { planque: 17, couloirs: 19, ecole: 23, complexe: 23, labo: 21, arene: 27, jungle: 32 }, ECHO = { planque: .12, couloirs: .34, ecole: .6, complexe: .55, labo: .5, arene: .05, jungle: .06 };

@@ -14,6 +14,8 @@ export function poserCuves(G, l, temps, k) {
 /** la cuve i se vide ; tout se remet en place à la partie suivante */
 let CUV = null; const NUL = new T.Matrix4().makeScale(0, 0, 0);
 export function briserCuve(i) { if (!CUV?.v[i]) return; for (const q of [CUV.m, CUV.o]) { q.setMatrixAt(CUV.n[i], NUL); q.instanceMatrix.needsUpdate = true; } }
+/** les silhouettes qui flottent : cachées quand l'histoire y met les vrais Ratés */
+export function sujets(v) { if (CUV) CUV.o.visible = !!v; }
 export function remettreCuves() { if (!CUV) return; CUV.M.forEach((l, i) => [CUV.m, CUV.o].forEach((q, k) => { q.setMatrixAt(i, l[k]); q.instanceMatrix.needsUpdate = true; })); }
 /** baies de serveurs : petits voyants qui clignotent */
 export function poserVoyants(G, l, temps) { const n = l.length * 22, m = new T.InstancedMesh(new T.PlaneGeometry(.018, .011).rotateY(Math.PI / 2), new T.ShaderMaterial({ uniforms: { uTe: temps }, vertexShader: 'uniform float uTe;varying vec3 c;float h(float n){return fract(sin(n)*43758.5);}void main(){float s=float(gl_InstanceID),k=h(s*1.7);float a=step(.35,fract(uTe*(.4+2.5*h(s*3.1))+k));c=(k<.6?vec3(.1,1.,.35):k<.85?vec3(1.,.55,.08):vec3(1.,.08,.05))*(.12+1.6*a);gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 c;void main(){gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' }), n), M = new T.Matrix4(); let i = 0; for (const [x, y, z] of l) for (let k = 0; k < 22; k++) m.setMatrixAt(i++, M.makeTranslation(x + .012, y + .18 + (k % 11) * .17, z + (k < 11 ? -.22 : .18) + .03 * ((k * 7) % 5))); m.frustumCulled = false; m.matrixAutoUpdate = false; G.add(m); }

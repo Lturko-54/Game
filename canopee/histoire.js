@@ -1,9 +1,9 @@
 // Hard Monkey — progression de l'histoire : chapitres finis, point de reprise, code à noter ; tout reste dans l'appareil, et chacun garde la sienne
 import { bitsSucces, rendreSucces } from './succes.js';
 /** [phase, titre] ; acte 1 : 1 à 6 ; acte 2 : 7 à 12, ajoutés un par un */
-export const CHAP = [null, ['salon1', 'Chez toi'], ['labo', 'Le laboratoire'], ['j1', 'La canopée'], ['j2', 'Le temple'], ['siege', 'Le siège'], ['boss', 'Morvan'], ['chute', 'Numéro quatre'], ['c8', 'La surveillante'], ['c9', 'L\'homme sans peau']], ACTE1 = 6, NC = CHAP.length - 1;
+export const CHAP = [null, ['salon1', 'Chez toi'], ['labo', 'Le laboratoire'], ['j1', 'La canopée'], ['j2', 'Le temple'], ['siege', 'Le siège'], ['boss', 'Morvan'], ['chute', 'Numéro quatre'], ['c8', 'La surveillante'], ['c9', 'L\'homme sans peau'], ['c10', 'La main de Keller']], ACTE1 = 6, NC = CHAP.length - 1;
 /** les chapitres écrits mais pas encore construits : on montre leur carte, sans pouvoir y entrer */
-export const SUITE = { 10: 'La main de Keller', 11: 'Chez toi', 12: 'L\'autre côté' }, titreDe = n => CHAP[n]?.[1] || SUITE[n] || '';
+export const SUITE = { 11: 'Chez toi', 12: 'L\'autre côté' }, titreDe = n => CHAP[n]?.[1] || SUITE[n] || '';
 const CLE = 'hm-histoire'; let S = { f: {}, i: {}, r: null, h: { m: 0, vm: 0, vs: 0, el: 0 } };
 try { const o = JSON.parse(localStorage.getItem(CLE) || '{}'); S = { ...S, ...o, h: { ...S.h, ...o.h } }; } catch (e) { }
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { } };
@@ -20,7 +20,7 @@ export function terminer(n, d, t) { if (n < 1 || n > NC) return false; const a =
 export function commencer(n, inv) { if (n < 1 || n > NC) return; if (inv) S.i[n] = inv; if (n === prochainDe(bits())) S.r = { c: n, s: inv || S.r?.c === n && S.r.s || null }; garder(); }
 /** avancée au milieu du chapitre en cours : pièces de radio, portes du laboratoire… */
 export function pointer(n, o) { if (S.r?.c !== n) return; Object.assign(S.r, o); garder(); }
-const DEF = { 2: [250, []], 3: [600, ['pied', 'pompe']], 4: [900, ['pompe', 'hache', 'grenade']], 5: [1300, ['pompe', 'hache', 'grenade', 'carabine']], 6: [1700, ['pompe', 'katana', 'grenade', 'carabine']], 7: [2100, ['pompe', 'katana', 'grenade', 'carabine']], 8: [2400, ['pompe', 'katana', 'grenade', 'carabine']], 9: [2700, ['pompe', 'katana', 'grenade', 'carabine']] };
+const DEF = { 2: [250, []], 3: [600, ['pied', 'pompe']], 4: [900, ['pompe', 'hache', 'grenade']], 5: [1300, ['pompe', 'hache', 'grenade', 'carabine']], 6: [1700, ['pompe', 'katana', 'grenade', 'carabine']], 7: [2100, ['pompe', 'katana', 'grenade', 'carabine']], 8: [2400, ['pompe', 'katana', 'grenade', 'carabine']], 9: [2700, ['pompe', 'katana', 'grenade', 'carabine']], 10: [3000, ['pompe', 'katana', 'grenade', 'carabine']] };
 /** de quoi repartir au chapitre n : ce que tu avais, sinon un équipement correct */
 export function reprise(n) { const r = S.r?.c === n ? S.r : null, d = DEF[n]; return { s: r?.s || S.i[n] || (d ? { p: d[0], s: ['machette', 'pistolet', ...d[1]] } : null), lab: r?.lab, pi: r?.pi, cp: r?.cp }; }
 /** secrets d'un chapitre : trois à trouver, gardés pour toujours ; rend combien on en a */

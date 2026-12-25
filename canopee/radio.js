@@ -1,7 +1,7 @@
 // Hard Monkey — Léa à la radio, et ce que partagent les chapitres 8 à 12 : file de répliques, variantes, secrets, craie sur les tableaux
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
-import { TEX } from './monde.js';
+import { TEX, appui } from './monde.js';
 import { objet, monter } from './charge.js';
 import { dictaphone } from './objets7.js';
 import { nettoyer } from './cerveau.js';
@@ -40,7 +40,7 @@ export class Secrets {
   /** l'hôte note, puis chacun reçoit */
   noter(m, de, r, etat) { if (N.hote && !(r.sec >> m.i & 1)) { r.sec |= 1 << m.i; etat(); emettre({ k: 'rsec2', i: m.i, a: de }); } }
   trouver(m) { const p = this.pl[m.i]; Son.jouer('gagne', null); if (m.i < 2) { const k = this.ba[m.i][0]; this.b.dire(k, p); const d = this.b.l?.[k]?.[3] || 8; this.fin = temps + d; if (p.distanceTo(P.tete.p) < 14) message(`« ${this.b.texte(k)} »`, d); } const n = secretTrouve(this.n, m.i); if (n === 3) evt('or' + this.n); setTimeout(() => message(`Secret ${n}/3 : ${m.i < 2 ? this.ba[m.i][1] : 'Banane d\'or'}`, 3.5), m.i < 2 ? (this.fin - temps) * 1000 + 300 : 200); }
-  maj(pris) { this.d?.forEach((d, i) => { d.visible = !(pris >> i & 1) || temps < this.fin; d.voyant.material.opacity = Math.sin(temps * 4 + i) > .2 ? 1 : .12; }); if (this.or) { this.or.visible = !(pris >> 2 & 1); this.or.rotation.y = temps * .9; this.or.position.y = this.pl[2].y + .04 * Math.sin(temps * 2); } }
+  maj(pris) { this.d?.forEach((d, i) => { if (!d.pose) { /* posé sur ce qu'il y a dessous, jamais en l'air */ d.pose = 1; const p = d.position, y = appui(p.x, p.y + .15, p.z); if (y > p.y - .3 && y < p.y) p.y = y + .024; } d.visible = !(pris >> i & 1) || temps < this.fin; d.voyant.material.opacity = Math.sin(temps * 4 + i) > .2 ? 1 : .12; }); if (this.or) { this.or.visible = !(pris >> 2 & 1); this.or.rotation.y = temps * .9; this.or.position.y = this.pl[2].y + .04 * Math.sin(temps * 2); } }
 }
 /* ---------- la craie : des chiffres tracés à la main ---------- */
 const TR = { 0: [[[.5, .04], [.16, .16], [.08, .5], [.2, .88], [.52, .97], [.84, .82], [.92, .46], [.8, .12], [.46, .04]]], 1: [[[.24, .26], [.56, .03], [.55, .5], [.56, .97]]], 2: [[[.12, .24], [.32, .04], [.66, .04], [.84, .24], [.74, .46], [.38, .72], [.1, .95], [.5, .92], [.9, .95]]], 3: [[[.14, .1], [.5, .02], [.8, .16], [.74, .4], [.4, .48], [.8, .56], [.88, .8], [.56, .97], [.1, .9]]], 4: [[[.62, .02], [.34, .34], [.08, .66], [.92, .64]], [[.66, .4], [.66, .98]]], 5: [[[.84, .04], [.26, .06], [.2, .44], [.56, .38], [.86, .56], [.82, .84], [.5, .98], [.12, .9]]], 6: [[[.78, .06], [.38, .2], [.14, .56], [.18, .88], [.5, .98], [.82, .84], [.8, .58], [.5, .48], [.18, .64]]], 7: [[[.1, .06], [.52, .08], [.9, .04], [.6, .5], [.4, .98]], [[.32, .5], [.76, .48]]], 8: [[[.5, .46], [.2, .28], [.32, .04], [.68, .04], [.8, .26], [.5, .46], [.14, .7], [.24, .95], [.72, .97], [.88, .7], [.5, .46]]], 9: [[[.82, .36], [.56, .54], [.22, .42], [.2, .14], [.54, .03], [.82, .16], [.8, .56], [.6, .98]]] };

@@ -1,7 +1,7 @@
 // Hard Monkey — décor vivant de l'histoire : une matière éclairée comme les cartes (lumière mesurée sur place, lampes de poche, feux), des écritures, et les portes de la carte qui bougent
 import * as T from './lib/three.module.js';
 import { mergeGeometries } from './lib/BufferGeometryUtils.js';
-import { LUM, FEUX, NIVEAUX } from './niveau.js';
+import { LUM, FEUX, NIVEAUX, VIVANTS } from './niveau.js';
 import { tex } from './charge.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 /** le bout de programme commun : couleur, relief, brillant, lumière du lieu, torches et feux */
@@ -16,6 +16,9 @@ precision highp sampler2D;uniform highp sampler2D uOs;uniform float uE;attribute
 #ifdef SOUPLE
 attribute float aW,aA;varying vec4 vP;varying float vA;
 #endif
+#ifdef DEUX
+attribute float aW,aA;
+#endif
 vec4 lu(int x){return texelFetch(uOs,ivec2(x,int(aId)),0);}
 #endif
 void main(){u=uv;vL=uL;vec4 p=vec4(position.xyz,1.);vec3 no=normal;
@@ -23,6 +26,9 @@ void main(){u=uv;vL=uL;vec4 p=vec4(position.xyz,1.);vec3 no=normal;
 int k=int(osv*32.767+.5)*3;vec4 a=lu(k),b=lu(k+1),c=lu(k+2);
 #ifdef SOUPLE
 int o=k==51?0:max(k-3,0);a=mix(lu(o),a,aW);b=mix(lu(o+1),b,aW);c=mix(lu(o+2),c,aW);vP=lu(55);vA=aA;
+#endif
+#ifdef DEUX
+int o=int(aA*17.+.5)*3;a=mix(lu(o),a,aW);b=mix(lu(o+1),b,aW);c=mix(lu(o+2),c,aW);
 #endif
 p=vec4(position*uE,1.);p=vec4(dot(a,p),dot(b,p),dot(c,p),1.);no=vec3(dot(a.xyz,no),dot(b.xyz,no),dot(c.xyz,no));vL=lu(54).rgb;
 #endif
@@ -58,7 +64,7 @@ op=te.a;if(op<.02)discard;
 op=vA;if(op<.01)discard;
 #endif
 #ifdef ORM
-vec3 om=texture2D(orm,u).rgb;ru=om.r;ao=.35+.65*om.g;lx=om.b;
+vec3 om=texture2D(orm,u).rgb;ru=om.r;ao=.35+.65*om.g;lx=smoothstep(.28,.85,om.b);
 #endif
 vec3 N=normalize(n);
 #ifdef DOUBLE
@@ -90,7 +96,7 @@ gl_FragColor=vec4((al*D_*(1.-.75*mr.x)+S*(1.+pow(1.-nv,5.)*4.*(1.-ru))*mix(1.,2.
 const UN = { value: 1 };
 /** o : map, nor, orm (rugosité, ombre, lueur), coul, met, rug, f (relief), lueur, decoupe, fondu, double, lumi (une lumière par exemplaire), os ; niv : la carte dont la lumière vacille avec nous */
 export function matDecor(o = {}) {
-  const D = {}; if (o.map) D.IMAGE = 1; if (o.nor) D.RELIEF = 1; if (o.orm) D.ORM = 1; if (o.decoupe) D.DECOUPE = 1; if (o.fondu) D.FONDU = 1; if (o.double) D.DOUBLE = 1; if (o.lumi) D.LUMI = 1; if (o.os) D.OS = 1; if (o.souple) D.SOUPLE = 1; if (o.bord) D.BORD = 1;
+  const D = {}; if (o.map) D.IMAGE = 1; if (o.nor) D.RELIEF = 1; if (o.orm) D.ORM = 1; if (o.decoupe) D.DECOUPE = 1; if (o.fondu) D.FONDU = 1; if (o.double) D.DOUBLE = 1; if (o.lumi) D.LUMI = 1; if (o.os) D.OS = 1; if (o.souple) D.SOUPLE = 1; if (o.bord) D.BORD = 1; if (o.deux) D.DEUX = 1;
   return new T.ShaderMaterial({ fog: true, defines: D, side: o.double ? T.DoubleSide : T.FrontSide, transparent: !!(o.fondu || o.bord), depthWrite: !o.fondu, ...(o.fondu || o.devant ? { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } : {}), uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), map: { value: o.map || null }, nor: { value: o.nor || null }, orm: { value: o.orm || null }, co: { value: new T.Color(o.coul || '#fff') }, lu: { value: new T.Color(o.lueur || 0) }, mr: { value: new T.Vector4(o.met || 0, o.rug ?? .7, o.f ?? 1, o.mur || 0) }, uL: { value: new T.Color(.2, .2, .2) }, uK: NIVEAUX[o.niv]?.k || UN, uTp: LUM.uTp, uTd: LUM.uTd, uFp: FEUX.p, uFc: FEUX.c, ...(o.os ? { uOs: { value: o.os }, uE: { value: o.ech } } : {}) }, vertexShader: o.os ? VERT.replace('varying vec3 w,n,vL;', 'attribute float osv;varying vec3 w,n,vL;') : VERT, fragmentShader: FRAG });
 }
 /** chaque objet garde sa lumière ; la matière peut servir à plusieurs */
@@ -116,7 +122,7 @@ export function exemplaires(niv, nom) {
   /* une porte qui bouge ne doit pas disparaître avec sa vieille boîte englobante */ ms.forEach(m => { m.geometry.boundingSphere && (m.geometry.boundingSphere.radius += 1.2); }); return l;
 }
 /** la carte reçoit les trois feux qui changent en cours de partie (pierre, alarme, étincelle) */
-export function vivant(niv) { NIVEAUX[niv].groupe.traverse(o => { for (const m of o.material ? Array.isArray(o.material) ? o.material : [o.material] : []) if (m.isShaderMaterial && m.uniforms?.uTp && !m.defines?.FEUX) { m.defines = { ...m.defines, FEUX: 1 }; m.uniforms.uFp = FEUX.p; m.uniforms.uFc = FEUX.c; m.needsUpdate = true; } }); }
+export function vivant(niv) { VIVANTS.add(niv); NIVEAUX[niv].groupe.traverse(o => { for (const m of o.material ? Array.isArray(o.material) ? o.material : [o.material] : []) if (m.isShaderMaterial && m.uniforms?.uTp && !m.defines?.FEUX) { m.defines = { ...m.defines, FEUX: 1 }; m.uniforms.uFp = FEUX.p; m.uniforms.uFc = FEUX.c; m.needsUpdate = true; } }); }
 /** règle le feu i ; portée 0 : éteint */
 export function feu(i, p, portee, r = 0, g = 0, b = 0) { const q = FEUX.p.value[i]; if (!portee) { q.set(0, -99, 0, .01); FEUX.c.value[i].setRGB(0, 0, 0); return; } q.set(p.x, p.y, p.z, portee); FEUX.c.value[i].setRGB(r, g, b); }
 /** un même objet posé n fois et dessiné d'un seul coup : chaque exemplaire garde sa place et la lumière de son endroit. La matière est faite avec lumi */
