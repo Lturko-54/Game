@@ -14,10 +14,12 @@ export async function objet(nom) {
 }
 export function matiere(p, o = {}) { return new T.MeshStandardMaterial({ map: p.d, normalMap: p.n, roughnessMap: p.r, metalnessMap: p.met ? p.r : null, metalness: p.met ? 1 : 0, roughness: 1, alphaTest: p.a ? .5 : 0, ...o }); }
 export function monter(parts, tr) { const g = new T.Group(); for (const p of parts) { const q = p.geo.clone(); if (tr) q.applyMatrix4(tr); const m = new T.Mesh(q, p.mat ||= matiere(p)); g.add(m); } return g; }
+/** mêmes sommets, moins de triangles : l'ombre au sol, la peau et l'intérieur vus de loin (fait par outils/alleger.mjs) */
+let leg = null; export const leger = () => leg ||= Promise.all([lire('leger.json'), bin('leger.bin')]).then(([m, b]) => k => m[k] ? new T.BufferAttribute(new Uint16Array(b, m[k][0], m[k][1]), 1) : null).catch(e => { console.warn('versions légères', e); return () => null; });
 export async function peau(nom) {
-  const m = (await lire('zombis.json'))[nom], [b, t] = await Promise.all([bin(nom + '.bin'), tex(nom + '.webp')]), e = m.ent, g = new T.InstancedBufferGeometry(), A = (n, C, k, no) => g.setAttribute(n, new T.BufferAttribute(vue(b, e[n[0] === 'p' ? 'p' : n[1]], C), k, no));
+  const m = (await lire('zombis.json'))[nom], [b, t, lg] = await Promise.all([bin(nom + '.bin'), tex(nom + '.webp'), leger()]), e = m.ent, g = new T.InstancedBufferGeometry(), A = (n, C, k, no) => g.setAttribute(n, new T.BufferAttribute(vue(b, e[n[0] === 'p' ? 'p' : n[1]], C), k, no));
   g.setAttribute('position', new T.BufferAttribute(vue(b, e.p, Float32Array), 3)); g.setAttribute('normal', new T.BufferAttribute(vue(b, e.n, Int8Array), 3, true)); g.setAttribute('uv', new T.BufferAttribute(vue(b, e.u, Uint16Array), 2, true)); g.setAttribute('aCol', new T.BufferAttribute(vue(b, e.c, Uint8Array), 3, true)); g.setAttribute('aOs', new T.BufferAttribute(vue(b, e.j, Uint8Array), 2)); g.setAttribute('aPo', new T.BufferAttribute(vue(b, e.w, Uint8Array), 1, true)); if (e.q) g.setAttribute('aPoing', new T.BufferAttribute(vue(b, e.q, Float32Array), 3)); if (e.r) { g.setAttribute('aMi', new T.BufferAttribute(vue(b, e.r, Float32Array), 3)); g.setAttribute('aNp', new T.BufferAttribute(vue(b, e.t, Int8Array), 3, true)); } g.setIndex(new T.BufferAttribute(vue(b, e.i, Uint16Array), 1));
-  if (e.k) g.zone = vue(b, e.k, Uint8Array); const C = m.cadres.map(a => new T.Matrix4().fromArray(a)); return { g, t, C, inv: C.map(c => c.clone().invert()), long: m.long, poignet: m.poignet, yeux: m.yeux, coupes: m.coupes, tri: e.i[1] / 3 };
+  if (e.k) g.zone = vue(b, e.k, Uint8Array); const C = m.cadres.map(a => new T.Matrix4().fromArray(a)); return { g, t, C, inv: C.map(c => c.clone().invert()), long: m.long, poignet: m.poignet, yeux: m.yeux, coupes: m.coupes, tri: e.i[1] / 3, loin: lg(nom + '_l'), ombre: lg(nom + '_o') };
 }
 
 /** données de l'intérieur du corps (anatomie BodyParts3D) */

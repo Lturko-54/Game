@@ -1,7 +1,7 @@
 // Hard Monkey — le corps d'un joueur mort : un pantin mou qui reste au sol jusqu'à la fin de la partie. On le prend, on le traîne, on le lance, on le démembre, et c'est le même chez tout le monde
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
-import { appui, contact, lieu, normale, rayon, LEGER, ETANG, RIV } from './monde.js';
+import { appui, contact, lieu, normale, rayon, LEGER, ETANG, RIV, lieuDe } from './monde.js';
 import { Singe, VARIANTES, DECS, morceauDetache, planBras } from './persos.js';
 import { N, diffuser, hote } from './reseau.js';
 import { gicler, goutter, jet, morceaux, organe, boyau, poserTache } from './sang.js';
@@ -9,7 +9,7 @@ import { visiere } from './zombis.js';
 import { evt } from './succes.js';
 import { bruit } from './chasse.js';
 import { ecarter, traction } from './tension.js';
-import { P, H, OPT, OBJ, autres, temps, meubles, message, vibrer, emettre, presents, Rendu, lacher, prendre, moi, mainVue, retirer, eclabousse } from './jeu.js';
+import { P, H, OPT, OBJ, autres, temps, meubles, message, vibrer, emettre, memeLieu, presents, Rendu, lacher, prendre, moi, mainVue, retirer, eclabousse } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 100) / 100, rm = x => Math.round(x * 1000) / 1000, xr = () => Rendu.xr.isPresenting;
 /* points : 0 bas du tronc, 1 et 2 épaules, 3 ventre, 4 dos, 5 cou, 6 tête, puis coude, poignet, main : 7 8 9 à gauche, 10 11 12 à droite */
 const NP = 13, PAS = 1 / 72, EX = 1.05, LOC = [[0, -.09, .062], [.189, .375, .047], [-.189, .375, .047], [0, .2, .09], [0, .25, .02], [0, .521, .035]].map(v => v.map(x => x * EX)), TETE = [0, .1, .025];
@@ -25,7 +25,7 @@ const sol = (x, y, z) => lieu.v === 'salon' ? 0 : appui(x, y, z), partage = z =>
 const ordre = (c, os, o) => tous({ k: 'qco', i: c.id, os, n: 'c' + c.id + '_' + os, w: [rd(al(-6, 6)), rd(al(-4, 4)), rd(al(-6, 6))], t: rd(Math.random()), ...o, l: o.l || placeDe(c, os) }, c.zone);
 const tous = (m, z) => partage(z) ? emettre(m) : msgCorps(m, N.moi), auChef = (m, z) => partage(z) || N.hote ? hote(m) : msgCorps(m, N.moi);
 /** présent au même endroit que ce corps, et pas en train de regarder les autres */
-const la = (id, z) => id === N.moi ? P.zone === z && !P.vue : (a => !!a && !a.absent && a.zone === z)(autres.get(id));
+const la = (id, z) => id === N.moi ? lieuDe(P.zone) === lieuDe(z) && !P.vue : (a => !!a && !a.absent && lieuDe(a.zone) === lieuDe(z))(autres.get(id));
 /** celui dont le calcul fait foi : le dernier qui l'a touché, sinon le premier joueur présent */
 const maitre = c => la(c.m, c.zone) ? c.m : Math.min(...[N.moi, ...presents().map(a => a.id)].filter(i => la(i, c.zone)));
 const manque = (c, os) => os === 7 ? c.vide : os < 2 ? c.perdu & (BIT[os] | BIT[os + 3]) : c.perdu & BIT[os];
@@ -84,29 +84,29 @@ export function laisserCorps(o = {}) {
 }
 const bon = m => Number.isInteger(m.i) && Array.isArray(m.d) && m.d.length === NP * 3 && m.d.every(Number.isFinite) && (!m.h || m.h.length === 8 && m.h.every(Number.isFinite));
 function naitre(m) {
-  if (!bon(m)) return null; const av = CO.get(m.i); if (av) oter(av); const c = new Corps(m); CO.set(c.id, c); const a = autres.get(c.a); if (a && !m.vieux) { a.mortK = 1; a.mortT = temps; } while (CO.size > MAXC) { const l = [...CO.values()].filter(q => q !== c && !q.pins.length); if (!l.length) break; oter(l.find(q => q.zone !== P.zone) || l[0]); }
+  if (!bon(m)) return null; const av = CO.get(m.i); if (av) oter(av); const c = new Corps(m); CO.set(c.id, c); const a = autres.get(c.a); if (a && !m.vieux) { a.mortK = 1; a.mortT = temps; } while (CO.size > MAXC) { const l = [...CO.values()].filter(q => q !== c && !q.pins.length); if (!l.length) break; oter(l.find(q => !memeLieu(q.zone)) || l[0]); }
   if (m.g) c.pins.push({ par: -1, m: 0, s: 0, u: 1, o: V(), h: pt(c, 5, V()), hq: new T.Quaternion(), age: 0, c: V(), fin: temps + m.g });
-  if (c.zone === P.zone && !m.vieux) { const w = c.s.plaie(2); if (c.perdu & 4) jet(() => ici(c) ? c.s.plaie(2) : null, 4.4, 2.6, 1.2); gicler(w.p, 26, HAUTV, 2.6); }
+  if (memeLieu(c.zone) && !m.vieux) { const w = c.s.plaie(2); if (c.perdu & 4) jet(() => ici(c) ? c.s.plaie(2) : null, 4.4, 2.6, 1.2); gicler(w.p, 26, HAUTV, 2.6); }
   /* le joueur monstre garde sa proie en main */
-  if (m.t && m.t[0] === N.moi && !m.vieux && c.zone === P.zone) { const h = H[m.t[1]]; if (h && !h.objet && !P.terre && (!xr() || h.grip || h.tir)) prendreCorps(h, { c, s: 0, u: 1 }, 0, 1); }
+  if (m.t && m.t[0] === N.moi && !m.vieux && memeLieu(c.zone)) { const h = H[m.t[1]]; if (h && !h.objet && !P.terre && (!xr() || h.grip || h.tir)) prendreCorps(h, { c, s: 0, u: 1 }, 0, 1); }
   for (const q of ATT.splice(0)) if (q.m.i === c.id && temps - q.t < 3) msgCorps(q.m, q.de); else if (temps - q.t < 3) ATT.push(q);
   return c;
 }
-const ATT = [], ici = c => CO.get(c.id) === c && c.zone === P.zone;
+const ATT = [], ici = c => CO.get(c.id) === c && memeLieu(c.zone);
 function oter(c) { for (const h of H) if (h.objet?.c === c && h.objet.k === 'corps') { h.objet = null; h.neuf = 1; } if (TIR.c === c) finTir(); c.s.partir(); CO.delete(c.id); }
 export const viderCorps = () => { for (const c of [...CO.values()]) oter(c); }, corpsJ = () => [...CO.values()];
 /** le dernier corps tombé ici : { p, sol } */
-export const dernierCorps = () => { const l = [...CO.values()].filter(c => c.zone === P.zone), c = l[l.length - 1]; if (!c) return null; const p = surSeg(c, 0, .5, V()); return { p, sol: sol(p.x, p.y + .2, p.z) }; };
+export const dernierCorps = () => { const l = [...CO.values()].filter(c => memeLieu(c.zone)), c = l[l.length - 1]; if (!c) return null; const p = surSeg(c, 0, .5, V()); return { p, sol: sol(p.x, p.y + .2, p.z) }; };
 /* ================= prendre, traîner, lancer ================= */
 const proj = (p, a, b) => { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z; return clamp(((p.x - a.x) * x + (p.y - a.y) * y + (p.z - a.z) * z) / (x * x + y * y + z * z + 1e-9), 0, 1); };
 /** le corps que touche ce point : { c, s: morceau, u: où sur le morceau, d: distance à la peau } */
-export function corpsSous(p, d) { let b = null; const e = V(); for (const c of CO.values()) if (c.zone === P.zone) SEG.forEach(([i, j, r], s) => { if (!c.act[i] || !c.act[j]) return; pt(c, i, a1); pt(c, j, a2); const u = proj(p, a1, a2), q = e.copy(a1).lerp(a2, u).distanceTo(p) - r; if (q < d) { d = q; b = { c, s, u, d: q }; } }); return b; }
+export function corpsSous(p, d) { let b = null; const e = V(); for (const c of CO.values()) if (memeLieu(c.zone)) SEG.forEach(([i, j, r], s) => { if (!c.act[i] || !c.act[j]) return; pt(c, i, a1); pt(c, j, a2); const u = proj(p, a1, a2), q = e.copy(a1).lerp(a2, u).distanceTo(p) - r; if (q < d) { d = q; b = { c, s, u, d: q }; } }); return b; }
 /** deux segments : écart, et où sur chacun */
 const c1 = V(), c2 = V(), u1 = V(), v1 = V(), w1 = V();
 function ecart(p, q, a, b) { u1.subVectors(q, p); v1.subVectors(b, a); w1.subVectors(p, a); const A = u1.dot(u1), e = v1.dot(v1), f = v1.dot(w1), c = u1.dot(w1), g = u1.dot(v1), D = A * e - g * g; let s = D > 1e-9 ? clamp((g * f - c * e) / D, 0, 1) : 0, t = e > 1e-9 ? (g * s + f) / e : 0; if (t < 0) { t = 0; s = clamp(-c / (A || 1), 0, 1); } else if (t > 1) { t = 1; s = clamp((g - c) / (A || 1), 0, 1); } c1.copy(p).addScaledVector(u1, s); c2.copy(a).addScaledVector(v1, t); return { d: c1.distanceTo(c2), s, t }; }
 /** sans casque : le corps dans le viseur, sinon celui qui est juste devant (sauf si strict) */
 export function viserCorps(L = 2.4, strict) {
-  if (P.terre || P.vue || P.tenu) return null; const o = P.tete.p, f = V(0, 0, -1).applyQuaternion(P.tete.q), e = o.clone().addScaledVector(f, L); let b = null, m = 1e9; for (const c of CO.values()) if (c.zone === P.zone) SEG.forEach(([i, j, r], s) => { if (!c.act[i] || !c.act[j]) return; const k = ecart(o, e, pt(c, i, a1), pt(c, j, a2)), q = Math.max(0, k.d - r); if (q < .1 && q + k.s * .1 < m && rayon(o, a3.copy(c2).sub(o).normalize(), L) > o.distanceTo(c2) - .4) { m = q + k.s * .1; b = { c, s, u: k.t, d: q, os: SEG[s][3], pt: c2.clone().lerp(c1, clamp(r / (k.d + .001), 0, 1)) }; } });
+  if (P.terre || P.vue || P.tenu) return null; const o = P.tete.p, f = V(0, 0, -1).applyQuaternion(P.tete.q), e = o.clone().addScaledVector(f, L); let b = null, m = 1e9; for (const c of CO.values()) if (memeLieu(c.zone)) SEG.forEach(([i, j, r], s) => { if (!c.act[i] || !c.act[j]) return; const k = ecart(o, e, pt(c, i, a1), pt(c, j, a2)), q = Math.max(0, k.d - r); if (q < .1 && q + k.s * .1 < m && rayon(o, a3.copy(c2).sub(o).normalize(), L) > o.distanceTo(c2) - .4) { m = q + k.s * .1; b = { c, s, u: k.t, d: q, os: SEG[s][3], pt: c2.clone().lerp(c1, clamp(r / (k.d + .001), 0, 1)) }; } });
   if (b || strict) return b; const g = V(0, -.4, -.7).applyQuaternion(P.tete.q).add(o); g.y = Math.min(g.y, o.y - .3); return corpsSous(g, .42);
 }
 export const corpsEnMain = () => H.find(h => h.objet?.k === 'corps') || null;
@@ -123,7 +123,7 @@ function tenir(h, dt) { const c = this.c; if (!ici(c) || P.terre || P.vue) retur
 /** où sont les mains qui le tiennent */
 function mains(c, dt) {
   for (let k = c.pins.length; k--;) {
-    const x = c.pins[k]; let p, q; if (x.par === N.moi) { const h = H[x.m]; if (!x.tire && h.objet?.x !== x) { c.pins.splice(k, 1); reveiller(c); continue; } p = h.ext; q = h.q; if (x.tire) p = TIR.main; } else if (x.par < 0) { if (temps > x.fin) { c.pins.splice(k, 1); reveiller(c); continue; } p = x.h; q = x.hq; } else { const a = autres.get(x.par); if (!a || a.absent || a.zone !== c.zone || a.terre) { c.pins.splice(k, 1); reveiller(c); continue; } p = a.mains[x.m].p; q = a.mains[x.m].q; }
+    const x = c.pins[k]; let p, q; if (x.par === N.moi) { const h = H[x.m]; if (!x.tire && h.objet?.x !== x) { c.pins.splice(k, 1); reveiller(c); continue; } p = h.ext; q = h.q; if (x.tire) p = TIR.main; } else if (x.par < 0) { if (temps > x.fin) { c.pins.splice(k, 1); reveiller(c); continue; } p = x.h; q = x.hq; } else { const a = autres.get(x.par); if (!a || a.absent || lieuDe(a.zone) !== lieuDe(c.zone) || a.terre) { c.pins.splice(k, 1); reveiller(c); continue; } p = a.mains[x.m].p; q = a.mains[x.m].q; }
     x.age += dt; const k_ = Math.max(0, 1 - x.age / .55), g = x.l ? k_ * k_ * (3 - 2 * k_) : 1; x.c.copy(x.o).multiplyScalar(g).applyQuaternion(q).add(p);
   }
   /* téléporté, ou tourné d'un cran : le corps suit d'un bloc */
@@ -157,20 +157,20 @@ function arracherEcran(h, c, dt) {
 export function aideCorps(e) { const h = corpsEnMain(); if (h) return TIR.vise >= 0 && !H[1].objet ? `Clic maintenu : arracher ${NOMS[TIR.os >= 0 ? TIR.os : TIR.vise]} · ${e} : lancer` : `${e} : lancer le corps`; return viserCorps() ? `${e} : prendre le corps` : ''; }
 /* ================= couper, frapper, souffler ================= */
 /** premier corps touché par un trait : { c, os, s: où sur le trait, pt } */
-export function toucherCorps(a, b, r, tous) { let m = null; for (const c of CO.values()) { if (c.zone !== P.zone || c.t < .25) continue; if (!tous && Math.hypot(c.p[0] - a.x, c.p[1] - a.y, c.p[2] - a.z) > 2.4) continue; SEG.forEach(([i, j, R, o], si) => { if (!c.act[i] || !c.act[j]) return; const k = ecart(a, b, pt(c, i, a1), pt(c, j, a2)); if (k.d < R + r) { const n = tous ? k.s : k.d - R; if (!m || n < m.n) m = { c, os: o, n, s: k.s, seg: si, e: R + r - k.d, w: c1.clone(), ax: c2.clone(), pt: c2.clone().lerp(c1, clamp(R / (k.d + .001), 0, 1)) }; } }); } return m; }
+export function toucherCorps(a, b, r, tous) { let m = null; for (const c of CO.values()) { if (!memeLieu(c.zone) || c.t < .25) continue; if (!tous && Math.hypot(c.p[0] - a.x, c.p[1] - a.y, c.p[2] - a.z) > 2.4) continue; SEG.forEach(([i, j, R, o], si) => { if (!c.act[i] || !c.act[j]) return; const k = ecart(a, b, pt(c, i, a1), pt(c, j, a2)); if (k.d < R + r) { const n = tous ? k.s : k.d - R; if (!m || n < m.n) m = { c, os: o, n, s: k.s, seg: si, e: R + r - k.d, w: c1.clone(), ax: c2.clone(), pt: c2.clone().lerp(c1, clamp(R / (k.d + .001), 0, 1)) }; } }); } return m; }
 /** y : ce qui frappe (lame, hache, batte, masse, plomb…) */
 export function frapperCorps(t, d, dir, y) { const m = { k: 'qfr', i: t.c.id, os: t.os, d: rd(d), y, p: t.pt.toArray().map(rd), v: V().copy(dir).normalize().toArray().map(rd), par: N.moi }; if (partage(t.c.zone)) diffuser(m); encaisser(m); }
 function encaisser(m) {
-  const c = CO.get(m.i); if (!c || !Array.isArray(m.p) || !Array.isArray(m.v)) return; const d = +m.d || 1, f = Math.min(3.4, 1 + d * .3); reveiller(c); for (let i = 0; i < NP; i++) { const k = i * 3, e = Math.exp(-Math.hypot(c.p[k] - m.p[0], c.p[k + 1] - m.p[1], c.p[k + 2] - m.p[2]) * 5) * f * PAS; for (let a = 0; a < 3; a++) c.q[k + a] -= m.v[a] * e; } if (c.zone === P.zone) { const p = V(...m.p); gicler(p, 8 + d * 2 | 0, V(...m.v), 2.6); if (Math.random() < .4) morceaux(p, 1, V(...m.v), 1.6, c.zone); }
+  const c = CO.get(m.i); if (!c || !Array.isArray(m.p) || !Array.isArray(m.v)) return; const d = +m.d || 1, f = Math.min(3.4, 1 + d * .3); reveiller(c); for (let i = 0; i < NP; i++) { const k = i * 3, e = Math.exp(-Math.hypot(c.p[k] - m.p[0], c.p[k + 1] - m.p[1], c.p[k + 2] - m.p[2]) * 5) * f * PAS; for (let a = 0; a < 3; a++) c.q[k + a] -= m.v[a] * e; } if (memeLieu(c.zone)) { const p = V(...m.p); gicler(p, 8 + d * 2 | 0, V(...m.v), 2.6); if (Math.random() < .4) morceaux(p, 1, V(...m.v), 1.6, c.zone); }
   if (m.y === 'estoc' || m.y === 'plat') return; (c.us ||= {})[m.os] = (c.us[m.os] || 0) + d; if (!N.hote && partage(c.zone)) return; const os = manque(c, m.os) ? m.os < 2 ? m.os + 3 : 7 : m.os; if (manque(c, os) || (c.pv[os] -= d) > 0) return; ordre(c, os, { par: m.par, v: m.v, y: m.y });
 }
 /** une explosion : les corps volent, des membres partent */
-export function soufflerCorps(p, f = 15) { for (const c of [...CO.values()]) { if (c.zone !== P.zone && !N.hote) continue; const e = surSeg(c, 0, .5, V()).distanceTo(p); if (e > 5) continue; reveiller(c); for (let k = 0; k < NP; k++) { const x = c.p[k * 3] - p.x, y = c.p[k * 3 + 1] - p.y + .5, z = c.p[k * 3 + 2] - p.z, d = Math.hypot(x, y, z) + .2, w = Math.min(8, f / (d * d + .6)) * PAS; c.q[k * 3] -= x / d * w; c.q[k * 3 + 1] -= y / d * w; c.q[k * 3 + 2] -= z / d * w; } if (N.hote && e < 2.4) for (const o of [0, 1, 3, 4, 2, 7]) if (Math.random() < .75 - e * .25 && !manque(c, o)) ordre(c, o, { par: -1, v: surSeg(c, 0, .5, V()).sub(p).normalize().add(V(al(-.4, .4), .5, al(-.4, .4))).toArray().map(rd), y: 'boum' }); } }
+export function soufflerCorps(p, f = 15) { for (const c of [...CO.values()]) { if (!memeLieu(c.zone) && !N.hote) continue; const e = surSeg(c, 0, .5, V()).distanceTo(p); if (e > 5) continue; reveiller(c); for (let k = 0; k < NP; k++) { const x = c.p[k * 3] - p.x, y = c.p[k * 3 + 1] - p.y + .5, z = c.p[k * 3 + 2] - p.z, d = Math.hypot(x, y, z) + .2, w = Math.min(8, f / (d * d + .6)) * PAS; c.q[k * 3] -= x / d * w; c.q[k * 3 + 1] -= y / d * w; c.q[k * 3 + 2] -= z / d * w; } if (N.hote && e < 2.4) for (const o of [0, 1, 3, 4, 2, 7]) if (Math.random() < .75 - e * .25 && !manque(c, o)) ordre(c, o, { par: -1, v: surSeg(c, 0, .5, V()).sub(p).normalize().add(V(al(-.4, .4), .5, al(-.4, .4))).toArray().map(rd), y: 'boum' }); } }
 /** où se trouve le membre au moment où il cède : [x, y, z, quaternion] */
-function placeDe(c, o) { if (o === 7) return undefined; if (c.zone !== P.zone) pose(c); const i = o < 2 ? o : o - 3, det = morceauDetache(o > 2 && !(c.perdu & BIT[i]) ? o + 2 : o), A = c.s.M[det.a], X4 = new T.Matrix4().extractRotation(A).setPosition(a1.setFromMatrixPosition(A)).multiply(m1.copy(det.rel[det.a]).invert()), p = V(), q = new T.Quaternion(); X4.decompose(p, q, a2); return [...p.toArray(), ...q.toArray()].map(rm); }
+function placeDe(c, o) { if (o === 7) return undefined; if (!memeLieu(c.zone)) pose(c); const i = o < 2 ? o : o - 3, det = morceauDetache(o > 2 && !(c.perdu & BIT[i]) ? o + 2 : o), A = c.s.M[det.a], X4 = new T.Matrix4().extractRotation(A).setPosition(a1.setFromMatrixPosition(A)).multiply(m1.copy(det.rel[det.a]).invert()), p = V(), q = new T.Quaternion(); X4.decompose(p, q, a2); return [...p.toArray(), ...q.toArray()].map(rm); }
 /** le membre part : os 0, 1 avant-bras, 2 tête, 3, 4 bras entier, 7 ventre ouvert */
 function couper(c, m) {
-  const o = m.os; if (manque(c, o)) return; const s = c.s, vu = c.zone === P.zone, v = V(...(m.v || [0, 1, 0])), moi_ = m.par === N.moi; reveiller(c); if (moi_) { P.coupes++; evt('boucher'); }
+  const o = m.os; if (manque(c, o)) return; const s = c.s, vu = memeLieu(c.zone), v = V(...(m.v || [0, 1, 0])), moi_ = m.par === N.moi; reveiller(c); if (moi_) { P.coupes++; evt('boucher'); }
   if (o === 7) { c.vide = 1; if (vu) { const p = surSeg(c, 0, .35, V()), d = Z_(c); p.addScaledVector(d, .12); gicler(p, 60, d, 3.6); morceaux(p, 7, d, 2, c.zone); for (const n of ['foie', 'estomac', 'poumon', 'coeur']) organe(n, p, d.clone().multiplyScalar(al(.8, 2)).add(V(al(-.6, .6), al(.4, 1.4), al(-.6, .6))), c.zone, .8); for (let i = 0; i < 2; i++) boyau(() => ici(c) ? plaieV(c, .02 + .03 * i).p : null, al(1, 1.7), d); jet(() => ici(c) ? plaieV(c, .03) : null, 4, 1.4, 1); Son.jouer('dechire', p); Son.jouer('tripes', p); Son.jouer('eclate', p); if (P.tete.p.distanceTo(p) < 1.3) visiere(.8); } return; }
   const i = o < 2 ? o : o - 3, entier = o > 2 && !(c.perdu & BIT[i]), cote = entier ? o + 2 : o, w = s.plaie(o), l = Array.isArray(m.l) && m.l.length === 7 ? m.l : placeDe(c, o), p = V(l[0], l[1], l[2]), q = new T.Quaternion(l[3], l[4], l[5], l[6]).normalize(); c.perdu |= BIT[o] | (entier ? BIT[i] : 0); c.trier(); const reste_ = x => c.act[SEG[x.s][0]] && c.act[SEG[x.s][1]], tenu = c.pins.find(x => x.par >= 0 && !reste_(x)); c.pins = c.pins.filter(reste_);
   const net = ['lame', 'hache', 'fil'].includes(m.y) ? 1 : 0, net2 = o > 2 && !entier && c.net >> i & 1 ? 2 : 0; c.net = net ? c.net | 1 << o : c.net & ~(1 << o);
@@ -188,7 +188,7 @@ function deChaqueCote(o) { const d = o.det ||= morceauDetache(o.cote), e = a1.se
 /** sans direction : dit ce qui céderait, 'tete' ou 'bras' ; avec : ça cède, chez tout le monde */
 export function romprePiece(o, v) { if (o.k !== 'bras') return ''; const q = o.cote === 2 ? 'tete' : o.cote > 4 && o.g1 && o.g2 && deChaqueCote(o) ? 'bras' : ''; if (!v || !q) return q; const m = { k: 'qrp', n: o.n, v: v.toArray().map(rd), par: N.moi }; if (o.n && partage(o.zone)) emettre(m); else rompreMorceau(o, m); return q; }
 function rompreMorceau(o, m) {
-  const v = V(...m.v), vu = o.zone === P.zone, p = o.p.clone(), T_ = [o.pris, o.pris2].filter(h => h && (h.objet === o || h.objet?.o === o)); for (const h of T_) { h.objet = null; h.neuf = 1; } o.pris = o.pris2 = null; if (m.par === N.moi) { P.coupes++; evt('boucher'); }
+  const v = V(...m.v), vu = memeLieu(o.zone), p = o.p.clone(), T_ = [o.pris, o.pris2].filter(h => h && (h.objet === o || h.objet?.o === o)); for (const h of T_) { h.objet = null; h.neuf = 1; } o.pris = o.pris2 = null; if (m.par === N.moi) { P.coupes++; evt('boucher'); }
   if (o.cote === 2) { retirer(o); if (vu) { gicler(p, 66, v, 4); gicler(p, 30, v.clone().negate(), 3.6); morceaux(p, 8, v, 2.4, o.zone); eclats(p, v, o.zone); if (P.tete.p.distanceTo(p) < 1.6) visiere(1); } return; }
   if (o.cote < 5) return; const D = o.det ||= morceauDetache(o.cote), X0 = new T.Matrix4().compose(o.p, o.q, V(1, 1, 1)); retirer(o);
   const l = [o.cote - 2, o.cote - 5].map((k, i) => { const E = morceauDetache(k), q = new T.Quaternion(), r = V(); m1.copy(X0).multiply(D.rel[E.a]).multiply(E.rel[E.a].clone().invert()).decompose(r, q, a2); return ajouterMorceau({ k: 'bras', s: 1, n: o.n ? o.n + (i ? 'b' : 'a') : undefined, ami: o.ami, skin: o.skin, vip: o.vip, acc: o.acc, cote: k, net: i ? 0 : o.net & 1, p: r, q, v: v.clone().multiplyScalar(i ? 1 : -1), w: V(), t: 0, zone: o.zone, pris: null }); });
@@ -204,8 +204,8 @@ export function msgCorps(m, de) {
   const c = m.i !== undefined ? CO.get(m.i) : null; switch (m.k) {
     case 'qne': naitre(m); return true;
     case 'qli': if (N.hote) return true; for (const q of m.l || []) { const b = naitre({ ...q, vieux: 1 }); for (const x of b && q.k || []) if (SEG[x.s]) { b.pins.push({ ...x, o: V(...x.o), l: 0, age: 1, c: V(), n: ++nP }); b.m = x.par; b.dort = 0; } } for (const o of m.o || []) if (!OBJ.some(q => q.n === o.n) && Array.isArray(o.p) && Array.isArray(o.q)) ajouterMorceau({ k: 'bras', s: 1, ...o, p: V(...o.p), q: new T.Quaternion(...o.q).normalize(), v: V(), w: V(), t: 0, pris: null }); return true;
-    case 'qpo': if (c && Array.isArray(m.d) && m.d.length === NP * 3 && m.d.every(Number.isFinite) && !(maitre(c) === N.moi && c.m === N.moi)) { c.cible = Float32Array.from(m.d); c.cT = temps; c.dort = 0; c.calme = 0; c.fin = m.f ? temps + .4 : 0; if (c.zone !== P.zone) { c.p.set(m.d); c.q.set(m.d); } if (!la(c.m, c.zone)) c.m = de; } return true;
-    case 'qpr': if (!c) { /* la prise arrive parfois avant la mort : on la garde de côté */ ATT.push({ m, de, t: temps }); if (ATT.length > 12) ATT.shift(); return true; } if (SEG[m.s] && de !== N.moi) { c.pins = c.pins.filter(x => x.par !== -1 && !(x.par === de && x.m === m.m)); c.pins.push({ par: de, m: m.m ? 1 : 0, s: m.s, u: +m.u || 0, o: V(...(m.o || [0, 0, 0])), l: m.l, age: 0, c: V(), n: ++nP }); c.m = de; reveiller(c); if (c.zone === P.zone) Son.jouer('prise', surSeg(c, m.s, 0, V())); } return true;
+    case 'qpo': if (c && Array.isArray(m.d) && m.d.length === NP * 3 && m.d.every(Number.isFinite) && !(maitre(c) === N.moi && c.m === N.moi)) { c.cible = Float32Array.from(m.d); c.cT = temps; c.dort = 0; c.calme = 0; c.fin = m.f ? temps + .4 : 0; if (!memeLieu(c.zone)) { c.p.set(m.d); c.q.set(m.d); } if (!la(c.m, c.zone)) c.m = de; } return true;
+    case 'qpr': if (!c) { /* la prise arrive parfois avant la mort : on la garde de côté */ ATT.push({ m, de, t: temps }); if (ATT.length > 12) ATT.shift(); return true; } if (SEG[m.s] && de !== N.moi) { c.pins = c.pins.filter(x => x.par !== -1 && !(x.par === de && x.m === m.m)); c.pins.push({ par: de, m: m.m ? 1 : 0, s: m.s, u: +m.u || 0, o: V(...(m.o || [0, 0, 0])), l: m.l, age: 0, c: V(), n: ++nP }); c.m = de; reveiller(c); if (memeLieu(c.zone)) Son.jouer('prise', surSeg(c, m.s, 0, V())); } return true;
     case 'qla': if (c && de !== N.moi) { c.pins = c.pins.filter(x => !(x.par === de && x.m === m.m)); if (m.v) elan(c, V(...m.v), m.n); else reveiller(c); } return true;
     case 'qfr': if (de !== N.moi) encaisser({ ...m, par: de }); return true;
     case 'qar': if (c && [0, 1, 2, 3, 4, 7].includes(m.os) && !manque(c, m.os)) ordre(c, m.os, { par: de, v: m.v, y: 'main', j: m.j, l: m.l, ...(m.ec ? { ec: 1 } : {}) }); return true;
@@ -221,7 +221,7 @@ export const listeMorceaux = () => OBJ.filter(o => o.k === 'bras' && o.n).map(o 
 export function majCorps(horde, dt) {
   if (P.terre) { if (P.cyT === undefined) P.cyT = moi.cy; } else P.cyT = undefined; const f = V(0, 0, -1).applyQuaternion(P.tete.q); for (const a of autres.values()) if (a.mortK) { if (a.terre) a.mortK = 2; else if (a.mortK === 2 || temps - a.mortT > .8) a.mortK = 0; }
   const vus = []; for (const c of [...CO.values()]) {
-    if (c.zone !== P.zone) { c.s.ranger(); continue; } const ma = maitre(c); mains(c, dt); if (xr()) tension(c, dt); if (CO.get(c.id) !== c) continue; const av = c.dort; pas(c, dt); /* passé sous la carte : il revient là où il était posé */ if (c.p[1] < -16) { c.p.set(c.bon || c.p.map((v, i) => i % 3 === 1 ? 2 : v)); c.q.set(c.p); reveiller(c); } else if (c.dort && !av) c.bon = c.p.slice(); if (!(c.dort && av && !c.pins.length)) pose(c); const p = surSeg(c, 0, .5, a1).clone(), s = c.s;
+    if (!memeLieu(c.zone)) { c.s.ranger(); continue; } const ma = maitre(c); mains(c, dt); if (xr()) tension(c, dt); if (CO.get(c.id) !== c) continue; const av = c.dort; pas(c, dt); /* passé sous la carte : il revient là où il était posé */ if (c.p[1] < -16) { c.p.set(c.bon || c.p.map((v, i) => i % 3 === 1 ? 2 : v)); c.q.set(c.p); reveiller(c); } else if (c.dort && !av) c.bon = c.p.slice(); if (!(c.dort && av && !c.pins.length)) pose(c); const p = surSeg(c, 0, .5, a1).clone(), s = c.s;
     /* choc au sol : on l'entend, et le monstre aveugle aussi */
     if (c.boum) { if (c.boum > 1.7 && temps > (c.sT || 0)) { c.sT = temps + .3; Son.jouer(c.boum > 3.2 ? 'chute' : 'choc', p, clamp(c.boum / 5, .3, 1)); if (ma === N.moi && c.m === N.moi && c.t > .8) bruit(p, clamp(5 + c.boum * 3, 7, 17), 'objet', null); if (c.perdu && c.boum > 3) goutter(p, 8, null, 1.6); } c.boum = 0; }
     if (c.touche === temps || temps - (c.touche || -9) < .1) { /* flaque où il s'arrête, traînée où on le tire */ if (!c.flaque && c.t > .9) { c.flaque = 1; const y = sol(p.x, p.y + .2, p.z); if (p.y - y < .6 && eauA(c.zone, p.x, p.z) < y) { normale(p.x, y, p.z, nn); poserTache(V(p.x, y, p.z), nn.y > .4 ? nn : HAUTV, al(1.1, 1.5), 2, null, 7); } c.tr = p.clone(); } if (c.tr && p.distanceTo(c.tr) > .24) { const y = sol(p.x, p.y + .2, p.z), d = V().subVectors(p, c.tr).setY(0).normalize(); if ((c.perdu || c.vide) && p.y - y < .4) poserTache(V(p.x, y, p.z), HAUTV, al(.16, .26), 1, d); c.tr.copy(p); } }
@@ -230,5 +230,5 @@ export function majCorps(horde, dt) {
     const d = p.distanceTo(P.tete.p); if (d > 1.5 && a2.subVectors(p, P.tete.p).dot(f) < -.7 || d > (LEGER ? 22 : 45)) { s.ranger(); continue; } s.solT = sol(p.x, p.y + .15, p.z); vus.push([d, c]);
   }
   /* les plus proches ont tout leur poil, les autres un peu moins */
-  vus.sort((a, b) => a[0] - b[0]).forEach(([d, c], i) => { const s = c.s; s.couches = LEGER ? i < 2 && d < 5 ? 3 - i : 1 : i > 3 ? 2 : d < 3.5 ? 6 : d < 8 ? 4 : 2; s.vide = c.vide; s.dessiner(horde); });
+  vus.sort((a, b) => a[0] - b[0]).forEach(([d, c], i) => { const s = c.s; s.couches = LEGER ? i < 2 && d < 5 ? 3 - i : 1 : i > 3 ? 2 : d < 3.5 ? 6 : d < 8 ? 4 : 2; s.loin = d > (LEGER ? 7 : 11) ? 1 : 0; s.vide = c.vide; s.dessiner(horde); });
 }

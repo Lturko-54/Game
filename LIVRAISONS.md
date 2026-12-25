@@ -2,6 +2,73 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 9.9.2 : la sandbox au bout du couloir, une seule carte continue (25 décembre 2026)
+
+### Pourquoi
+
+La sandbox était une carte à part : une porte au bout du couloir, un sas où l'on attendait, puis un déplacement. C'était un choix de conception, pas un blocage technique. Il est remplacé : on sort de la salle de vote, on suit le couloir, on pousse la porte battante et on y est, en marchant.
+
+### Ce qui change
+
+- **Un seul lieu.** Salle de vote, couloir, salle de l'anneau et sandbox partagent le même repère et la même grille de collisions. La sandbox se prépare en arrière-plan dès l'arrivée ; plus de sas, plus de vote pour y aller, plus de phase `bac`. Un rideau de fer reste baissé devant la porte tant qu'elle n'est pas prête, avec un message si l'on arrive trop tôt.
+- **La porte sépare les règles, pas les cartes** (`passage.js`). Côté sandbox : dégâts, monstres, pièges, tir entre amis. Côté couloir et salle de vote : aucun dégât. Un coup, une balle ou un zombie ne passe pas la porte. Le côté basculé dépend de la position de la tête de chaque joueur.
+- **L'ancien décor de la grande salle est dans la sandbox**, dans une salle d'entraînement ouverte sur le hall, à gauche en entrant : râtelier d'armes, quatre mannequins, stand de tir, parcours et cloche, trampoline, coin salon, tableau du groupe, succès.
+- **La salle de l'anneau** est au bout du couloir, tout droit, derrière son mur de briques. Le chemin de Léa et ses phrases suivent.
+- **16 zombies au plus** dans la sandbox (7 ou 9 avant). Les mannequins ne comptent pas, et disparaissent dès qu'il y a plus de 12 zombies.
+- **Corps allégés de loin** (`mod/leger.bin`, écrit par `outils/alleger.mjs`) : mêmes sommets, moins de triangles. À plus de 8 m (5,5 m sur Quest), un zombie passe d'environ 10 000 à 3 200 triangles, son ombre de 10 000 à 900, son intérieur de 24 700 à 7 200 au-delà de 4 m (2,4 m sur Quest). De près, rien ne change.
+- **Ce qu'on ne voit pas n'est pas dessiné** : la salle de vote n'est plus dessinée depuis la sandbox, ni la sandbox depuis la salle de vote, et les objets répétés hors du champ de vision sont écartés.
+- **Quitter la sandbox** : à pied, ou « Retour à la planque » dans les options, qui ramène seulement celui qui le demande.
+- Lancer une partie depuis le mur de vote emmène aussi ceux qui sont dans la sandbox ; ils voient le compte à rebours.
+
+### Fichiers
+
+- Nouveaux : `canopee/passage.js`, `canopee/mod/leger.bin`, `canopee/mod/leger.json`, `outils/alleger.mjs`.
+- Modifiés : `bac.js`, `portes.js`, `salle.js`, `planque.js`, `anneau.js`, `jeu.js`, `niveau.js`, `monde.js`, `nav.js`, `limites.js`, `chair.js`, `charge.js`, `persos.js`, `zombis.js`, `corps.js`, `coups.js`, `chasse.js`, `survie.js`, `serveurs.js`, `succes.js`, `index.html`, `version.js`, `tests/commun.py`, `tests/essais.py`, `tests/gestes.js`, `tests/mains.js`.
+- Cartes recalculées : `mod/planque.*`, `mod/bac.*`, et les grilles de chemins de la sandbox.
+- Retirés : `mod/bacvue.webp`, `mod/planque_v.webp` (plus utilisés).
+- `PROTO` passe de 97 à 98 : un joueur resté en 9.9.1 lit qu'il doit recharger la page.
+
+### Ce qui n'a pas changé
+
+Le mur de vote et ses modes, l'histoire et ses sauvegardes, les chasses, la survie, « Chez toi », les monstres, les armes et leurs dégâts, les pièges et les boutons de la sandbox. Le bouton SANDBOX du mur de vote a disparu : on y va à pied.
+
+### Risques
+
+- La sandbox est maintenant en mémoire pendant qu'on est au mur de vote. Le total mesuré après une visite de toutes les cartes baisse quand même (209 textures au lieu de 278).
+- Les premières secondes dans la salle de vote chargent plus de choses qu'avant : de petites saccades sont possibles à ce moment-là sur un casque.
+- Entre deux joueurs, celui qui est dans la sandbox peut voir l'autre derrière la porte sans pouvoir le toucher : c'est voulu.
+- 16 zombies est une limite d'essai demandée, à baisser ou à monter dans `MAXZ` (`bac.js`) selon le vrai casque.
+
+### Vérifié ici
+
+Navigateur sans carte graphique, casque simulé, un à quatre joueurs simulés. Rien n'a été essayé sur un vrai Quest, et rien n'est dit des images par seconde.
+
+- Essais du dépôt : les 15 passent sur l'état final. `portes` est réécrit (aller et retour à pied, plus grand pas 17 cm par image, dégâts 20 dedans et 0 dans le couloir, un coup ne passe pas entre deux amis de part et d'autre). Nouveaux : `foule` (16 zombies chez les deux, aucun ne sort, départ d'une partie et retour propres) et `retard` (un ami qui arrive voit le même monstre, les mêmes coupes, les mêmes zombies).
+- Passage au casque simulé en se tirant avec les bras, dans les deux sens, et porte poussée de la main.
+- Salle d'entraînement : armes, mannequins (ils n'attaquent pas), parcours complet jusqu'à la cloche, trampoline, tableau, succès.
+- Histoire : rideau baissé, les zombies du chapitre 1 arrivent par le couloir plus long, chapitres repris et sauvegardes, scène de fin à deux. Salle de l'anneau : mur cassé, pierre posée, Léa jusqu'à sa chaise.
+- Anciens essais des autres modes : chasse à trois, réanimation, trois monstres, survie, délai pour se libérer, corps démembré au casque, réalité mixte. Sans erreur.
+- Coût de dessin mesuré : salle de vote 79 appels (127 avant), couloir 45 à 84, près de la porte 168, sandbox 117 à 176. Avec 16 zombies : 97 appels et 221 000 triangles depuis le poste de commande, 86 et 342 000 au milieu d'eux (environ 720 000 avant l'allègement). À quatre joueurs avec 16 zombies : 84 à 90 appels, 460 000 à 535 000 triangles ; avec DARKMONKEY en plus : 86 appels, 600 000 à 640 000. L'hôte envoie environ 40 Ko par seconde.
+- La porte s'ouvre une dizaine de secondes après l'arrivée sur cette machine sans carte graphique.
+
+### À vérifier sur un vrai Quest (5 minutes)
+
+1. Entrer, marcher jusqu'à la porte, la pousser de la main, passer : aucune coupure, aucun écran noir.
+2. Arrivé vite à la porte : combien de temps le rideau reste-t-il baissé ?
+3. Panneau de mesures ouvert : images par seconde dans la salle de vote, puis dans la sandbox vide, avec 5, 10 et 16 zombies, puis avec un monstre.
+4. À deux, l'un dans le couloir, l'autre dedans : celui du couloir ne prend aucun dégât.
+5. À quatre avec 16 zombies : fluidité chez l'hôte et chez un invité.
+6. Faire le parcours jusqu'à la cloche, prendre une arme au râtelier, frapper un mannequin.
+7. Regarder un zombie en reculant de 3 à 10 m : le changement de détail se voit-il ?
+
+### Régressions connues
+
+Aucune trouvée par les essais ci-dessus.
+
+### Revenir en arrière
+
+`git revert` du commit de la 9.9.2, puis `python3 outils/preparer.py 9.9.1 9.9.1c` et pousser. Les sauvegardes des joueurs ne changent pas de format.
+
 ## 9.9.1 : mains, armes au mur, bras arrachés, portes battantes (24 décembre 2026)
 
 ### Les trois causes, dans le code

@@ -8,7 +8,7 @@ import { choix } from './planque.js';
 import { P, G, nb, temps, message, nomDe, changerGroupe, OPT, memoriser } from './jeu.js';
 const LIG = 5, E = { l: [], page: 0, cherche: 0, t: -99, fini: 0 }; let cle = '';
 /** ce que les autres lisent sur ce groupe */
-const fiche = () => { const c = choix(), n = !['histoire', 'survie', 'bac'].includes(c.jeu); return { h: nomDe(N.moi), n: nb(), m: N.max, j: JEUX[c.jeu]?.[0] || '', v: n ? NOMN[c.niveau] || '' : '', e: G.ph !== 'planque' && G.ph !== 'attente' }; };
+const fiche = () => { const c = choix(), n = !['histoire', 'survie'].includes(c.jeu); return { h: nomDe(N.moi), n: nb(), m: N.max, j: JEUX[c.jeu]?.[0] || '', v: n ? NOMN[c.niveau] || '' : '', e: G.ph !== 'planque' && G.ph !== 'attente' }; };
 export const langue = () => { if (!LANGUES.some(l => l[0] === OPT.lang)) { const n = (navigator.language || 'fr').slice(0, 2).toLowerCase(); OPT.lang = n === 'fr' ? 'fr' : n === 'en' ? 'en' : 'xx'; } return OPT.lang; };
 /** l'hôte ouvre son groupe à tous, dans la liste de cette langue ; crée d'abord un groupe s'il joue seul */
 export async function rendrePublic(l = langue()) { if (N.seul) { await changerGroupe(null); if (N.seul) return false; } if (!N.hote) { message('Seul celui qui a créé le groupe peut le rendre public.', 4); return false; } publier(l, fiche); message(`Ton groupe est public (${LANGUES.find(q => q[0] === l)[1]}). Tout le monde peut entrer et t'entendre.`, 6); return true; }

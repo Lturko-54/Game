@@ -10,7 +10,7 @@ import { testerZ, frapperZ, osCorps, CORPS, MORTS, planNet } from './zombis.js';
 import { toucherCorps, frapperCorps, corpsJ } from './corps.js';
 import { gicler, goutter, jet } from './sang.js';
 import { appui } from './monde.js';
-import { P, OPT, ZJ, autres, temps, Rendu, vibrer, listeArmes, degats, salirArme } from './jeu.js';
+import { P, OPT, ZJ, autres, temps, Rendu, vibrer, listeArmes, memeLieu, degats, salirArme } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, rd = x => Math.round(x * 1000) / 1000, U1 = V(1, 1, 1);
 /** ce qu'il faut d'énergie pour trancher net, os par os */
 const DUR = [80, 60, 75, 26, 26, 16, 13, 10, 16, 13, 10, 30, 22, 16, 30, 22, 16, 17], FREIN = [90, 45, 75, 100, 90];
@@ -94,7 +94,7 @@ function heurterSinge(h, o, F, C, q, k, xr) {
   } return 0;
 }
 /* ================= planter ================= */
-const osSinge = pl => { const c = pl.z; return corpsJ().includes(c) && c.zone === P.zone ? c.s.M[pl.os] : null; };
+const osSinge = pl => { const c = pl.z; return corpsJ().includes(c) && memeLieu(c.zone) ? c.s.M[pl.os] : null; };
 /** qui porte cet os maintenant : le vivant, son cadavre, ou le morceau coupé. Rend sa matrice, ou null s'il a disparu */
 function porteur(pl) {
   if (pl.singe) return osSinge(pl); let z = pl.z; for (let i = 0; i < 6; i++) { if (z.fini) { const c = z.cad_; if (!c || !CORPS.includes(c)) return null; z = c; continue; } if (z.mort ? !CORPS.includes(z) : !z.M) return null; if ((z.mort ? osCorps(z) : osVivants(z)) >> pl.os & 1) { pl.z = z; return z.M[pl.os]; } const q = z.bouts?.find(q => BITS[q.j] >> pl.os & 1 && CORPS.includes(q.c)); if (!q) return null; z = q.c; } return null;
