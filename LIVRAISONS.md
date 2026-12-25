@@ -2,6 +2,28 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 9.10.1 : l'écran noir après le chapitre 7 (25 décembre 2026)
+
+### Pourquoi
+
+Trouvé en préparant le chapitre 8 : quand on finissait le chapitre 7, le fondu au noir ne se levait plus une fois revenu à la planque. On entendait tout, on ne voyait rien.
+
+### Ce qui change
+
+- `jeu.js`, une ligne : en quittant une chasse ou un chapitre, l'écran noir se lève toujours.
+
+### Ce qui n'a pas changé
+
+Tout le reste. Le réseau garde le même numéro : 9.10 et 9.10.1 jouent ensemble.
+
+### Vérifié ici
+
+Fin du chapitre 7 rejouée avant et après la correction (noir pour toujours, puis noir levé), démarrage du jeu. Navigateur sans carte graphique, pas de vrai Quest.
+
+### Revenir en arrière
+
+`git revert` de ce commit : aucune donnée n'est touchée.
+
 ## 9.10 : la sandbox refaite, Morvan refait, zombies rapides (25 décembre 2026)
 
 ### Pourquoi
