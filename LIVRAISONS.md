@@ -2,6 +2,36 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.12 : écholocalisation, la vraie silhouette (26 décembre 2026)
+
+### Pourquoi
+
+Demande de Fatih : voir la vraie silhouette du singe, pas un bonhomme simplifié.
+
+### Ce qui change
+
+- La silhouette est tirée du vrai corps, figé à l'instant du cri : tenue, oreilles, doigts, membres manquants, et la vraie tête de DARKMONKEY.
+
+### Fichiers
+
+`persos.js`, `tetes.js`, `incarne.js`, `tests/incarne.py`. Le réseau ne change pas (`PROTO` 109).
+
+### Risques
+
+Le calcul se fait en une fois au moment du cri : une petite saccade est possible sur Quest, surtout avec trois proies.
+
+### Vérifié ici
+
+Images des deux points de vue ; trois joueurs simulés.
+
+### À essayer sur un vrai Quest
+
+La fluidité à l'instant du cri, et une silhouette derrière un mur.
+
+### Revenir en arrière
+
+Reprendre la version 10.11.
+
 ## 10.11 : écholocalisation de DARKMONKEY, atouts une fois par minute (26 décembre 2026)
 
 ### Pourquoi

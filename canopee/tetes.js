@@ -46,3 +46,10 @@ export const debutTetes = () => { image++; };
 export function finTetes() { for (const [s, q] of PRIS) if (q.t !== image) { q.g.m.visible = false; if (q.c) q.c.visible = false; if (image - q.t > 900) { q.g.cacher(); q.g.retirer?.(); q.c?.removeFromParent(); PRIS.delete(s); } } }
 /** pour les essais : les vraies têtes dessinées à cette image */
 export const tetesVues = () => [...PRIS.values()].filter(q => q.g.m.visible).map(q => q.k);
+
+/** la vraie tête du monstre, figée à cet instant, dans le repère du monde ; null si elle n'est pas dessinée */
+export function figerTete(s) {
+  const q = PRIS.get(s); if (!q) return null; const D = donnees(q.k), g = geometrie(q.k), P = g.attributes.position, J = g.attributes.skinIndex, W = g.attributes.skinWeight, n = P.count, O = new Float32Array(n * 3), a = V(), b = V(), os = D.J.map((j, i) => q.g.os[i].matrixWorld.clone().multiply(M().makeTranslation(-j.x, -j.y, -j.z)));
+  for (const i of new Set(g.index.array)) { a.fromBufferAttribute(P, i); let x = 0, y = 0, z = 0; for (let k = 0; k < 4; k++) { const w = W.getComponent(i, k); if (!w) continue; b.copy(a).applyMatrix4(os[J.getComponent(i, k)]); x += b.x * w; y += b.y * w; z += b.z * w; } O[i * 3] = x; O[i * 3 + 1] = y; O[i * 3 + 2] = z; }
+  const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(O, 3)); G.setIndex(g.index); return G;
+}

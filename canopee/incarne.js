@@ -5,7 +5,8 @@ import { N, hote } from './reseau.js';
 import { rayon, appui } from './monde.js';
 import { NIVEAUX } from './niveau.js';
 import { Lianes, Eclairs } from './monstres.js';
-import { VARIANTES } from './persos.js';
+import { VARIANTES, figerSinge } from './persos.js';
+import { figerTete } from './tetes.js';
 import { SKINS, singeDe } from './skins.js';
 import { visiere } from './zombis.js';
 import { P, G, H, S, OPT, autres, temps, emettre, message, memeLieu, choc, vibrer, lacher, Rendu, cam, moi, formeDe, horde } from './jeu.js';
@@ -72,12 +73,12 @@ function ligoter() { const C = G.ch; for (const [de, l] of TIRE) { const p = tet
 /* ---------- l'écholocalisation : des silhouettes figées à l'instant du cri, vues à travers les murs, qui s'effacent en trois secondes ---------- */
 const ECHO = { t: -99, moi: 0, m: null };
 function figer(ids, moi_) {
-  if (!ECHO.m) { const g = new T.CapsuleGeometry(1, 1, 5, 12); ECHO.m = new T.InstancedMesh(g, new T.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor }), 160); ECHO.m.frustumCulled = false; ECHO.m.renderOrder = 46; S.add(ECHO.m); }
-  let n = 0; const q = new T.Quaternion(), h = V(0, 1, 0), os = (a, b, r) => { if (n >= 160) return; const d = V().subVectors(b, a), L = Math.max(.01, d.length()); q.setFromUnitVectors(h, d.divideScalar(L)); ECHO.m.setMatrixAt(n++, m4.compose(a.clone().add(b).multiplyScalar(.5), q, V(r, Math.max(r * .7, L / 2 + r * .5), r))); };
-  for (const id of ids) { const s = corps(id), t = tete(id)?.p, pe = id === N.moi ? P.perdu : autres.get(id)?.perdu || 0; if (!s?.M || !t) continue; const e = s.ech || 1, cou = surTorse(id, 0, 1.46, 0), bas = surTorse(id, 0, 1.04, 0); os(cou.clone().lerp(bas, .28), bas, .150 * e); os(t.clone().setY(t.y - .02), t.clone().setY(t.y + .07), .112 * e); os(cou, t, .06 * e); for (const i of [0, 1]) { if (pe >> i & 1) continue; const ep = surTorse(id, i ? .20 : -.20, 1.42, 0), ep2 = surTorse(id, i ? -.20 : .20, 1.42, 0), m = main(id, i), E = ep.distanceTo(m) < ep2.distanceTo(m) ? ep : ep2, co = V().setFromMatrixPosition(s.M[i ? 6 : 4]), ok = co.distanceTo(E) < 1 && co.distanceTo(m) < 1; os(cou, E, .085 * e); os(E, ok ? co : E.clone().lerp(m, .5), .062 * e); os(ok ? co : E.clone().lerp(m, .5), m, .050 * e); os(m, m.clone().setY(m.y - .05), .052 * e); } }
-  ECHO.m.count = n; ECHO.m.instanceMatrix.needsUpdate = true; ECHO.t = temps; ECHO.moi = moi_; ECHO.c = moi_ ? [.15, 1, .55] : [1, .16, .08];
+  if (!ECHO.m) { ECHO.m = new T.Group(); ECHO.mat = new T.MeshBasicMaterial({ side: T.DoubleSide, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor }); S.add(ECHO.m); }
+  for (const m of [...ECHO.m.children]) { m.geometry.dispose(); m.removeFromParent(); }
+  for (const id of ids) { const s = corps(id), sk = SKINS[s?.skin]; if (sk?.mon) horde.tetes?.poser(s, sk.mon); for (const g of [figerSinge(s), sk?.mon ? figerTete(s) : null]) if (g) { const m = new T.Mesh(g, ECHO.mat); m.frustumCulled = false; m.renderOrder = 46; ECHO.m.add(m); } }
+  ECHO.t = temps; ECHO.moi = moi_; ECHO.c = moi_ ? [.15, 1, .55] : [1, .16, .08];
 }
-function majEcho() { if (!ECHO.m) return; const k = 1 - (temps - ECHO.t) / 3; ECHO.m.visible = k > 0 && ECHO.m.count > 0; if (k > 0) ECHO.m.material.color.setRGB(...ECHO.c).multiplyScalar(Math.min(1, k * 1.25)); }
+function majEcho() { if (!ECHO.m) return; const k = 1 - (temps - ECHO.t) / 3; ECHO.m.visible = k > 0 && ECHO.m.children.length > 0; if (k > 0) ECHO.mat.color.setRGB(...ECHO.c).multiplyScalar(Math.min(1, k * 1.25)); }
 /* ---------- ce qu'on voit et ce qu'on entend ---------- */
 function lianeDe(id) { let l = LI.get(id); if (!l) LI.set(id, l = new Lianes(S)); return l; }
 /** les autres monstres soufflent, les lianes fouettent, la foudre court entre les bobines */
@@ -98,4 +99,4 @@ export function dessinerIncarne(dt) {
 }
 
 /** pour les essais : [formes visibles, secondes avant le prochain atout] */
-export const echoVu = () => [ECHO.m?.visible ? ECHO.m.count : 0, Math.ceil(pret - temps)];
+export const echoVu = () => [ECHO.m?.visible ? ECHO.m.children.length : 0, Math.ceil(pret - temps)];
