@@ -57,9 +57,12 @@ def incarne(L):
     for m, (sk, ech) in K.items():
         traque(g, 'monstre', None, m); Q = Q or a.js(LIBRE); poser(a, Q, 0); poser(c, Q, .4, cote=.65); poser(b, Q, 6, 1); avancer(g, 30); b.page.wait_for_timeout(600); avancer(g, 8)
         v = [q.js("() => { const s = JEU.autres.get(1).s; return [s.skin, s.ech]; }") for q in (a, c)]; verifie(v == [[sk, ech]] * 2, f'{m} vu par les autres : {v}'); h = [q.js("async () => (await import('./tetes.js')).tetesVues()") for q in g]; verifie(h == [[m], [], [m]], f'{m} : sa vraie tête, vue par les autres et pas par lui : {h}'); verifie(b.js("() => JEU.moi().skin") == sk, f'{m} : son propre corps'); oe = b.js("() => JEU.P.tete.p.y"); verifie(.9 < oe < 1.1, f'{m} : ses yeux à {oe:.2f} m')
+        m == 'traqueuse' and (poser(b, Q, 6, 1), clic(b, g))
         x = b.js("() => { JEU.K.KeyW = true; const p = JEU.P.tete.p.clone(); sim(24); JEU.K.KeyW = false; const d = Math.hypot(JEU.P.tete.p.x - p.x, JEU.P.tete.p.z - p.z); sim(20); return d; }"); vit[m] = x; poser(b, Q, 6, 1); avancer(g, 10)
         if m == 'ecorche':
             clic(b, g); attendre(g, [a], "() => !!JEU.P.tenu", 30, 'la liane ligote la proie'); d = a.js("() => JEU.P.tete.p.distanceTo(JEU.autres.get(1).tete.p)"); verifie(d < 1.9, f'liane : la proie reste à {d:.2f} m'); verifie(a.js("() => JEU.P.tenu.ral") == .7, 'ligoté : se libérer doit être plus long'); dit.append(f'liane {d:.1f} m')
+        if m == 'gorille':
+            poser(b, Q, 6, 1); avancer(g, 6); clic(b, g); avancer(g, 6); r = [q.js("async () => (await import('./incarne.js')).echoVu()") for q in g]; verifie(r[0][0] > 4 and r[1][0] > 9 and r[2][0] > 4, f'silhouettes {r}'); verifie(r[1][1] < 60 and r[1][1] > 50, f'recharge {r}'); avancer(g, 100); r2 = [q.js("async () => (await import('./incarne.js')).echoVu()") for q in g]; verifie([i[0] for i in r2] == [0, 0, 0], f'elles disparaissent {r2}'); dit.append(f'écho {r[1][0]} formes')
         if m == 'recousu':
             clic(b, g); attendre(g, [a, c], "() => JEU.P.chocT > 0", 30, 'la décharge touche les deux proies'); dit.append('décharge : 2 proies')
             poser(b, Q, 5, 1); poser(c, Q, 7.7, 1); b.js("async () => { const I = await import('./incarne.js'); I.oublierPouvoirs(); }"); [q.js("async () => { (await import('./incarne.js')).oublierPouvoirs(); JEU.P.chocT = 0; }") for q in (a, c)]; avancer(g, 12); clic(b, g); avancer(g, 14); r = [q.js("() => JEU.P.chocT > 0") for q in (a, c)]; verifie(r == [True, False], f'décharge : devant {r[0]}, derrière lui {r[1]}')

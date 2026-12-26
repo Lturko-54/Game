@@ -13,10 +13,10 @@ import { estMonstre, enChasse, PR, libreProie } from './chasse.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), a0 = V(), b0 = V(), d0 = V(), al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 100) / 100, xr = () => Rendu.xr.isPresenting, m4 = new T.Matrix4();
 /** portée en mètres, repos en secondes ; rate : repos quand la liane n'a rien attrapé ; charge : le temps qu'il lui faut avant de foudroyer */
 export const POUVOIR = {
-  gorille: { t: 'Aucun atout, sauf la peur.', v: ['Rien que ses bras', 'et la peur qu\'il fait.'] },
-  ecorche: { n: 'Liane', t: 'Ses lianes attrapent de loin.', v: ['Elle attrape à 10 m', 'et tire la proie à toi.', 'Prête toutes les 8 s.'], portee: 10, repos: 8, rate: 3 },
-  traqueuse: { n: 'Vitesse', t: 'Elle court plus vite que tous.', v: ['Un tiers plus vite', 'que tous les autres.'] },
-  recousu: { n: 'Décharge', t: 'Il électrocute tout ce qu\'il voit.', v: ['Tout ce qui est devant', 'lui, à 7 m, est sonné.', 'Prête toutes les 11 s.'], portee: 7, repos: 11, charge: .9 }
+  gorille: { n: 'Écholocalisation', t: 'Son cri montre tout le monde à travers les murs. Lui aussi.', v: ['Il voit les proies à travers', 'les murs, 3 s. Elles aussi', 'le voient. Une par minute.'], repos: 60, duree: 3 },
+  ecorche: { n: 'Liane', t: 'Ses lianes attrapent de loin.', v: ['Elle attrape à 10 m', 'et tire la proie à toi.', 'Une par minute.'], portee: 10, repos: 60, rate: 60 },
+  traqueuse: { n: 'Vitesse', t: 'Elle fonce, plus vite que tous, pendant 8 secondes.', v: ['Un tiers plus vite que tous', 'les autres, pendant 8 s.', 'Une fois par minute.'], repos: 60, duree: 8 },
+  recousu: { n: 'Décharge', t: 'Il électrocute tout ce qu\'il voit.', v: ['Tout ce qui est devant', 'lui, à 7 m, est sonné.', 'Une par minute.'], portee: 7, repos: 60, charge: .9 }
 };
 const VOIX = { gorille: { cri: 'rug', souf: ['gron', 'souf', 'souf'] }, ecorche: { cri: 'ecri', souf: ['erale', 'gronm', 'erale'] }, traqueuse: { cri: 'tcri', souf: ['croa', 'sanglot', 'essouf'] }, recousu: { cri: 'rcri', souf: ['gronf', 'souf', 'gronf'] } };
 export const nomForme = id => SKINS[singeDe(formeDe(id))].n, criDe = id => VOIX[formeDe(id)].cri, CRI = m => VOIX[m].cri;
@@ -28,16 +28,21 @@ const corps = id => id === N.moi ? moi : autres.get(id)?.s, tete = id => id === 
 const surTorse = (id, x, y, z) => { const s = corps(id); return s?.M ? V(x, y, z).applyMatrix4(m4.multiplyMatrices(s.M[1], VARIANTES[5].inv[1])) : V(); };
 const vu = (a, b) => { const d = d0.subVectors(b, a), L = d.length(); return L < .3 || rayon(a, d.divideScalar(L), L) > L - .35; };
 /* ---------- moi, le monstre ---------- */
-let pret = 0, charge = 0; const FX = { li: new Map(), ec: new Map() }, REP = {}, TIRE = new Map(); let ECL = null; const LI = new Map();
-export const oublierPouvoirs = () => { pret = charge = 0; FX.li.clear(); FX.ec.clear(); TIRE.clear(); for (const k in REP) delete REP[k]; for (const l of LI.values()) l.cacher(); ECL?.cacher(); };
+let pret = 0, charge = 0, rapide = 0; const FX = { li: new Map(), ec: new Map() }, REP = {}, TIRE = new Map(); let ECL = null; const LI = new Map();
+export const oublierPouvoirs = () => { pret = charge = rapide = 0; ECHO.t = -99; if (ECHO.m) ECHO.m.visible = false; FX.li.clear(); FX.ec.clear(); TIRE.clear(); for (const k in REP) delete REP[k]; for (const l of LI.values()) l.cacher(); ECL?.cacher(); };
 /** une ligne pour le poignet et pour l'écran */
-export function etatPouvoir(court) { const k = POUVOIR[OPT.mon]; if (!k.portee) return OPT.mon === 'traqueuse' ? 'Tu cours plus vite' : ''; const r = Math.ceil(pret - temps); return charge ? 'CHARGE…' : r > 0 ? `${k.n} dans ${r} s` : court ? `${k.n} prête` : OPT.mon === 'ecorche' ? 'lancer une liane' : 'décharge électrique'; }
+export function etatPouvoir(court) { const k = POUVOIR[OPT.mon], r = Math.ceil(pret - temps); return charge ? 'CHARGE…' : rapide > temps ? `À FOND : ${Math.ceil(rapide - temps)} s` : temps - ECHO.t < 3 && ECHO.moi ? 'TU LES VOIS' : r > 0 ? `${k.n} dans ${r} s` : court ? `${k.n} prête` : ({ ecorche: 'lancer une liane', recousu: 'décharge électrique', gorille: 'écholocalisation', traqueuse: 'foncer' })[OPT.mon]; }
+/** la jauge du bras gauche : 0 vide, 1 prêt */
+export const jaugePouvoir = () => Math.max(0, Math.min(1, 1 - (pret - temps) / POUVOIR[OPT.mon].repos));
+/** MORDÉLIA fonce */
+export const fonce = () => rapide > temps;
 /** une phrase au départ, pour celui qui a un atout */
-export const aideAtout = () => ({ ecorche: xr() ? ' De loin, la gâchette lance une liane.' : ' De loin, le clic lance une liane.', recousu: xr() ? ' La gâchette, dans le vide, électrocute ceux qui sont devant toi.' : ' Le clic, dans le vide, électrocute ceux qui sont devant toi.', traqueuse: ' Tu cours plus vite que tous.' })[OPT.mon] || '';
-export const pouvoirPret = () => !!POUVOIR[OPT.mon].portee && !charge && temps >= pret;
+export const aideAtout = () => ({ ecorche: xr() ? ' De loin, la gâchette lance une liane.' : ' De loin, le clic lance une liane.', recousu: xr() ? ' La gâchette, dans le vide, électrocute ceux qui sont devant toi.' : ' Le clic, dans le vide, électrocute ceux qui sont devant toi.', traqueuse: xr() ? ' La gâchette, dans le vide, te fait foncer 8 secondes.' : ' Le clic, dans le vide, te fait foncer 8 secondes.', gorille: xr() ? ' La gâchette, dans le vide : tu vois tout le monde à travers les murs, et eux te voient.' : ' Le clic, dans le vide : tu vois tout le monde à travers les murs, et eux te voient.' })[OPT.mon] || '';
+export const pouvoirPret = () => !charge && temps >= pret;
 /** gâchette ou clic, sans personne à portée de main */
 export function pouvoir(h) {
-  const k = POUVOIR[OPT.mon]; if (!k.portee || charge) return false; if (temps < pret) { if (pret - temps > .6) { vibrer(h, .15, 30); message(`${k.n} : encore ${Math.ceil(pret - temps)} s`, .8); } return false; }
+  const k = POUVOIR[OPT.mon]; if (charge) return false; if (temps < pret) { if (pret - temps > .6) { vibrer(h, .15, 30); message(`${k.n} : encore ${Math.ceil(pret - temps)} s`, .8); } return false; }
+  if (!k.portee) { /* quelqu'un est presque dans ses mains : c'est une prise manquée, l'atout n'est pas gaspillé */ for (const a of autres.values()) if (libreProie(a.id) && a.tete.p.distanceTo(P.tete.p) < 2.4) return false; pret = temps + k.repos; H.forEach(q => vibrer(q, .8, 300)); if (OPT.mon === 'traqueuse') { rapide = temps + k.duree; Son.jouer('tcri', P.tete.p); message('FONCE !', 1.2); } else hote({ k: 'cecho' }); return true; }
   const X = xr(), o = X ? h.ext.clone() : P.tete.p.clone(), d = V(0, X ? -.12 : 0, -1).applyQuaternion(X ? h.q : P.tete.q).normalize();
   if (OPT.mon === 'recousu') { charge = temps + k.charge; pret = temps + k.repos; hote({ k: 'ccharge' }); H.forEach(q => vibrer(q, .4, 850)); return true; }
   /* la proie la plus proche de l'axe, visible, à portée */
@@ -49,11 +54,13 @@ export function majPouvoir() { if (charge && temps > charge) { charge = 0; const
 /* ---------- les messages ; l'hôte vérifie, chacun voit ---------- */
 export function msgIncarne(m, de) {
   const C = G.ch; switch (m.k) {
-    case 'cliane': { if (!N.hote || C.e !== 'jeu' || !C.m.includes(de) || formeDe(de) !== 'ecorche' || (REP[de] || 0) > temps || PR[de]) return true; const p = tete(de)?.p, bon = m.a >= 0 && libreProie(m.a) && p && tete(m.a) && p.distanceTo(tete(m.a).p) < POUVOIR.ecorche.portee + 1.5; REP[de] = temps + 2.5; emettre({ k: 'cliar', id: de, a: bon ? m.a : -1, m: m.m ? 1 : 0, q: m.q });
+    case 'cecho': { if (N.hote && !m.id) { if (C.e === 'jeu' && C.m.includes(de) && formeDe(de) === 'gorille' && !((REP[de] || 0) > temps)) { REP[de] = temps + 58; emettre({ k: 'cecho', id: de + 1 }); } return true; } if (!m.id) return true; const id = m.id - 1, p = tete(id)?.p; if (p) Son.jouer('rug', p); Son.jouer('sonar', null); if (P.zone !== C.niveau) return true;
+      if (id === N.moi) { const l = [...autres.keys()].filter(libreProie); figer(l, 1); message(l.length ? `${l.length} proie${l.length > 1 ? 's' : ''} en vue. Elles te voient aussi !` : 'Personne', 2.5); } else if (!estMonstre(N.moi)) { figer([id], 0); if (!P.dehors) { message('DARKMONKEY t\'a repéré. Tu le vois aussi !', 2.5); H.forEach(h => vibrer(h, .7, 250)); } } return true; }
+    case 'cliane': { if (!N.hote || C.e !== 'jeu' || !C.m.includes(de) || formeDe(de) !== 'ecorche' || (REP[de] || 0) > temps || PR[de]) return true; const p = tete(de)?.p, bon = m.a >= 0 && libreProie(m.a) && p && tete(m.a) && p.distanceTo(tete(m.a).p) < POUVOIR.ecorche.portee + 1.5; REP[de] = temps + 58; emettre({ k: 'cliar', id: de, a: bon ? m.a : -1, m: m.m ? 1 : 0, q: m.q });
       if (bon) TIRE.set(de, { a: m.a, m: m.m ? 1 : 0, t: temps }); return true; }
     case 'cliar': { FX.li.set(m.id, { a: m.a, m: m.m, q: V(...m.q), t: temps }); const p = tete(m.id)?.p; if (p) { Son.jouer('fouet', p); Son.jouer('liane', p); } if (m.a === N.moi) { P.liane = { id: m.id, t: temps }; Son.jouer('mal'); message('SES LIANES TE TIRENT !', 1.6); H.forEach(h => { h.prise = null; vibrer(h, 1, 700); }); choc(.35); } else if (m.id === N.moi && m.a >= 0) message(xr() ? 'ATTRAPÉ ! Serre la main pour le garder' : 'Attrapé de loin !', 1.8); return true; }
     case 'ccharge': { if (N.hote && !m.id) { if (C.e === 'jeu' && C.m.includes(de) && formeDe(de) === 'recousu') emettre({ k: 'ccharge', id: de + 1 }); return true; } if (!m.id) return true; const id = m.id - 1, p = tete(id)?.p; FX.ec.set(id, { c: temps, t: 0, ids: [] }); if (p) { Son.jouer('charge', p); if (id !== N.moi && !estMonstre(N.moi) && p.distanceTo(P.tete.p) < 12) message(`${nomForme(id)} SE CHARGE : CACHE-TOI !`, 1.4); } return true; }
-    case 'cfoudre': { if (!N.hote || C.e !== 'jeu' || !C.m.includes(de) || formeDe(de) !== 'recousu' || (REP[de] || 0) > temps) return true; REP[de] = temps + 8; const o = tete(de)?.p; if (!o) return true; const l = [N.moi, ...autres.keys()].filter(i => { if (!libreProie(i)) return false; const p = tete(i).p, v = V().subVectors(p, o), L = v.length(); if (L > POUVOIR.recousu.portee) return false; v.setY(0).normalize(); return v.x * m.d[0] + v.z * m.d[1] > .25 && (vu(o.clone(), p.clone()) || vu(o.clone(), p.clone().setY(p.y - .3))); }); emettre({ k: 'cfoud', id: de, ids: l }); return true; }
+    case 'cfoudre': { if (!N.hote || C.e !== 'jeu' || !C.m.includes(de) || formeDe(de) !== 'recousu' || (REP[de] || 0) > temps) return true; REP[de] = temps + 58; const o = tete(de)?.p; if (!o) return true; const l = [N.moi, ...autres.keys()].filter(i => { if (!libreProie(i)) return false; const p = tete(i).p, v = V().subVectors(p, o), L = v.length(); if (L > POUVOIR.recousu.portee) return false; v.setY(0).normalize(); return v.x * m.d[0] + v.z * m.d[1] > .25 && (vu(o.clone(), p.clone()) || vu(o.clone(), p.clone().setY(p.y - .3))); }); emettre({ k: 'cfoud', id: de, ids: l }); return true; }
     case 'cfoud': { const f = FX.ec.get(m.id) || {}; FX.ec.set(m.id, { ...f, c: 0, t: temps, ids: m.ids }); const p = tete(m.id)?.p; if (p) { Son.jouer('foudre', p); choc(Math.max(0, Math.min(.5, .6 - p.distanceTo(P.tete.p) * .05))); }
       if (m.ids.includes(N.moi) && !P.tenu) { P.chocT = temps + 3.2; if (P.lampe) P.lampe = 0; H.forEach(h => { if (h.objet) lacher(h, 1); h.prise = null; vibrer(h, 1, 900); }); visiere(.25); Son.jouer('mal'); message('ÉLECTROCUTÉ : tu te traînes pendant 3 s', 3); } else if (m.id === N.moi) message(m.ids.length ? `${m.ids.length > 1 ? m.ids.length + ' proies électrocutées' : 'Électrocuté'} : fonce !` : 'Personne à portée', 2); return true; }
   } return false;
@@ -62,11 +69,20 @@ export function msgIncarne(m, de) {
 export function tirerParLiane() { const l = P.liane; if (!l) return; const p = tete(l.id)?.p; if (!p || temps - l.t > 1.5 || P.tenu || P.mortCh || P.dehors) { P.liane = null; return; } if (temps - l.t < .16) return; const d = a0.subVectors(p, P.tete.p), L = d.length(); if (L > 1.25) P.vel.lerp(d.setLength(Math.min(11, 3 + L * 2.2)), .35); else P.vel.multiplyScalar(.6); }
 /** l'hôte : la proie est arrivée contre lui (ou presque, si quelque chose l'a bloquée) : elle est ligotée */
 function ligoter() { const C = G.ch; for (const [de, l] of TIRE) { const p = tete(de)?.p, q = tete(l.a)?.p, te = temps - l.t; if (!p || !q || C.e !== 'jeu' || !C.m.includes(de) || PR[de] || !libreProie(l.a) || te > 1.9) { TIRE.delete(de); continue; } const L = p.distanceTo(q); if (te > .3 && L < 1.8 || te > 1.4 && L < 4) { TIRE.delete(de); emettre({ k: 'csai', a: l.a, par: de, m: l.m, li: 1 }); } } }
+/* ---------- l'écholocalisation : des silhouettes figées à l'instant du cri, vues à travers les murs, qui s'effacent en trois secondes ---------- */
+const ECHO = { t: -99, moi: 0, m: null };
+function figer(ids, moi_) {
+  if (!ECHO.m) { const g = new T.CapsuleGeometry(1, 1, 5, 12); ECHO.m = new T.InstancedMesh(g, new T.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor }), 160); ECHO.m.frustumCulled = false; ECHO.m.renderOrder = 46; S.add(ECHO.m); }
+  let n = 0; const q = new T.Quaternion(), h = V(0, 1, 0), os = (a, b, r) => { if (n >= 160) return; const d = V().subVectors(b, a), L = Math.max(.01, d.length()); q.setFromUnitVectors(h, d.divideScalar(L)); ECHO.m.setMatrixAt(n++, m4.compose(a.clone().add(b).multiplyScalar(.5), q, V(r, Math.max(r * .7, L / 2 + r * .5), r))); };
+  for (const id of ids) { const s = corps(id), t = tete(id)?.p, pe = id === N.moi ? P.perdu : autres.get(id)?.perdu || 0; if (!s?.M || !t) continue; const e = s.ech || 1, cou = surTorse(id, 0, 1.46, 0), bas = surTorse(id, 0, 1.04, 0); os(cou.clone().lerp(bas, .28), bas, .150 * e); os(t.clone().setY(t.y - .02), t.clone().setY(t.y + .07), .112 * e); os(cou, t, .06 * e); for (const i of [0, 1]) { if (pe >> i & 1) continue; const ep = surTorse(id, i ? .20 : -.20, 1.42, 0), ep2 = surTorse(id, i ? -.20 : .20, 1.42, 0), m = main(id, i), E = ep.distanceTo(m) < ep2.distanceTo(m) ? ep : ep2, co = V().setFromMatrixPosition(s.M[i ? 6 : 4]), ok = co.distanceTo(E) < 1 && co.distanceTo(m) < 1; os(cou, E, .085 * e); os(E, ok ? co : E.clone().lerp(m, .5), .062 * e); os(ok ? co : E.clone().lerp(m, .5), m, .050 * e); os(m, m.clone().setY(m.y - .05), .052 * e); } }
+  ECHO.m.count = n; ECHO.m.instanceMatrix.needsUpdate = true; ECHO.t = temps; ECHO.moi = moi_; ECHO.c = moi_ ? [.15, 1, .55] : [1, .16, .08];
+}
+function majEcho() { if (!ECHO.m) return; const k = 1 - (temps - ECHO.t) / 3; ECHO.m.visible = k > 0 && ECHO.m.count > 0; if (k > 0) ECHO.m.material.color.setRGB(...ECHO.c).multiplyScalar(Math.min(1, k * 1.25)); }
 /* ---------- ce qu'on voit et ce qu'on entend ---------- */
 function lianeDe(id) { let l = LI.get(id); if (!l) LI.set(id, l = new Lianes(S)); return l; }
 /** les autres monstres soufflent, les lianes fouettent, la foudre court entre les bobines */
 export function dessinerIncarne(dt) {
-  const C = G.ch; if (N.hote && TIRE.size) ligoter(); if (C.e === 'jeu') tirerParLiane(); let ec = 0;
+  const C = G.ch; majEcho(); if (N.hote && TIRE.size) ligoter(); if (C.e === 'jeu') tirerParLiane(); let ec = 0;
   for (const i of C.m) {
     const s = corps(i), a = autres.get(i), t = tete(i); if (!t || i !== N.moi && (!a || a.absent || !memeLieu(a.zone))) { LI.get(i)?.cacher(); continue; }
     if (a) { const d = t.p.distanceTo(P.tete.p); if (!estMonstre(N.moi)) G.peur = Math.max(G.peur, Math.max(0, Math.min(1, 1.35 - d / 10))); if ((a.soT = (a.soT || 1) - dt) < 0) { a.soT = al(2.6, 5); const l = VOIX[formeDe(i)].souf; Son.jouer(l[Math.random() * l.length | 0], t.p); } }
@@ -80,3 +96,6 @@ export function dessinerIncarne(dt) {
   }
   for (const [i, l] of LI) if (!C.m.includes(i)) l.cacher(); if (ec) ECL.fin(1.2); else ECL?.cacher();
 }
+
+/** pour les essais : [formes visibles, secondes avant le prochain atout] */
+export const echoVu = () => [ECHO.m?.visible ? ECHO.m.count : 0, Math.ceil(pret - temps)];

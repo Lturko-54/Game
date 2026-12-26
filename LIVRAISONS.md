@@ -2,6 +2,40 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.11 : écholocalisation de DARKMONKEY, atouts une fois par minute (26 décembre 2026)
+
+### Pourquoi
+
+Demande de Fatih : DARKMONKEY ne voit rien, il lui faut un atout ; les atouts en chasse doivent être limités.
+
+### Ce qui change
+
+- **DARKMONKEY : écholocalisation.** Gâchette (ou clic) dans le vide : il voit la silhouette de chaque proie à travers les murs, figée à l'instant du cri, pendant 3 secondes, de moins en moins forte. Les proies voient la sienne pendant le même temps.
+- **Tous les monstres joués.** Un atout par minute : liane, décharge, écholocalisation, course. Une liane manquée compte aussi.
+- **MORDÉLIA.** Sa vitesse n'est plus permanente : elle fonce 8 secondes, une fois par minute.
+- **Bras gauche.** Le nom de l'atout, les secondes qui restent et une jauge.
+- Si une proie est à moins de 2,4 m, DARKMONKEY et MORDÉLIA ne gaspillent pas leur atout sur une prise manquée.
+
+### Fichiers
+
+`incarne.js`, `jeu.js`, `tests/incarne.py`. `PROTO` passe à 109.
+
+### Ce qui n'a pas changé
+
+Le sonar toutes les 45 secondes de La Chasse, les prises, les monstres joués par l'ordinateur.
+
+### Vérifié ici
+
+À trois joueurs simulés : silhouettes des deux côtés, disparition, recharge, vitesse ; au casque simulé : la liane. Images des silhouettes, sans mur entre les joueurs.
+
+### À essayer sur un vrai Quest
+
+L'écholocalisation à travers un mur, la jauge au bras gauche, l'équilibre d'une minute.
+
+### Revenir en arrière
+
+Reprendre la version 10.10 (commit d1f92b3).
+
 ## 10.10 : bureau à écrans, coin des monstres, affiches de La Chasse (26 décembre 2026)
 
 ### Pourquoi
