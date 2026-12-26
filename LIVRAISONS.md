@@ -2,6 +2,32 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.13 : écholocalisation plus sobre (27 décembre 2026)
+
+### Pourquoi
+
+Demande de Fatih : moins flashy, plus proche d'une vraie écholocalisation.
+
+### Ce qui change
+
+- Une onde part du cri et court au sol. Chaque silhouette apparaît quand l'onde la touche, par ses contours, traversée d'échos, puis s'efface. Couleurs éteintes : gris bleu pour DARKMONKEY, rouge sombre pour les proies.
+
+### Fichiers
+
+`incarne.js`. Le réseau ne change pas (`PROTO` 109).
+
+### Vérifié ici
+
+Images des deux points de vue à trois moments ; trois joueurs simulés.
+
+### À essayer sur un vrai Quest
+
+La lisibilité derrière un mur, sur une carte claire et sur une carte sombre.
+
+### Revenir en arrière
+
+Reprendre la version 10.12.
+
 ## 10.12 : écholocalisation, la vraie silhouette (26 décembre 2026)
 
 ### Pourquoi

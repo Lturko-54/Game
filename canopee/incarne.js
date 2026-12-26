@@ -30,7 +30,7 @@ const surTorse = (id, x, y, z) => { const s = corps(id); return s?.M ? V(x, y, z
 const vu = (a, b) => { const d = d0.subVectors(b, a), L = d.length(); return L < .3 || rayon(a, d.divideScalar(L), L) > L - .35; };
 /* ---------- moi, le monstre ---------- */
 let pret = 0, charge = 0, rapide = 0; const FX = { li: new Map(), ec: new Map() }, REP = {}, TIRE = new Map(); let ECL = null; const LI = new Map();
-export const oublierPouvoirs = () => { pret = charge = rapide = 0; ECHO.t = -99; if (ECHO.m) ECHO.m.visible = false; FX.li.clear(); FX.ec.clear(); TIRE.clear(); for (const k in REP) delete REP[k]; for (const l of LI.values()) l.cacher(); ECL?.cacher(); };
+export const oublierPouvoirs = () => { pret = charge = rapide = 0; ECHO.t = -99; if (ECHO.m) ECHO.m.visible = ECHO.sol.visible = false; FX.li.clear(); FX.ec.clear(); TIRE.clear(); for (const k in REP) delete REP[k]; for (const l of LI.values()) l.cacher(); ECL?.cacher(); };
 /** une ligne pour le poignet et pour l'écran */
 export function etatPouvoir(court) { const k = POUVOIR[OPT.mon], r = Math.ceil(pret - temps); return charge ? 'CHARGE…' : rapide > temps ? `À FOND : ${Math.ceil(rapide - temps)} s` : temps - ECHO.t < 3 && ECHO.moi ? 'TU LES VOIS' : r > 0 ? `${k.n} dans ${r} s` : court ? `${k.n} prête` : ({ ecorche: 'lancer une liane', recousu: 'décharge électrique', gorille: 'écholocalisation', traqueuse: 'foncer' })[OPT.mon]; }
 /** la jauge du bras gauche : 0 vide, 1 prêt */
@@ -56,7 +56,7 @@ export function majPouvoir() { if (charge && temps > charge) { charge = 0; const
 export function msgIncarne(m, de) {
   const C = G.ch; switch (m.k) {
     case 'cecho': { if (N.hote && !m.id) { if (C.e === 'jeu' && C.m.includes(de) && formeDe(de) === 'gorille' && !((REP[de] || 0) > temps)) { REP[de] = temps + 58; emettre({ k: 'cecho', id: de + 1 }); } return true; } if (!m.id) return true; const id = m.id - 1, p = tete(id)?.p; if (p) Son.jouer('rug', p); Son.jouer('sonar', null); if (P.zone !== C.niveau) return true;
-      if (id === N.moi) { const l = [...autres.keys()].filter(libreProie); figer(l, 1); message(l.length ? `${l.length} proie${l.length > 1 ? 's' : ''} en vue. Elles te voient aussi !` : 'Personne', 2.5); } else if (!estMonstre(N.moi)) { figer([id], 0); if (!P.dehors) { message('DARKMONKEY t\'a repéré. Tu le vois aussi !', 2.5); H.forEach(h => vibrer(h, .7, 250)); } } return true; }
+      if (id === N.moi) { const l = [...autres.keys()].filter(libreProie); figer(l, 1, id); message(l.length ? `${l.length} proie${l.length > 1 ? 's' : ''} en vue. Elles te voient aussi !` : 'Personne', 2.5); } else if (!estMonstre(N.moi)) { figer([id], 0, id); if (!P.dehors) { message('DARKMONKEY t\'a repéré. Tu le vois aussi !', 2.5); H.forEach(h => vibrer(h, .7, 250)); } } return true; }
     case 'cliane': { if (!N.hote || C.e !== 'jeu' || !C.m.includes(de) || formeDe(de) !== 'ecorche' || (REP[de] || 0) > temps || PR[de]) return true; const p = tete(de)?.p, bon = m.a >= 0 && libreProie(m.a) && p && tete(m.a) && p.distanceTo(tete(m.a).p) < POUVOIR.ecorche.portee + 1.5; REP[de] = temps + 58; emettre({ k: 'cliar', id: de, a: bon ? m.a : -1, m: m.m ? 1 : 0, q: m.q });
       if (bon) TIRE.set(de, { a: m.a, m: m.m ? 1 : 0, t: temps }); return true; }
     case 'cliar': { FX.li.set(m.id, { a: m.a, m: m.m, q: V(...m.q), t: temps }); const p = tete(m.id)?.p; if (p) { Son.jouer('fouet', p); Son.jouer('liane', p); } if (m.a === N.moi) { P.liane = { id: m.id, t: temps }; Son.jouer('mal'); message('SES LIANES TE TIRENT !', 1.6); H.forEach(h => { h.prise = null; vibrer(h, 1, 700); }); choc(.35); } else if (m.id === N.moi && m.a >= 0) message(xr() ? 'ATTRAPÉ ! Serre la main pour le garder' : 'Attrapé de loin !', 1.8); return true; }
@@ -72,13 +72,19 @@ export function tirerParLiane() { const l = P.liane; if (!l) return; const p = t
 function ligoter() { const C = G.ch; for (const [de, l] of TIRE) { const p = tete(de)?.p, q = tete(l.a)?.p, te = temps - l.t; if (!p || !q || C.e !== 'jeu' || !C.m.includes(de) || PR[de] || !libreProie(l.a) || te > 1.9) { TIRE.delete(de); continue; } const L = p.distanceTo(q); if (te > .3 && L < 1.8 || te > 1.4 && L < 4) { TIRE.delete(de); emettre({ k: 'csai', a: l.a, par: de, m: l.m, li: 1 }); } } }
 /* ---------- l'écholocalisation : des silhouettes figées à l'instant du cri, vues à travers les murs, qui s'effacent en trois secondes ---------- */
 const ECHO = { t: -99, moi: 0, m: null };
-function figer(ids, moi_) {
-  if (!ECHO.m) { ECHO.m = new T.Group(); ECHO.mat = new T.MeshBasicMaterial({ side: T.DoubleSide, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor }); S.add(ECHO.m); }
+function figer(ids, moi_, de) {
+  if (!ECHO.m) { ECHO.m = new T.Group(); ECHO.mat = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, side: T.FrontSide, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, uniforms: { t: { value: 0 }, v: { value: 22 }, o: { value: V() }, c: { value: new T.Color() } }, vertexShader: 'varying vec3 w,n;void main(){w=position;n=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 w,n;uniform float t,v;uniform vec3 o,c;void main(){float d=distance(w,o),e=t-d/v;if(e<0.)discard;
+/* le contour surtout ; le corps n'est qu'une ombre traversée par les échos */float f=1.-abs(dot(normalize(n),normalize(cameraPosition-w)));float bord=smoothstep(.45,.95,f),front=exp(-e*7.),ec=pow(.5+.5*sin((d-t*1.6)*42.),6.)*exp(-e*1.1),vie=pow(max(0.,1.-t/3.),1.4);float k=(.05+.62*bord+.30*ec+.75*front*(.35+bord))*vie;gl_FragColor=vec4(c*k,1.);
+#include <colorspace_fragment>
+}` });
+    /* l'onde qui court au sol, depuis celui qui a crié */ ECHO.sol = new T.Mesh(new T.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { t: ECHO.mat.uniforms.t, v: ECHO.mat.uniforms.v, c: ECHO.mat.uniforms.c }, vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 p;uniform float t,v;uniform vec3 c;void main(){float d=length(p),k=0.;for(int i=0;i<3;i++){float r=(t-float(i)*.16)*v,q=r-d;if(r>0.)k+=(exp(-abs(q)*9.)+.30*step(0.,q)*exp(-q*1.1))*(1.-float(i)*.3);}k*=.30*exp(-d*.055)*smoothstep(45.,30.,d);gl_FragColor=vec4(c*k,1.);
+#include <colorspace_fragment>
+}` })); ECHO.sol.frustumCulled = false; ECHO.sol.renderOrder = 3; ECHO.sol.visible = false; S.add(ECHO.sol); S.add(ECHO.m); }
   for (const m of [...ECHO.m.children]) { m.geometry.dispose(); m.removeFromParent(); }
-  for (const id of ids) { const s = corps(id), sk = SKINS[s?.skin]; if (sk?.mon) horde.tetes?.poser(s, sk.mon); for (const g of [figerSinge(s), sk?.mon ? figerTete(s) : null]) if (g) { const m = new T.Mesh(g, ECHO.mat); m.frustumCulled = false; m.renderOrder = 46; ECHO.m.add(m); } }
-  ECHO.t = temps; ECHO.moi = moi_; ECHO.c = moi_ ? [.15, 1, .55] : [1, .16, .08];
+  for (const id of ids) { const s = corps(id), sk = SKINS[s?.skin]; if (sk?.mon) horde.tetes?.poser(s, sk.mon); for (const g of [figerSinge(s), sk?.mon ? figerTete(s) : null]) if (g) { g.computeVertexNormals(); const m = new T.Mesh(g, ECHO.mat); m.frustumCulled = false; m.renderOrder = 46; ECHO.m.add(m); } }
+  ECHO.t = temps; ECHO.moi = moi_; { const p = (tete(de)?.p || P.tete.p).clone(), u = ECHO.mat.uniforms; let L = 0; for (const i of ids) L = Math.max(L, tete(i)?.p.distanceTo(p) || 0); u.v.value = Math.max(16, L / .9); u.o.value.copy(p); u.c.value.set(...(moi_ ? [.42, .66, .72] : [.62, .20, .14])); u.t.value = 0; ECHO.sol.position.set(p.x, appui(p.x, p.y, p.z) + .03, p.z); }
 }
-function majEcho() { if (!ECHO.m) return; const k = 1 - (temps - ECHO.t) / 3; ECHO.m.visible = k > 0 && ECHO.m.children.length > 0; if (k > 0) ECHO.mat.color.setRGB(...ECHO.c).multiplyScalar(Math.min(1, k * 1.25)); }
+function majEcho() { if (!ECHO.m) return; const e = temps - ECHO.t, on = e < 3; ECHO.m.visible = on && ECHO.m.children.length > 0; ECHO.sol.visible = on; ECHO.mat.uniforms.t.value = e; }
 /* ---------- ce qu'on voit et ce qu'on entend ---------- */
 function lianeDe(id) { let l = LI.get(id); if (!l) LI.set(id, l = new Lianes(S)); return l; }
 /** les autres monstres soufflent, les lianes fouettent, la foudre court entre les bobines */
