@@ -1,5 +1,6 @@
 // Hard Monkey — tenir pour de vrai : chaque arme a un poids et un manche. On la prend où l'on veut, à une ou deux mains, on la lance, on la rattrape
 import * as T from './lib/three.module.js';
+import { impact } from './impact.js';
 import * as Son from './son.js';
 import { contact } from './monde.js';
 import { ARMES, INCL } from './persos.js';
@@ -86,7 +87,7 @@ function buter(o, F, x, r0, wp, k2, reb, fr) {
       t1.copy(u1).addScaledVector(nn, -un); const tl = t1.length(); if (tl > .01) { t1.divideScalar(tl); c1.crossVectors(r1, t1); const jt = Math.min(fr * j, tl / (wp + c1.lengthSq() / k2)); o.v.addScaledVector(t1, -jt * wp); o.w.addScaledVector(c1, -jt / k2); } } o.contact = temps; if (nn.y > .55 && (F.fusil ? q.v.z < -.15 : q.v.dot(AX) > .2)) o.solT = temps; /* la lame ou le canon touche le sol ; le bout du manche ne compte pas */
   } return choc;
 }
-function sonner(o, F, k, h) { if (k < 1.2 || temps - (o.sT || -9) < .11 || h?.touche && k < 4) return; o.sT = temps; const v = clamp(k / 7, .12, 1); Son.jouer(F.bois ? 'bute' : 'tinte', o.pc, v); if (!F.bois && k > 3.2) eclabousse(o.pc, 3 + k | 0, '#ffd890', 2.2); if (h) vibrer(h, clamp(.12 + v * .8, 0, 1), 30 + 40 * v); }
+function sonner(o, F, k, h) { if (k < 1.2 || temps - (o.sT || -9) < .11 || h?.touche && k < 4) return; o.sT = temps; const v = clamp(k / 7, .12, 1); Son.jouer(F.bois ? 'bute' : 'tinte', o.pc, v * .55); if (k > 1.8) impact(o.pc, v); if (!F.bois && k > 3.2) eclabousse(o.pc, 3 + k | 0, '#ffd890', 2.2); if (h) vibrer(h, clamp(.12 + v * .8, 0, 1), 30 + 40 * v); }
 function pasTenu(o, dt) {
   if (o.mur && tenirMur(o, dt)) return; const F = fer(o), g = o.g, h = g.h, h2 = o.g2?.h; tq.copy(h.q).multiply(g.q); tx.copy(h.ext); rG.copy(AX).multiplyScalar(F.fusil ? 0 : g.s);
   if (h2) { dB.subVectors(h2.ext, h.ext); const L = dB.length(); dA.copy(o.g2.b).sub(rG); const l0 = dA.length(); dA.divideScalar(l0).applyQuaternion(tq); if (L > .04) { dB.divideScalar(L); if (dA.dot(dB) > -.6) tq.premultiply(q1.setFromUnitVectors(dA, dB)); } if (h.neuf || h2.neuf) h2.neuf = 0; else if (p1.copy(o.g2.b).applyQuaternion(o.q).add(o.p).distanceTo(h2.ext) > .42) { h2.objet = null; o.g2 = null; vibrer(h2, .5, 50); } }

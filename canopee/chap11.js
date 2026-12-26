@@ -18,7 +18,7 @@ import { uT, matVoile, matArgent, Bras, flaque, BRUIT } from './argent.js';
 import { Machine, Lueurs, Liane, Onde, PIERRES, DUREE } from './pouvoirs.js';
 import { noir, eclaircir, brancherOreille } from './chasse.js';
 import { nav, batirNav, batirSol, navPiece, caseDe, centre } from './nav.js';
-import { pointer } from './histoire.js';
+import { pointer, rang } from './histoire.js';
 import { evt } from './succes.js';
 import { P, G, H, S, autres, temps, nb, emettre, message, choc, vibrer, clavier, Rendu, presents, nomDe, objectifSet, ZS, ZJ, trous, creerTrou, viderTrous, blesser, relever, munir, teleporter, allerZone, phase, fumee, eclabousse, CROC, choisirMur, murReel, enAR, prechaufferLieu, coffresDe } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 100) / 100, HAUT = V(0, 1, 0), tn = V(), td = V(), te = V(), tf = V(), Q = new T.Quaternion(), xr = () => Rendu.xr.isPresenting, lisse = k => k * k * (3 - 2 * k);
@@ -78,7 +78,7 @@ async function batirSalonDeco() {
 function ombreReelle() { const m = CC.ombre = new T.Mesh(new T.SphereGeometry(9, 32, 20), new T.ShaderMaterial({ side: T.BackSide, transparent: true, depthTest: false, depthWrite: false, fog: false, uniforms: { k: { value: 0 }, d: { value: V(0, 0, -1) }, l: { value: 0 }, uT }, vertexShader: 'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}', fragmentShader: 'varying vec3 p;uniform float k,l,uT;uniform vec3 d;void main(){vec3 v=normalize(p-cameraPosition);float c=smoothstep(.86,.97,dot(v,d))*l;gl_FragColor=vec4(0.,0.,0.,k*(.93-.86*c));}' })); m.renderOrder = -40; m.frustumCulled = false; m.visible = false; carte.add(m); }
 /* ================= entrer et quitter ================= */
 let charge = 0; export async function entrer(p) {
-  const c = ++charge, la = () => c === charge && enC11(); r = null; razH(); razF(); noir('CHAPITRE 11', 'Chez toi', 0, 3); Son.jouer('jump'); G.lieu = enAR() ? '' : 'maison';
+  const c = ++charge, la = () => c === charge && enC11(); r = null; razH(); razF(); noir(`CHAPITRE ${rang(11)}`, 'Chez toi', 0, 3); Son.jouer('jump'); G.lieu = enAR() ? '' : 'maison';
   try { await Promise.all([preparer(), new Promise(f => setTimeout(f, 2400))]); } catch (e) { console.error(e); if (la()) { message('Ce chapitre n\'a pas pu être chargé', 6); eclaircir(); if (N.hote) phase('planque'); } return; } if (!la()) return;
   if (!L.mr) { ouvrirLieuS('maison'); P.zoneH = 'maison'; allerZone('maison'); await prechaufferLieu('maison'); if (!la()) return; placerMoi(); } else P.zoneH = 'salon'; installerLieu(); coffresDe('c11', L.cof); poserTout(); Object.assign(CROC, { balle, lame, lent: () => temps < HO.lent && N.hote ? D().lent : 1, inter, but }); radio.raz(); brancherOreille(parlerLea, 'Léa', 'elle', enC11, 'lea11', 'Parle à Léa : elle comprend et elle répond'); r = etat0(p?.cp || 0); if (r.cp) radio.dire('r1', { dans: 1 }); if (N.hote) etat(); eclaircir();
 }

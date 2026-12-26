@@ -253,9 +253,12 @@ def chap10(L):
     verifie(rc(a)['cab'] == 3, f"les câbles ne s'arrachent pas : {rc(a)}"); jusque(g, "() => rc().et === 3 && C10.X().BN.e === 'meurt'", 10, 'il tombe')
     # la pierre, la main, la clé
     avancer(g, 26); b.js("() => { const p = C10.dyn(), f = C10.X().BN.f; va(p.x + f.x * 1.1, p.z + f.z * 1.1); }"); avancer(g, 6); b.js("() => { const p = C10.dyn(); E_(p.x, p.y, p.z); }"); jusque(g, "() => rc().et === 4 && rc().by === %d" % bb, 20, "la pierre n'est pas prise"); avancer(g, 6); verifie(b.js("() => !!JEU.P.fixe") and not a.js("() => !!JEU.P.fixe"), 'sa main ne tient pas le bon joueur')
-    jusque(g, "() => rc()?.et === 5", 160, 'il donne la clé'); verifie(not b.js("() => !!JEU.P.fixe"), "l'invité reste bloqué"); jusque(g, "() => JEU.G.ph === 'planque'", 120, 'retour à la planque'); avancer(g, 30); verifie(all(j.js("() => !!HI.infos(10)") for j in g), "le chapitre 10 n'est pas gardé chez les deux"); verifie(not any(j.js("() => VOI.estNoir()") for j in g), "l'écran reste noir à la planque")
+    jusque(g, "() => rc()?.et === 5", 160, 'il donne la clé, la porte s ouvre'); verifie(not b.js("() => !!JEU.P.fixe"), "l'invité reste bloqué"); verifie(all(j.js("() => rc().cp") == 4 for j in g), 'pas de point de reprise à la porte'); verifie(all(j.js("() => C10.CC.pan?.visible") for j in g), "pas de compte à rebours au-dessus de la porte")
+    # trente secondes de répit, puis il se relève et poursuit, clé ou pas
+    verifie(a.js("() => C10.X().BN.e") == 'meurt', 'il ne laisse pas de répit'); a.js("() => { C10.HO.tS = .6; }"); jusque(g, "() => rc().fou === 1", 20, 'il devient fou chez les deux'); attendu = a.js("() => C10.X().BN.e"); jusque(g, "() => ['chasse', 'tend', 'lance', 'capture', 'mange'].includes(C10.X().BN.e)", 80, 'il poursuit : ' + str(attendu)); d0 = a.js("() => C10.X().BN.p.distanceTo(JEU.P.tete.p)")
+    b.js("() => va(17, -20.9)"); jusque(g, "() => rc()?.et === 6 || JEU.G.ph === 'planque'", 30, 'sortir par la porte'); jusque(g, "() => JEU.G.ph === 'planque'", 120, 'retour à la planque'); avancer(g, 30); verifie(all(j.js("() => !!HI.infos(10)") for j in g), "le chapitre 10 n'est pas gardé chez les deux"); verifie(not any(j.js("() => VOI.estNoir()") for j in g), "l'écran reste noir à la planque")
     for j in g: verifie(not j.erreurs, f'erreurs : {j.erreurs[:2]}')
-    return f'meute {p[0]} et {p[1]}, secoué en {sec:.1f} s, un Raté tué, noir {noir}, deux câbles arrachés ensemble, pierre et clé'
+    return f'meute {p[0]} et {p[1]}, secoué en {sec:.1f} s, un Raté tué, noir {noir}, deux câbles arrachés ensemble, pierre et clé, puis fou et sortie'
 
 
 def casque10(L):
@@ -433,6 +436,17 @@ def toucher12(g, j, ou, dx=0, dz=1.2):
     j.js("([o, dx, dz]) => { const p = eval(o); prendre12(p, dx, dz); }", [ou, dx, dz]); avancer(g, 4); j.js("o => { const p = eval(o); E_(p.x, p.y, p.z); }", ou); avancer(g, 2)
 
 
+def relais(g, j, i, dx=0, dz=1.2):
+    """touche le relais i ; recommence si l'hôte ne l'avait pas encore vu arriver"""
+    for _ in range(5):
+        if rc(g[0])['et'] >= i + 2: return
+        toucher12(g, j, f'relais12({i})', dx, dz)
+        for q in range(12):  # rester immobile, c'est se faire prendre par sa doublure
+            for o in g: o.js("q => { const t = JEU.P.tete.p; JEU.teleporter(t.x + (q % 6 < 3 ? .3 : -.3), t.z + (q % 4 < 2 ? .25 : -.25), 0, t.y); }", q)
+            avancer(g, 2)
+    if rc(g[0])['et'] < i + 2: raise AssertionError(f'le relais {i} ne part pas : ' + str([q.js("([i]) => JSON.stringify([rc(), JEU.P.tete.p.toArray().map(v => +v.toFixed(1)), relais12(i).toArray(), JEU.P.terre, !!JEU.P.tenu, JEU.P.mortCh, C12.X().BN.e, C12.inter().map(o => [o.mot, +o.p.distanceTo(JEU.P.tete.p).toFixed(1)]), document.getElementById('msg').textContent])", [i]) for q in g]))
+
+
 def chap12(L):
     """chapitre 12 à deux : les relais qui retournent la carte, les doublures foudroyées, la roche cassée par DARKMONKEY, les trois visages, la verte, la pierre d'argent, l'épilogue"""
     a, b = g = L.groupe(2); lancer(g, 12, 'autre')
@@ -440,7 +454,7 @@ def chap12(L):
     ba, bb = a.js("() => JEU.N.moi"), b.js("() => JEU.N.moi"); tete = "() => JEU.P.tete.p.toArray()"
     # tomber ramène au dernier rocher, et le relais vert retourne la carte chez les deux
     avancer(g, 20); b.js("() => { JEU.teleporter(-26.5, 25, 0, 9); JEU.cam.parent.position.y = 3; }"); avancer(g, 14); jusque(g, "() => JEU.P.tete.p.y > 4", 40, 'la chute ramène sur un rocher'); jusque(g, "() => !JEU.N.hote || C12.HO.tombe === 1", 20, "l'hôte sait que quelqu'un est tombé")
-    toucher12(g, b, 'relais12(0)'); jusque(g, "() => rc().et === 2 && AU.estEnvers() === 1", 30, 'la pesanteur se retourne chez les deux'); avancer(g, 12); p = [j.js(tete) for j in g]; verifie(all(abs(q[0] + 20.5) < 3 and abs(q[2] - 8.2) < 3 and q[1] > 5.5 for q in p), f'mauvaise arrivée au temple : {p}')
+    relais(g, b, 0); jusque(g, "() => rc().et === 2 && AU.estEnvers() === 1", 30, 'la pesanteur se retourne chez les deux'); avancer(g, 12); p = [j.js(tete) for j in g]; verifie(all(abs(q[0] + 20.5) < 3 and abs(q[2] - 8.2) < 3 and q[1] > 5.5 for q in p), f'mauvaise arrivée au temple : {p}')
     # les doublures : à la même place chez les deux, trois secondes derrière ; la foudre les brise
     a.js("() => va(-9.6, 6.4, 9.2)"); b.js("() => va(-3.6, 1.2, 9.2)"); jusque(g, "() => rc().dou === 1", 60, 'les doublures arrivent'); besoin = a.js("() => C12.besoin()"); ec = []
     for k in range(9):
@@ -456,7 +470,7 @@ def chap12(L):
         if rc(a)['nd'] >= besoin: break
         avancer(g, 30)
     verifie(rc(b)['nd'] >= besoin, f"doublures foudroyées : {rc(b)['nd']} sur {besoin}"); verifie(ec and max(ec) < 2.2, f'doublure pas au même endroit chez les deux : {ec}')
-    toucher12(g, a, 'relais12(1)'); jusque(g, "() => rc().et === 3 && rc().cp === 1 && AU.estEnvers() === 0", 30, 'retour dans notre sens, premier point de reprise')
+    relais(g, a, 1); jusque(g, "() => rc().et === 3 && rc().cp === 1 && AU.estEnvers() === 0", 30, 'retour dans notre sens, premier point de reprise')
     # la cour : le gong frappé par l'invité, DARKMONKEY fend la roche
     jusque(g, "() => C12.X().BN.e !== 'absent'", 60, 'DARKMONKEY arrive'); cog = a.js("() => C12.D().cog")
     for k in range(cog):
@@ -466,9 +480,11 @@ def chap12(L):
                 b.js("q => va(-2.6 + (q % 9) * .3, 13.6, 7.2)", q); a.js("q => va(-2.6 + (q % 9) * .3, 16.4, 7.2)", q); avancer(g, 2)
                 if rc(a)['mur'] > k: break
             if rc(a)['mur'] > k: break
-    verifie(rc(b)['mur'] == cog, f"la roche tient : {rc(b)['mur']} sur {cog}"); avancer(g, 60); toucher12(g, b, 'relais12(2)', -.9, -.9); jusque(g, "() => rc().et === 4", 40, 'le relais rouge')
+    verifie(rc(b)['mur'] == cog, f"la roche tient : {rc(b)['mur']} sur {cog}"); avancer(g, 60); essais = 0
+    while rc(a)['et'] < 4 and essais < 4: essais += 1; relais(g, b, 2, -.9, -.9); avancer(g, 24)  # DARKMONKEY peut le tenir à ce moment-là
+    if rc(a)['et'] < 4: raise AssertionError('le relais rouge ne part pas : ' + str([j.js("() => JSON.stringify([rc(), JEU.P.tete.p.toArray(), JEU.P.terre, !!JEU.P.tenu, C12.X().BN.e])") for j in g]))
     # le tronc, puis l'arène
-    avancer(g, 10); toucher12(g, a, 'relais12(3)', 0, -1.1); jusque(g, "() => rc().et === 5 && rc().cp === 2", 40, 'le relais bleu'); jusque(g, "() => !JEU.N.hote || C12.PRETS.size >= 2", 260, 'les trois visages chargés chez les deux')
+    avancer(g, 10); relais(g, a, 3, 0, -1.1); jusque(g, "() => rc().et === 5 && rc().cp === 2", 40, 'le relais bleu'); jusque(g, "() => !JEU.N.hote || C12.PRETS.size >= 2", 260, 'les trois visages chargés chez les deux')
     for f, i in enumerate((2, 1, 3)):
         a.js("() => { C12.radio.raz(); C12.HO.mf.length = 0; C12.HO.ml = 0; }"); jusque(g, "() => rc().ph === 1", 160, f'visage {f + 1}'); avancer(g, 8); m = [j.js("() => JEU.G.ch.monstre") for j in g]; verifie(m[0] == m[1] == ['ecorche', 'traqueuse', 'recousu'][f], f'pas le même visage : {m}')
         a.js("() => va(6, -5, 7.2)"); b.js("i => { const p = C12.CC.soc[i].p; prendre12(p, 0, p.z < -15 ? -1.1 : 1.1); }", i); avancer(g, 3); a.js("i => { const s = C12.CC.soc[i].p; CHN.B.p.set(s.x + (s.x > 8 ? -1.5 : 1.5), 6.8, s.z); CHN.B.et = 'rode'; CHN.B.l = []; CHN.B.r = null; }", i); b.js("i => { const p = C12.CC.soc[i].p; E_(p.x, p.y, p.z); }", i); jusque(g, "() => rc().fo === %d" % (f + 1), 30, f'le visage {f + 1} se brise'); b.js("() => va(8, -5, 7.2)")

@@ -4,6 +4,7 @@ import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 import { tex, objet } from './charge.js';
 import { Singe, VARIANTES } from './persos.js';
 import { lueurs, airForet, semence, sort } from './foret.js';
+import { batirCamp } from './camp.js';
 
 let graine = 11;
 /** repart d'un hasard connu ; rend l'ancien : une carte construite plus tard est la même chez tout le monde */ export const graineA = n => { const a = graine; graine = n; return a; };
@@ -163,7 +164,7 @@ const TEINTE = { ecorce: [.25, 2.1], corde: [.35, 1.9], bois: [.22, 1.7], pierre
 
 export const OBJETS = {}, TEX = {};
 export async function preparer() {
-  const n = ['terre', 'chemin', 'ecorce', 'falaise', 'pierre', 'bois', 'chaume', 'beton', 'betonsol', 'rouille'], o = ['fougere', 'calathea', 'anthurium', 'arbuste', 'pachira', 'roc1', 'roc2', 'roc3', 'roc4', 'souche', 'tronc', 'racines', 'caisse', 'cagette', 'lanterne', 'chimie', 'microscope', 'lampe', 'fauteuil', 'soins', 'baril'];
+  const n = ['terre', 'chemin', 'ecorce', 'falaise', 'pierre', 'bois', 'chaume', 'beton', 'betonsol', 'rouille'], o = ['fougere', 'calathea', 'anthurium', 'arbuste', 'pachira', 'roc1', 'roc2', 'roc3', 'roc4', 'souche', 'tronc', 'racines', 'caisse', 'cagette', 'lanterne', 'chimie', 'microscope', 'lampe', 'fauteuil', 'soins', 'baril', 'tablebois', 'banc'];
   await Promise.all([...n.map(async k => { [TEX[k], TEX[k + '_n']] = await Promise.all([tex(`t_${k}_d.webp`, true, true), tex(`t_${k}_n.webp`, false, true)]); }), ...o.map(async k => { OBJETS[k] = await objet(k); }), tex('feuilles.webp').then(t => TEX.feuilles = t), tex('ciel.webp').then(t => { t.wrapS = T.RepeatWrapping; TEX.ciel = t; })]); TEX.corde = TEX.chaume; TEX.corde_n = TEX.chaume_n; TEX.sang = TEX.betonsol; TEX.sang_n = TEX.betonsol_n; TEX.halo = halo();
 }
 export function atelier(scene, nuit, fx = null) { FEUX = fx;
@@ -303,6 +304,7 @@ export function construire(scene) {
 
   /* champignons qui luisent : au pied des géants, le long du chemin du temple et au bord de l'eau */
   const LU = []; A.forEach(([x, z], i) => [0, 1].forEach(k => { const a = plates[i].ae + 1.9 + k * 2.3; LU.push([x + Math.cos(a) * 2.1, z + Math.sin(a) * 2.1, (i + k) % 3 === 2 ? '#7a8cff' : '#35ffc4']); })); for (let i = 0; i < 5; i++) LU.push([(i % 2 ? 1 : -1) * (2.7 + .8 * sort()), -8 - i * 3.4, i % 3 === 1 ? '#7a8cff' : '#35ffc4']); LU.push([ETANG.x - 7.9, ETANG.z + 1.5, '#7a8cff'], [ETANG.x - 6.6, ETANG.z - 5.2, '#35ffc4']); const caps = lueurs(at, sol, LU);
+  /* le camp des gardes, à la sortie du laboratoire : c'est là qu'on arrive */ batirCamp(at, { sol, boite, cyl, arbres: A.map(q => [q[0], q[1]]), arbre: A[4] });
   finir();
   const temps = { value: 0 }, semer = vegetal(at, temps, { sol, libre: (x, z) => !(Math.hypot(x - ETANG.x, z - ETANG.z) < 6.9 || (Math.abs(x) < 9 && z < -26.5 && z > -46.5) || (Math.abs(x + Math.sin(z * .4) * .8) < 1.5 && z < 0) || (Math.abs(z + Math.sin(x * .3)) < 1.5 && x < 0) || A.some(o => Math.hypot(x - o[0], z - o[1]) < 1.5)) });
   semer('fougere', 330 * dens, 5, 46 * (.6 + .4 * dens), .8, 1.7); semer('calathea', 80 * dens, 5, 40, 1, 2.1, .03); semer('anthurium', 55 * dens, 6, 44, 1.1, 2.2, .04); semer('arbuste', 24, 10, 46, .8, 1.3, .03); semer('pachira', 16, 9, 45, 1.3, 2.3, .02);

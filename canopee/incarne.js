@@ -18,7 +18,7 @@ export const POUVOIR = {
   traqueuse: { n: 'Vitesse', t: 'Elle court plus vite que tous.', v: ['Un tiers plus vite', 'que tous les autres.'] },
   recousu: { n: 'Décharge', t: 'Il électrocute tout ce qu\'il voit.', v: ['Tout ce qui est devant', 'lui, à 7 m, est sonné.', 'Prête toutes les 11 s.'], portee: 7, repos: 11, charge: .9 }
 };
-const VOIX = { gorille: { cri: 'rug', souf: ['gron', 'souf', 'souf'] }, ecorche: { cri: 'ecri', souf: ['erale', 'gron', 'erale'] }, traqueuse: { cri: 'tcri', souf: ['croa', 'sanglot', 'essouf'] }, recousu: { cri: 'rcri', souf: ['bourdon', 'souf', 'renif'] } };
+const VOIX = { gorille: { cri: 'rug', souf: ['gron', 'souf', 'souf'] }, ecorche: { cri: 'ecri', souf: ['erale', 'gronm', 'erale'] }, traqueuse: { cri: 'tcri', souf: ['croa', 'sanglot', 'essouf'] }, recousu: { cri: 'rcri', souf: ['gronf', 'souf', 'gronf'] } };
 export const nomForme = id => SKINS[singeDe(formeDe(id))].n, criDe = id => VOIX[formeDe(id)].cri, CRI = m => VOIX[m].cri;
 /** à charger avant la partie : chaque joueur peut devenir monstre */
 export function chargerFormes() { const l = new Set([OPT.mon, ...[...autres.values()].map(a => a.mon || 'gorille')]); for (const m of l) horde.peint(SKINS[singeDe(m)]); }

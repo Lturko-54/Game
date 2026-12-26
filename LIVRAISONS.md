@@ -2,6 +2,58 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.8 : la suite du rapport du 25 décembre (26 décembre 2026)
+
+### Pourquoi
+
+Le reste des corrections demandées dans le rapport : la canopée, Léa, la Backroom de l'histoire, l'abattoir, la sandbox, les sons.
+
+### Ce qui change
+
+- **Histoire, canopée.** Un chapitre par carte, neuf en tout. On arrive les mains vides, chacun s'arme à la caisse. DARKMONKEY, aveugle, remplace MORVAN : on le fait fuir, il revient sur l'hélicoptère. Léa pilote, des fusées montrent la sortie.
+- **Léa.** Elle ne tremble plus, regarde son écran ou celui qui lui parle, bouge ses mains naturellement. Son coin a quatre écrans de surveillance, un ordinateur, une chaise et un vrai matelas. Nouvelle voix française pour toutes ses répliques et toutes les consignes.
+- **Backroom.** Presque noire, avec quelques îlots de lumière : la lampe est indispensable. Les bras sortent plus loin, les néons sautent, on entend son cœur. Si personne ne décroche, Léa s'énerve puis rappelle quoi faire.
+- **Abattoir.** Une fois le courant coupé, la porte de sortie s'ouvre 30 secondes. Ensuite FERROX se relève, fou, et poursuit tout le monde.
+- **Stand de tir.** Une galerie de 20 mètres derrière le comptoir, quatre couloirs. Sur le comptoir : une carabine, un pistolet et le bouton DÉPART. Séance de 45 secondes, cibles fixes, qui glissent ou qui avancent, singes bleus à épargner, score par joueur et record.
+- **Ballons.** Ceux du décor se poussent, se prennent, se lancent et rebondissent. Les ballons gonflés s'envolent si on lâche la ficelle, et éclatent sous une balle ou une lame.
+- **Sons d'impact.** Métal, bois, béton, terre, verre et tissu ne sonnent plus pareil, pour les balles comme pour les armes.
+- **Cris et grognements.** De vrais animaux, sans effet : très graves pour DARKMONKEY et FERROX, plus hauts pour SKINLESS, aigus pour MORDÉLIA.
+- **MORDÉLIA.** Ses deux autres bras se touchent, se coupent et s'arrachent, comme les premiers.
+- **DARKMONKEY.** Un bras coupé n'emporte plus un morceau de la peau du flanc, et le corps n'a plus de trou à cet endroit.
+- **MORVAN.** Ses bras se plient et suivent le corps avec du poids.
+
+### Fichiers
+
+- Nouveaux : `rencontre.js`, `camp.js`, `pilote.js`, `poste.js`, `ballons.js`, `stand.js`, `impact.js`, `tests/canopee.py`, `tests/decor.py`.
+- Refaits : la carte de la planque, celle de la sandbox, les paquets de voix de Léa, les cris des monstres.
+- `PROTO` passe à 107 : tout le monde doit avoir la 10.8 pour jouer ensemble. La page se met à jour toute seule.
+
+### Ce qui n'a pas changé
+
+Les règles de La Chasse, de Contagion, de la survie et de « Chez toi », les chapitres 8, 11 et 12, les skins. Les répliques parlées des monstres gardent leur voix.
+
+### Risques
+
+La Backroom de l'histoire est très sombre : à juger dans le casque. La sandbox a une pièce de plus à dessiner. Les anciennes sauvegardes de l'histoire sont converties aux neuf chapitres.
+
+### Vérifié ici
+
+Essais automatiques dans un navigateur, sans casque réel : 52 essais du dossier `tests/`, seul, à deux, à trois et à quatre joueurs, au clavier et au casque simulé. Nouveaux : `canopee`, `canopee2`, `casquecanopee`, `chapitres`, `stand`, `ballons`, `impacts`, `bras2`. `bac` a trouvé une vraie erreur (le stand et le bouton SOINS se partageaient un nom de message), corrigée avant la mise en ligne. `chap12` échouait une fois sur deux parce que les joueurs de l'essai restaient immobiles et se faisaient prendre par leur doublure : c'est l'essai qui a été corrigé. Images regardées : le poste de Léa, la Backroom, le stand, DARKMONKEY découpé, MORVAN. Les 380 répliques de Léa ont été réécoutées par un logiciel de dictée, pas par une oreille humaine.
+
+Le simulateur ne dit rien de la fluidité dans le casque.
+
+### À essayer sur un vrai Quest
+
+L'acte 1 en entier à deux, la Backroom avec la lampe, une séance au stand, la sortie de l'abattoir, un ballon pris par la ficelle.
+
+### Défauts connus
+
+Un joueur qui arrive en cours de partie voit les ballons à leur place de départ. La galerie de tir n'est pas connue des zombies : ils n'y entrent pas.
+
+### Revenir en arrière
+
+Republier la 10.7.1 (`bfbf9a4`).
+
 ## 10.7.1 : les vraies têtes des monstres joués (26 décembre 2026)
 
 ### Pourquoi

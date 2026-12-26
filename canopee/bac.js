@@ -55,12 +55,12 @@ export async function ouvrirBac() {
 export function recevoirBac(p) { if (p?.lb) recevoirBloc(p.lb); if (!p || !bacPret()) return; if (p.e) recevoirEtat(p.e); if (p.mo) reprendre(p.mo); }
 export function quitterBac() { quitterBloc(); tour++; BA.pret = 0; BA.imm = BA.vect = BA.vite = 0; majForces(0); G.grav = 0; retirerBot(); peauxEntieres(); oublier(); liberer(); quitter(); eclaircir(); for (const o of CH_) o.visible = false; if (gB) gB.visible = false; mireT = .001; majCoup(1); P.elanT = 0; G.ch = null; G.barre = null; }
 /** pour celui qui arrive en cours de route */
-export const etatBac = () => ({ lb: etatBloc(), e: etat(), mo: BA.mo && !BA.mo.z?.fini ? { k: BA.mo.k, n: BA.mo.n, pv: BA.mo.pv, pvm: BA.mo.pvm, cou: BA.mo.z?.cou || 0, pc: BA.mo.z?.pc || {}, pl: (BA.mo.z?.pl || []).slice(-10) } : null });
+export const etatBac = () => ({ lb: etatBloc(), e: etat(), mo: BA.mo && !BA.mo.z?.fini ? { k: BA.mo.k, n: BA.mo.n, pv: BA.mo.pv, pvm: BA.mo.pvm, cou: BA.mo.z?.cou || 0, pc: BA.mo.z?.pc || {}, ...(BA.mo.z?.x2 ? { cou2: BA.mo.z.x2.cou, pc2: BA.mo.z.x2.pc } : {}), pl: (BA.mo.z?.pl || []).slice(-10) } : null });
 const etat = () => ({ calme: BA.calme, ami: BA.ami, lune: BA.lune, imm: BA.imm, vect: BA.vect, vite: BA.vite, pg: Object.fromEntries(Object.entries(BA.pg).map(([k, [a, b]]) => [k, [rd(temps - a), rd(b - temps)]])), dg: BA.dg });
 function recevoirEtat(e) { BA.calme = e.calme | 0; BA.ami = e.ami | 0; BA.imm = e.imm | 0; BA.vect = e.vect | 0; BA.vite = clamp(e.vite | 0, 0, 2); if (BA.lune !== (e.lune | 0)) { BA.lune = e.lune | 0; } G.grav = dedans() ? lunaire() : 0; const pg = {}; for (const k in e.pg) pg[k] = [temps - e.pg[k][0], temps + e.pg[k][1]]; BA.pg = pg; if (e.dg) BA.dg = e.dg; }
 const oublier = () => { BA.mo = null; if (G.ch) G.ch.monstre = null; visible(null); };
 /** un joueur arrive pendant qu'un monstre est là */
-async function reprendre(o) { const c = tour; await chargerBot(o.k); if (c !== tour || BA.mo) return; entrerMonstre(o); const z = BA.mo.z; z.cou = o.cou; z.pc = o.pc || {}; z.pl = o.pl || []; boiter(z); }
+async function reprendre(o) { const c = tour; await chargerBot(o.k); if (c !== tour || BA.mo) return; entrerMonstre(o); const z = BA.mo.z; z.cou = o.cou; z.pc = o.pc || {}; z.pl = o.pl || []; if (z.x2) { z.x2.cou = o.cou2 | 0; z.x2.pc = o.pc2 || {}; } boiter(z); }
 /* ================= appeler et retirer un monstre ================= */
 /** hôte : chacun charge son corps d'abord ; il n'entre que quand tout le monde est prêt */
 function appeler(k) { emettre({ k: 'sbr' }); const n = ++nMo; att = { k, n, t: temps, prets: new Set() }; emettre({ k: 'sbm', g: k, n }); }
@@ -72,22 +72,22 @@ const boiter = z => { const g = chNoirs.BETES[z.va]; if (g) g.rampe = z.va !== '
 function sortirMonstre(fumer) { const M = BA.mo; if (M?.z && !M.z.fini && fumer) { const p = v0.set(M.z.x, M.z.y + 1, M.z.z).clone(); fumee(p, 12, '#8d97a0', .6, 2.4, 1.2, 1.1, .7); Son.jouer('souf', p); } const g = M && chNoirs.BETES[M.k]; if (g) g.rampe = 0; retirerBot(); oublier(); }
 /* ================= frapper un grand monstre ================= */
 /** chez celui qui frappe : la plaie est calculée sur ce qu'il voit, l'hôte applique */
-function frapper(z, os, d, dn, main, pt, y, ext, x) { if (z.fini || !BA.mo || BA.mo.z !== z) return; hote({ k: 'sbh', n: z.n, os, d: rd(Math.min(d, 90)), dir: [rd(dn.x), rd(dn.y), rd(dn.z)], w: pt ? plaie(z, os, pt, dn, y, ext, x) : 0, y, ...(x ? { x: [rd(Math.min(99, x.kf || 0)), rd(Math.min(99, x.im || 0)), ...(x.pl || [])] } : {}) }); }
+function frapper(z, os, d, dn, main, pt, y, ext, x) { if (z.fini || !BA.mo || BA.mo.z !== z && BA.mo.z.x2 !== z) return; hote({ k: 'sbh', ...(z.deux ? { b: 1 } : {}), n: z.n, os, d: rd(Math.min(d, 90)), dir: [rd(dn.x), rd(dn.y), rd(dn.z)], w: pt ? plaie(z, os, pt, dn, y, ext, x) : 0, y, ...(x ? { x: [rd(Math.min(99, x.kf || 0)), rd(Math.min(99, x.im || 0)), ...(x.pl || [])] } : {}) }); }
 const LAME = { lame: 1, hache: 1, fil: 1 }, AR = { 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1 }, JA = { 11: 1, 12: 1, 13: 1, 14: 1, 15: 1, 16: 1 }, fini4 = a => Array.isArray(a) && a.every(Number.isFinite);
 /** hôte : les points de vie, ce qui se coupe, ce qui le sonne */
 function toucher(m, par) {
-  const M = BA.mo, z = M?.z; if (!z || z.n !== m.n || z.fini || M.pv <= 0 || !Number.isFinite(m.d) || !fini4(m.dir)) return; const os = m.os | 0, j = jointDe(os), tete = j === 3, x = fini4(m.x) ? m.x : null, kf = x ? x[0] : 9, lame = !!LAME[m.y]; if (z.cou >> j & 1 && j > 2) return;
-  if (m.y === 'arrache') { /* à deux mains, et seulement s'il est déjà bien entamé */ if (j > 2 && !(z.cou >> j & 1) && fragile(z, j) > .25 && couper(j, null, m.dir, par)) tuer(par, m.dir, os, 'arrache'); else if (par >= 0) alerterBot(par); return; }
+  const M = BA.mo, z = m.b ? M?.z?.x2 : M?.z; if (!z || z.n !== m.n || M.z.fini || M.pv <= 0 || !Number.isFinite(m.d) || !fini4(m.dir)) return; const os = m.os | 0, j = jointDe(os), tete = j === 3, x = fini4(m.x) ? m.x : null, kf = x ? x[0] : 9, lame = !!LAME[m.y]; if (z.cou >> j & 1 && j > 2) return;
+  if (m.y === 'arrache') { /* à deux mains, et seulement s'il est déjà bien entamé */ if (j > 2 && !(z.cou >> j & 1) && fragile(z, j) > .25 && couper(j, null, m.dir, par, m.b)) tuer(par, m.dir, os, 'arrache'); else if (par >= 0) alerterBot(par); return; }
   /* une lame bien orientée et rapide fait bien plus mal qu'un coup mou, et entame le membre jusqu'à le trancher */
   const fr = lame && x ? clamp(kf, 0, 2) : 0; let d = clamp(m.d, 0, 90) * (tete ? 1.6 : j > 4 ? .8 : 1) * (1 + .8 * fr); if (m.y === 'estoc') d *= 1.3; M.pv = Math.max(0, M.pv - d); if (j > 2) z.pv[j] -= d * (m.y === 'plat' ? .2 : lame ? 1.35 + .5 * fr : 1); compter(par, d);
-  emettre({ k: 'sbd', n: z.n, os, d: rd(d), dir: m.dir, w: m.w, y: m.y, pv: rd(M.pv), a: par, ...(j > 2 ? { l: rd(Math.max(0, z.pv[j])) } : {}) });
-  let mort = M.pv <= 0; if (j > 2 && z.pv[j] <= 0 && !(z.cou >> j & 1)) { const net = lame && kf > .3 && x && x[2] === j; mort = couper(j, net ? x.slice(3, 7) : null, m.dir, par) || mort; }
+  emettre({ k: 'sbd', n: z.n, os, d: rd(d), dir: m.dir, w: m.w, y: m.y, pv: rd(M.pv), a: par, ...(j > 2 ? { l: rd(Math.max(0, z.pv[j])) } : {}), ...(m.b ? { b: 1 } : {}) });
+  let mort = M.pv <= 0; if (j > 2 && z.pv[j] <= 0 && !(z.cou >> j & 1)) { const net = lame && kf > .3 && x && x[2] === j; mort = couper(j, net ? x.slice(3, 7) : null, m.dir, par, m.b) || mort; }
   if (mort) return tuer(par, m.dir, os, m.y); if (par >= 0) alerterBot(par);
   /* assez de dégâts d'un coup : il lâche sa proie ; assez en deux secondes : il est sonné */
   M.rec = M.rec.filter(r => temps - r[0] < 2); M.rec.push([temps, d]); const s = M.rec.reduce((a, r) => a + r[1], 0); if (CB.et === 'capture' && s > M.pvm * .035) { lacherBot(1); M.rec = []; } else if (s > M.pvm * .15 && temps > M.cas) { M.cas = temps + 7; M.rec = []; sonnerBot(); }
 }
 /** hôte : un membre part. Rend vrai si c'est la tête */
-function couper(j, pn, dir, par) { const M = BA.mo, z = M.z; emettre({ k: 'sbc', n: z.n, j, pn: fini4(pn) && pn.length === 4 ? pn : null, dir: dir.map(rd), a: par }); /* la vie que coûte un membre est retirée par ce message, chez tout le monde pareil */ lacherBot(1); if (j !== 3 && temps > M.cas - 4) { M.cas = temps + 7; sonnerBot(); } return j === 3; }
+function couper(j, pn, dir, par, b) { const M = BA.mo, z = M.z; emettre({ k: 'sbc', ...(b ? { b: 1 } : {}), n: z.n, j, pn: fini4(pn) && pn.length === 4 ? pn : null, dir: dir.map(rd), a: par }); /* la vie que coûte un membre est retirée par ce message, chez tout le monde pareil */ lacherBot(1); if (j !== 3 && temps > M.cas - 4) { M.cas = temps + 7; sonnerBot(); } return j === 3; }
 const tuer = (par, dir, os, y) => { const M = BA.mo; if (!M || M.z.fini) return; emettre({ k: 'sbk', n: M.n, a: par, dir: dir.map(rd), os, f: y === 'boum' || y === 'masse' ? 5 : 2.4, s: Math.round(temps - M.t0) }); };
 /** hôte : sans bras il ne tient plus personne, il mord */
 const sansBras = z => (z.cou & (1 << 5 | 1 << 6 | 1 << 7)) && (z.cou & (1 << 8 | 1 << 9 | 1 << 10)), jambes = z => (z.cou & (1 << 11 | 1 << 12 | 1 << 13) ? 1 : 0) + (z.cou & (1 << 14 | 1 << 15 | 1 << 16) ? 1 : 0), rien = () => { };
@@ -135,8 +135,8 @@ export function msgBac(m, de) {
     case 'sbp': if (N.hote && att?.n === m.n) att.prets.add(de); break;
     case 'sbi': { BA.appel = null; nMo = Math.max(nMo, m.n); entrerMonstre({ ...m, k: m.g }); const p = V(...m.p); fumee(p.clone().add(V(0, .8, 0)), 14, '#3a3f45', .7, 2.8, 1.3, 1.2, .75); Son.jouer({ traqueuse: 'hurlf', recousu: 'bobine' }[m.g] || 'rug', p); choc(.25); if (dedans()) H.forEach(h => vibrer(h, .5, 250)); msg(`${NOMS[m.g]} : ${Math.round(m.pv * 10)} points de vie. ${{ gorille: 'Aveugle, il écoute.', ecorche: 'Ses lianes attrapent de loin.', traqueuse: 'Elle grimpe partout.', recousu: 'Quand il se charge, sors de sa vue.' }[m.g]}`, 5); break; }
     case 'sbh': if (N.hote) toucher(m, de); break;
-    case 'sbd': if (z?.n === m.n) { M.pv = m.pv; if (fini4(m.w) && m.w.length >= 5) blessure(z, m.w); if (m.l !== undefined) z.pv[jointDe(m.os)] = m.l; encaisse(z, m); } break;
-    case 'sbc': if (z?.n === m.n && !(z.cou >> m.j & 1)) { const net = !!m.pn, c = trancher(z, m.j, m.pn, !net, m.dir); boiter(z); for (const h of H) if (h.tenu?.z === z && h.tenu.j === m.j) { /* arraché : il reste dans les mains */ const o = h.tenu.os; h.tenu = null; if (!h.objet && m.a === N.moi) { tenirCorps(h, c, o); vibrer(h, 1, 220); } } if (m.j !== 3) { M.pv = Math.max(1, M.pv - M.pvm * .07); Son.jouer({ traqueuse: 'tcri', recousu: 'rcri', ecorche: 'ecri' }[M.k] || 'rug', V(z.x, z.y + 1.2, z.z)); msg(`${AR[m.j] ? 'Un bras' : 'Une jambe'} de ${NOMS[M.k]} ${net ? 'coupé' : 'arraché'}${AR[m.j] ? '' : 'e'} !${sansBras(z) ? ' Il ne peut plus te tenir.' : JA[m.j] && M.k !== 'gorille' && M.k !== 'traqueuse' ? ' Il se traîne.' : ''}`.replace('arrachée', 'arrachée'), 3); } choc(.12); } break;
+    case 'sbd': if (z?.n === m.n) { M.pv = m.pv; if (fini4(m.w) && m.w.length >= 5) blessure(z, m.w); if (m.l !== undefined) (m.b && z.x2 || z).pv[jointDe(m.os)] = m.l; encaisse(z, m); } break;
+    case 'sbc': { const w = m.b ? z?.x2 : z; if (z?.n === m.n && w && !(w.cou >> m.j & 1)) { const net = !!m.pn, c = trancher(w, m.j, m.pn, !net, m.dir); boiter(z); for (const h of H) if (h.tenu?.z === w && h.tenu.j === m.j) { /* arraché : il reste dans les mains */ const o = h.tenu.os; h.tenu = null; if (!h.objet && m.a === N.moi) { tenirCorps(h, c, o); vibrer(h, 1, 220); } } if (m.j !== 3) { M.pv = Math.max(1, M.pv - M.pvm * .07); Son.jouer({ traqueuse: 'tcri', recousu: 'rcri', ecorche: 'ecri' }[M.k] || 'rug', V(z.x, z.y + 1.2, z.z)); msg(`${AR[m.j] ? 'Un bras' : 'Une jambe'} de ${NOMS[M.k]} ${net ? 'coupé' : 'arraché'}${AR[m.j] ? '' : 'e'} !${sansBras(z) ? ' Il ne peut plus te tenir.' : JA[m.j] && M.k !== 'gorille' && M.k !== 'traqueuse' ? ' Il se traîne.' : ''}`.replace('arrachée', 'arrachée'), 3); } choc(.12); } break; }
     case 'sbk': if (z?.n === m.n && !z.fini) mourirMonstre(m); break;
     case 'sbt': if (!N.hote || true) BA.dg = { t: m.t, d: m.d, m: m.m, p: { ...m.p } }; if (N.hote) { /* l'hôte garde ses décimales */ } break;
     case 'sbs': annonce('soin'); if (P.zone === Z0) { if (P.terre && !P.mortCh && !P.tenu) { relever(P.max); placer(depart()); } else if (!P.mortCh) { P.hp = P.max; if (!P.tenu) { P.perdu = 0; P.repousse = [0, 0]; } P.visiere = 0; } } msg('Tout le monde est soigné', 2.5); break;
@@ -168,7 +168,6 @@ async function batir() {
   /* le tableau des épreuves (vitesse et sauts) : au bout de la piste, et en grand au-dessus des sauts */
   { let f = null; for (const [x, y, z, a, w] of pts.epreuves) { if (!f) { f = panneau(768, 300, w); f.m.material.depthTest = true; f.m.renderOrder = 0; f.m.removeFromParent(); vitM = f; } const g = f.m.clone(); g.scale.setScalar(w / pts.epreuves[0][4]); g.position.set(x, y, z); g.rotation.set(0, a, 0); G_.add(g); } }
   batirPieges(G_, ac, acn, ray); batirNeons(G_); await batirBalance(pts.balance, G_);
-  { const [x, y, z, a, w] = pts.tirs, f = panneau(768, 170, w); f.m.material.depthTest = true; f.m.renderOrder = 0; f.m.position.set(x, y, z); f.m.rotation.y = a; f.m.removeFromParent(); G_.add(f.m); tirM = f; ecrireTir(); }
   /* le mur d'escalade glisse, ses prises tiennent */ { const vus = new Set(), av = lieu.v; for (const l of formes(Z0).values()) for (const q of l) if (q.t === 1 && !vus.has(q)) { vus.add(q); if (pts.glisse.some(([x, z]) => Math.abs(q.x - x) < .02 && Math.abs(q.z - z) < .02 && q.y > .5)) q.gl = 1; } aller(Z0); for (const [a, b, c, d, e, g, r] of pts.prises) capsule(V(a, b, c), V(d, e, g), r, { pr: 1 }); aller(av); }
   G_.visible = false; S.add(G_); gB = G_;
 }
@@ -213,9 +212,6 @@ export function poignetBac(x, mun) {
   if (viv || bo) { const k = viv ? M.pv / M.pvm : bo.v; t(viv ? NOMS[M.k] : 'MORVAN', 20, 106, '700 25', '#ffffff', 'left', 200); t(Math.max(1, Math.round(k * 100)) + ' %', 300, 106, '700 25', '#ff8a6a', 'right'); bar(116, 10, k, '#e0402a'); } else t(compteZ() ? `${compteZ()} zombie${compteZ() > 1 ? 's' : ''}` : 'Choisis sur le pupitre', 20, 110, '600 23', '#ffe3ad', 'left', 280);
   if (BA.vect) { const [u, w] = texteForces(); t(u, 20, 164, '600 21', '#ffd23a', 'left', 280); t(w, 20, 200, '600 19', '#8fd0ff', 'left', 280); return; } const d = dernier(); if (d) t(`−${mille(d)}`, 20, 164, '800 30', COUP.te ? '#ffd23a' : '#ffffff'); if (BA.dg.d > .5) t(`${mille(BA.dg.d * 10)} par s`, 300, 162, '500 21', '#9fb0bd', 'right'); t(`${nb()} joueur${nb() > 1 ? 's' : ''}${BA.ami && nb() > 1 ? ' · vos armes vous blessent' : ''}`, 20, 200, '500 19', '#8fc7b0', 'left', 280);
 }
-/* ---------- le stand de tir : ses points s'affichent au-dessus des cibles ---------- */
-let tirM = null; const TI = { n: 0, s: 0, d: 0, m: 0 }; function noterTir(n) { TI.n++; TI.s += n; TI.d = n; TI.m = Math.max(TI.m, n); ecrireTir(); }
-function ecrireTir() { const x = tirM.x; x.fillStyle = '#07090b'; x.fillRect(0, 0, 768, 170); x.strokeStyle = '#e23422'; x.lineWidth = 7; x.strokeRect(5, 5, 758, 160); const c = (X, a, b, cl) => { x.textAlign = 'left'; x.fillStyle = '#8a97a2'; x.font = '700 28px Oswald,system-ui,sans-serif'; x.fillText(a, X, 48); x.fillStyle = cl; x.font = '700 76px Oswald,system-ui,sans-serif'; x.fillText(b, X, 132); }; c(36, 'DERNIER TIR', TI.n ? TI.d + ' / 10' : '-', '#ffd23a'); c(300, 'MOYENNE', TI.n ? (TI.s / TI.n).toFixed(1).replace('.', ',') : '-', '#ffffff'); c(540, 'TIRS', String(TI.n), '#ffffff'); tirM.t.needsUpdate = true; }
 /* ================= boutons : doigt, main, ou touche E ================= */
 const touche = o => { if (temps < (P.sbT || 0)) return; P.sbT = temps + .25; o.but = 1; o.t = temps; Son.jouer('bouton', o.p); hote({ k: 'sbb', b: o.b }); };
 function enfoncer(b, a) { for (const o of CAPS) if (o.b === b && !(a === N.moi && temps - o.t < .5)) { o.but = 1; o.t = temps; if (a !== N.moi && o.p.distanceTo(P.tete.p) < 14) Son.jouer('bouton', o.p); } if (NOMS[b]) { /* le nom s'affiche tout de suite sur le cube */ BA.appel = b; } }
@@ -230,8 +226,6 @@ export function interBac() {
   const l = interChasse(); if (!BA.pret || P.zone !== Z0 || P.terre || P.tenu || P.vue) return l; const t = P.tete.p; for (const o of CAPS) if (o.p.distanceToSquared(t) < 16) l.push({ p: o.p, r: .09, mot: motT(o), agir: () => touche(o) });
   return l;
 }
-/** une balle dans une cible */
-export function tirBac(f) { for (const [x, y, z, r] of pts?.cibles || []) { const d = Math.hypot(f.x - x, f.y - y); if (Math.abs(f.z - z) < .3 && d < r) { const n = 10 - (d / r * 10 | 0); noterTir(n); Son.jouer('metal', f); return; } } }
 /* ================= pièges ================= */
 const PG = {}, ARM = 5; const on = (k, d = 0) => { const p = BA.pg[k]; return p && temps < p[1] + d ? temps - p[0] : -1; };
 function batirPieges(G_, ac, acn, ray) {

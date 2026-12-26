@@ -1,0 +1,94 @@
+"""L'histoire refaite : un chapitre, une carte ; le départ les mains vides ; DARKMONKEY dans la canopée ; Léa aux commandes."""
+from commun import *
+
+
+def verifie(ok, texte):
+    if not ok: raise AssertionError(texte)
+
+
+OUTILS = """async () => { window.RE = (await import('./rencontre.js')).RE; window.CB = (await import('./chabot.js')).B; window.HI = await import('./histoire.js'); window.PI = await import('./pilote.js'); window.LAC = { M: await import('./camp.js') };
+  window.touche = (k, n = 4) => { const c = { e: 'KeyE' }[k]; dispatchEvent(new KeyboardEvent('keydown', { code: c, key: k })); sim(n); dispatchEvent(new KeyboardEvent('keyup', { code: c, key: k })); };
+  window.versCaisse = () => { const c = JEU.COF[0], t = c.g.position; JEU.teleporter(t.x - .95, t.z - .75, Math.atan2(-.95, -.75), t.y + .3); JEU.vue(Math.atan2(-.95, -.75), -.3); };
+  window.taper = (d = 2.4) => { const z = RE.z; if (!z?.M) return; const e = z.M[2].elements; JEU.frapperZ(z, 2, d, JEU.V(.3, 0, 1), 1, JEU.V(e[12], e[13], e[14]), 'pistolet'); }; }"""
+ETAT = "() => [JEU.G.ph, JEU.P.zone, RE.e, [...JEU.P.sac].length, JEU.G.pieces.join('')]"
+
+
+def chapitres(L):
+    """neuf chapitres ; les sauvegardes et les codes d'avant se convertissent, sans rien perdre"""
+    import json
+    def avec(o): return lambda p: p.add_init_script("if (!sessionStorage.getItem('v')) { sessionStorage.setItem('v', 1); localStorage.setItem('hm-histoire', " + json.dumps(json.dumps(o)) + "); }")
+    L.neuf(); r = {}
+    CAS = {'arrivé au siège': ({'f': {'1': {'d': 1, 't': 300}, '2': {'d': 1, 't': 700}, '3': {'d': 0, 't': 400}, '4': {'d': 0, 't': 200}}, 'i': {'5': {'p': 1300, 's': ['machette', 'pompe']}}, 'r': {'c': 5, 's': None}}, [1, 2], 3, 'siege'),
+           'acte 1 fini': ({'f': {str(n): {'d': 2, 't': 100} for n in range(1, 7)}, 'i': {}, 'r': {'c': 7, 's': None, 'cp': 0}}, [1, 2, 3], 7, None),
+           'histoire finie': ({'f': {str(n): {'d': 1, 't': 100} for n in range(1, 13)}, 'i': {}, 'r': None, 'sec': {'9': 7}}, [1, 2, 3, 7, 8, 9, 10, 11, 12], 0, None)}
+    for nom, (o, finis, suite, et) in CAS.items():
+        j = L.joueur(avant=avec(o)); j.js(OUTILS); v = j.js("() => { const b = HI.bits(); return [HI.CLES.filter(n => HI.finiDe(b, n)), HI.prochainDe(b), HI.reprise(3).et || null, HI.secretsDe(9)]; }"); verifie(v[0] == finis and v[1] == suite and (et is None or v[2] == et), f'{nom} : {v}'); r[nom] = v
+        code = j.js("() => HI.codeSauve()"); k = L.joueur(); k.js(OUTILS); n = k.js("c => HI.lireCode(c)", code); verifie(n == len(finis) and k.js("() => { const b = HI.bits(); return HI.CLES.filter(n => HI.finiDe(b, n)); }") == finis, f'{nom} : le code {code} rend {n}'); L.fermer_joueurs()
+    # un code noté en 10.7 : 12 chapitres finis, puis les trois premiers seulement
+    j = L.joueur(); j.js(OUTILS); VIEUX = """f => { const AL = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', bin = (v, n) => Math.floor(v).toString(2).padStart(n, '0').slice(-n), M = '101100111010010110001101011100101001101110010110100011010111'.padEnd(100, '10'), ct = b => { let c = 0x5a; for (let i = 0; i < b.length; i += 5) c = (c * 31 + parseInt(b.slice(i, i + 5).padEnd(5, '0'), 2) * 7 + 13) & 255; return c; }; let b = '010' + bin(f, 12) + '01'.repeat(12) + bin(0, 52); b += bin(ct(b), 8) + '0'; b = [...b].map((x, i) => +x ^ +M[i]).join(''); let s = ''; for (let i = 0; i < 100; i += 5) s += AL[parseInt(b.slice(i, i + 5), 2)]; return s; }"""
+    n = j.js("c => HI.lireCode(c)", j.js(VIEUX, 7)); verifie(n == 2, f'ancien code, trois chapitres finis sur la vieille liste : {n} (le 3 était la moitié de la canopée)'); n = j.js("c => HI.lireCode(c)", j.js(VIEUX, 4095)); verifie(n == 9, f'ancien code, histoire finie : {n}')
+    verifie(j.js("() => HI.CLES.map(HI.rang)") == list(range(1, 10)), 'les numéros affichés'); return f"{len(CAS)} sauvegardes et 2 vieux codes convertis, 9 chapitres"
+
+
+def ouvrir_caisse(j):
+    verifie(j.js("() => JEU.P.sac.size === 0 && !JEU.H.some(h => h.objet) && !!JEU.P.malle"), f"les mains doivent être vides : {j.js('() => [[...JEU.P.sac], JEU.H.map(h => h.objet?.a)]')}")
+    j.js("() => { versCaisse(); sim(3); touche('e'); }"); avancer([j], 24); verifie(j.js("() => JEU.P.sac.has('machette') && JEU.P.sac.has('pistolet') && !JEU.P.malle && JEU.H.some(h => h.objet?.a === 'machette')"), f"caisse ouverte : {j.js('() => [[...JEU.P.sac], JEU.H.map(h => h.objet?.a), JEU.COF[0].et]')}")
+
+
+def canopee(L):
+    """seul, au clavier : de l'arrivée au vol, avec le combat ; puis la suite démarre au chapitre 4"""
+    L.neuf(); j = L.joueur(); j.seul(); jusque([j], "() => JEU.G.ph === 'planque' && JEU.P.zone === 'planque'", quoi='la planque'); j.js(OUTILS)
+    # chapitre 1 et 2 : les mains vides aussi
+    j.js("() => { JEU.phase('salon1'); }"); jusque([j], "() => JEU.G.ph === 'salon1'", quoi='chapitre 1'); avancer([j], 6); ouvrir_caisse(j); jusque([j], "() => JEU.ZS.size + JEU.ZJ.size > 0", 200, 'le premier zombie, une fois armé')
+    j.js("() => { HI.terminer(1, 1, 300); JEU.phase('labo', { dir: 1 }); }"); jusque([j], "() => JEU.P.zone === 'labo'", quoi='le laboratoire'); avancer([j], 6); ouvrir_caisse(j)
+    # la canopée : le camp, la caisse, une pièce, et il arrive
+    j.js("() => { HI.terminer(2, 1, 300); JEU.P.sac.add('pompe'); JEU.phase('j1'); }"); jusque([j], "() => JEU.P.zone === 'jungle'", quoi='la canopée'); avancer([j], 8); x = j.js("() => JEU.P.tete.p.x"); verifie(x < -37, f'on arrive au camp : x = {x:.1f}'); verifie(j.js("() => HI.prochainDe(HI.bits())") == 3, 'chapitre 3 en cours'); ouvrir_caisse(j); verifie(j.js("() => JEU.P.sac.has('pompe')"), 'le fusil acheté avant est resté derrière')
+    j.js("() => { JEU.P.protege = 1e9; JEU.teleporter(-9, .6, -1.5); JEU.hote({ k: 'piece', i: 0 }); }"); avancer([j], 4); verifie(j.js(ETAT)[4] == '0', 'première pièce'); jusque([j], "() => RE.e === 2", 260, 'il sort du bois'); jusque([j], "() => Math.hypot(CB.p.x - JEU.P.tete.p.x, CB.p.z - JEU.P.tete.p.z) < 5 || CB.et === 'capture'", 260, 'il vient sur le joueur'); verifie(j.js("() => JEU.ZJ.size") <= 2, 'les zombies le laissent passer')
+    pv = j.js("() => RE.pv"); n = 0
+    while j.js("() => RE.e") == 2 and n < 90: j.js("() => { taper(); sim(4); }"); n += 1
+    verifie(j.js("() => RE.e") >= 3, f"il ne s'enfuit pas : {j.js('() => [RE.e, RE.pv]')}"); jusque([j], "() => RE.e === 4", 200, 'il disparaît'); verifie(j.js("() => !JEU.G.ch"), 'la chasse est rangée'); verifie(j.js("() => { const r = HI.reprise(3); return r.go === 1 && r.pi.join() === '0'; }"), f"point de reprise : {j.js('() => JSON.stringify(HI.reprise(3))')}")
+    j.js("() => { JEU.hote({ k: 'piece', i: 1 }); }"); jusque([j], "() => JEU.G.ph === 'j2'", 120, 'deux pièces et lui parti : au temple'); verifie(j.js("() => HI.reprise(3).et") == 'j2', 'reprise au temple'); j.js("() => { JEU.hote({ k: 'piece', i: 2 }); JEU.hote({ k: 'radio' }); }"); jusque([j], "() => JEU.G.ph === 'siege'", quoi='le siège')
+    j.js("() => { JEU.G.sig = 99.5; JEU.teleporter(0, JEU.monde().TZ + .9, 0, JEU.monde().sommet + .8); }"); jusque([j], "() => JEU.G.ph === 'fin'", 120, "l'hélico"); jusque([j], "() => PI.pilote()?.g.visible", 120, 'Léa aux commandes'); avancer([j], 30); verifie(j.js("() => LAC.M.fusees()?.visible === true"), 'les fusées rouges'); verifie(j.js("() => PI.pilote().mc.visible"), 'son micro-casque, dans l\'hélico')
+    j.js("() => { JEU.teleporter(0, JEU.monde().TZ + 2.6, Math.PI, JEU.monde().sommet + .8); }"); jusque([j], "() => JEU.P.zone === 'vol'", 160, 'on monte à bord'); jusque([j], "() => JEU.G.ph === 'vol'", 60, 'le vol'); verifie(j.js("() => HI.finiDe(HI.bits(), 3) && HI.prochainDe(HI.bits()) === 7"), 'chapitre 3 terminé'); avancer([j], 12); d = j.js("() => { const p = PI.pilote().g.getWorldPosition(JEU.V()), t = JEU.P.tete.p, f = JEU.V(0, 0, -1).applyQuaternion(JEU.P.tete.q); p.y += 1.2; const e = p.sub(t); return [e.length(), e.normalize().dot(f)]; }"); verifie(d[0] < 1.6 and d[1] > .6, f'à bord, on voit Léa : {d}')
+    j.js("() => { JEU.hote({ k: 'zap' }); }"); jusque([j], "() => JEU.G.ph === 'gagne'", quoi='fin du chapitre'); avancer([j], 60); j.js("() => { JEU.hote({ k: 'suite' }); }"); jusque([j], "() => JEU.G.ph === 'chute' && PI.pilote().g.visible", quoi='chapitre 4'); avancer([j], 20)
+    # rejouer un chapitre fini repart du début ; reprendre au temple y va tout droit
+    j.js("() => { JEU.phase('planque'); }"); jusque([j], "() => JEU.G.ph === 'planque' && JEU.P.zone === 'planque'", quoi='retour'); j.js("() => { JEU.phase('j2', { dir: 1, pi: [0, 1], go: 1 }); }"); jusque([j], "() => JEU.G.ph === 'j2' && JEU.P.zone === 'jungle'", quoi='au temple'); avancer([j], 6); r = j.js("() => [JEU.P.sac.size > 1, JEU.H.some(h => h.objet), JEU.P.tete.p.x > -6, !JEU.P.malle]"); verifie(r == [True] * 4, f'reprise au temple, armé : {r}')
+    verifie(not j.erreurs, f'erreurs : {j.erreurs[:3]}'); return f'mains vides puis armé aux chapitres 1, 2 et 3 ; DARKMONKEY fuit après {n} coups ({pv:.0f} points) ; temple, siège, Léa pilote, chapitre 4'
+
+
+def canopee2(L):
+    """à deux, puis un troisième arrive en plein combat : même monstre, même vie, chacun sa caisse"""
+    L.neuf(); g = L.groupe(2); a, b = g; [q.js(OUTILS) for q in g]; a.js("() => { JEU.phase('j1', { dir: 1 }); }"); jusque(g, "() => JEU.G.ph === 'j1' && JEU.P.zone === 'jungle'", 200, 'la canopée'); avancer(g, 8); ouvrir_caisse(a); verifie(b.js("() => JEU.P.sac.size") == 0, "la caisse d'un ami ne m'arme pas"); ouvrir_caisse(b); d = b.js("() => [...JEU.autres.values()].map(q => Math.hypot(q.tete.p.x - JEU.P.tete.p.x, q.tete.p.z - JEU.P.tete.p.z))"); [q.js("() => { JEU.P.protege = 1e9; }") for q in g]
+    b.js("() => { JEU.teleporter(-8, 1, -1.5); JEU.hote({ k: 'piece', i: 0 }); }"); a.js("() => { JEU.teleporter(3, 7, 0); }"); jusque(g, "() => RE.e === 2 && !!RE.z", 300, 'il est là chez les deux'); jusque([a, b], "() => { const n = JEU.S.children.length; return RE.z.M && RE.z.x !== 0; }", 160, 'son corps chez les deux')
+    for _ in range(4): b.js("() => { taper(3); }"); avancer(g, 3)
+    avancer(g, 10); pa, pb = a.js("() => RE.pv"), b.js("() => RE.pv"); verifie(abs(pa - pb) < .6 and pa < a.js("() => RE.pvm"), f'même vie chez les deux : {pa}, {pb}'); verifie(len(a.js("() => RE.z.pl.map(p => p.length)")) == len(b.js("() => RE.z.pl.map(p => p.length)")), 'mêmes plaies')
+    c = L.arrivant(); c.js("() => document.getElementById('ec').click()"); c.arreter(); c.js(OUTILS); g.append(c); jusque(g, "() => JEU.G.ph === 'j1' && JEU.P.zone === 'jungle'", 300, 'le troisième dans la canopée'); jusque(g, "() => RE.e >= 2 && !!RE.z || RE.e === 4", 260, 'il voit le monstre'); avancer(g, 6); verifie(c.js("() => RE.e") == a.js("() => RE.e"), 'même étape'); verifie(c.js("() => JEU.P.sac.size === 0 && !!JEU.P.malle"), 'le nouveau a sa caisse'); c.js("() => { JEU.P.protege = 1e9; }")
+    n = 0
+    while a.js("() => RE.e") == 2 and n < 120: c.js("() => { taper(4); }"); avancer(g, 2); n += 1
+    jusque(g, "() => RE.e === 4 && !JEU.G.ch", 260, 'parti chez les trois'); c.js("() => { JEU.hote({ k: 'piece', i: 1 }); }"); jusque(g, "() => JEU.G.ph === 'j2'", 160, 'au temple, tous les trois')
+    for q in g: verifie(not q.erreurs, f'erreurs : {q.erreurs[:3]}')
+    return f'même monstre chez deux puis trois joueurs, parti après {n + 4} coups'
+
+
+def casquecanopee(L):
+    """au casque : la caisse s'ouvre au grip, le monstre attrape, on secoue les bras, il s'enfuit ; à bord de l'hélico"""
+    L.neuf(); j = L.joueur(); j.casque(); j.js(OUTILS); j.js("() => { JEU.phase('j1', { dir: 1 }); }")
+    for _ in range(160):
+        if j.js("() => JEU.G.ph === 'j1' && JEU.P.zone === 'jungle'"): break
+        j.js("() => pasx(3)"); j.page.wait_for_timeout(120)
+    j.js("() => { pasx(20); versCaisse(); pasx(6); }"); verifie(j.js("() => JEU.P.sac.size") == 0, 'mains vides'); j.js("() => { const c = JEU.COF[0]; for (let i = 0; i < 30; i++) { mainA(1, c.p); X.g[1] = i > 8 && i < 20 ? 1 : 0; pasx(1); } }"); j.js("() => pasx(20)"); r = j.js("() => [[...JEU.P.sac], JEU.H.map(h => h.objet?.a || null)]"); verifie('machette' in r[0] and r[1][0] == 'pistolet' and r[1][1] == 'machette', f'au grip : {r}')
+    j.js("() => { JEU.teleporter(-9, .6, -1.5); JEU.hote({ k: 'piece', i: 0 }); }")
+    for _ in range(260):
+        if j.js("() => RE.e === 2"): break
+        j.js("() => pasx(3)"); j.page.wait_for_timeout(100)
+    tenu = 0
+    for _ in range(300):
+        j.js("() => { JEU.P.hp = 100; pasx(3); }")
+        if j.js("() => !!JEU.P.tenu"): tenu = 1; break
+        if j.js("() => JEU.G.t") > 200: break
+    verifie(tenu, f"il n'attrape pas : {j.js('() => [CB.et, RE.e]')}"); n = 0
+    while j.js("() => RE.e") == 2 and n < 90: j.js("() => { taper(3); pasx(4); }"); n += 1
+    for _ in range(300):
+        if j.js("() => RE.e === 4"): break
+        j.js("() => pasx(4)")
+    verifie(j.js("() => RE.e === 4 && !JEU.P.tenu"), f"état : {j.js('() => [RE.e, !!JEU.P.tenu]')}"); verifie(not j.erreurs, f'erreurs : {j.erreurs[:3]}'); return f'caisse au grip, attrapé puis lâché, il fuit après {n} coups'

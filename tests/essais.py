@@ -14,6 +14,8 @@ from bloc import bloc, casquebloc
 from appareil import veille, gardien
 from incarne import vestiaire, incarne, casqueincarne
 from corrections import pause, corrections
+from decor import stand, ballons, impacts
+from canopee import chapitres, canopee, canopee2, casquecanopee
 from histoire import chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11, chap12, casque12, renfort
 
 EN_LIGNE = 'https://lturko-54.github.io/Game/canopee/index.html'
@@ -152,6 +154,27 @@ def bac(L):
     bouton(b, 'lames'); avancer(g, 20); e = [j.js("() => JEU.bac.PG.lames[0].a") for j in g]; verifie(abs(e[0]) + abs(e[1]) > .01 and abs(e[0] - e[1]) < .12, f'lames : {e}'); sain(*g); return f'membres 9 et 12 coupés pareil chez les deux, tête tranchée, horde qui attaque (vie {vie:.0f})'
 
 
+def bras2(L):
+    """les deux autres bras de MORDÉLIA : ils se coupent, tombent avec elle, restent à l'épaule et s'arrachent, pareil chez les deux"""
+    L.neuf(); g = L.groupe(2); a, b = g; dedans(g); bouton = lambda j, k: j.js("k => JEU.hote({ k: 'sbb', b: k })", k)
+    for j in g: j.js("async () => { JEU.P.protege = 1e9; window.ZO = await import('./zombis.js'); }")
+    bouton(b, 'calme'); avancer(g, 12); bouton(b, 'traqueuse'); jusque(g, "() => !!JEU.bac.BA.mo?.z?.x2", 300, 'MORDÉLIA et ses quatre bras chez les deux'); avancer(g, 20)
+    taper = """([w, os, j2, d]) => { const J = JEU, z0 = J.bac.BA.mo.z, z = w ? z0.x2 : z0, V = J.V, e = z.M[os].elements, f = z.M[j2].elements, p = V(e[12] + (f[12] - e[12]) * .4, e[13] + (f[13] - e[13]) * .4, e[14] + (f[14] - e[14]) * .4), pl = J.planNet(z, os, p, V(0, 1, 0)); J.frapperZ(z, os, d, V(-1, 0, -.3), 1, p, 'hache', 1, { kf: 1.2, im: 4, pl: pl.p }); }"""
+    for _ in range(6):
+        if b.js("() => !!(JEU.bac.BA.mo.z.x2.cou >> 5 & 1)"): break
+        b.js(taper, [1, 5, 6, 12]); avancer(g, 6)
+    avancer(g, 10); r = [j.js("() => { const z = JEU.bac.BA.mo.z; return [z.x2.cou, z.cou, !!z.fini]; }") for j in g]; verifie(r[0] == r[1] and r[0][0] >> 5 & 1 and not r[0][1] and not r[0][2], f'son second bras se coupe mal : {r}')
+    for _ in range(12):
+        if a.js("() => !!JEU.bac.BA.mo.z.fini"): break
+        a.js(taper, [0, 17, 3, 30]); avancer(g, 6)
+    avancer(g, 90); etat = "() => JEU.CORPS.filter(c => c.type === 'bete').map(c => [c.va, c.r, c.lie ? 1 : 0].join(':')).sort()"
+    r = [j.js(etat) for j in g]; verifie(r[0] == r[1] and r[0].count('bras2:8:1') == 1 and r[0].count('bras2:5:0') == 1, f'morceaux : {r}')
+    trou = "() => { const p = JEU.CORPS.find(c => c.lie), c = p.lie.c; return Math.max(...p.lie.o.map(([i, o]) => { const w = o.clone().applyMatrix4(c.pan.M[2]), k = i * 3; return Math.hypot(w.x - p.pan.p[k], w.y - p.pan.p[k + 1], w.z - p.pan.p[k + 2]); })); }"
+    t = [j.js(trou) for j in g]; verifie(max(t) < .03, f"le bras n'est plus à l'épaule : {t}")
+    b.js("() => { const c = JEU.CORPS.find(c => c.lie); ZO.detacher(c, 8, JEU.V(1, 0, 0), null, 1); }"); avancer(g, 20); r = [j.js(etat) for j in g]; verifie(r[0] == r[1] and r[0].count('bras2:8:0') == 1, f'arraché : {r}')
+    bouton(b, 'vider'); avancer(g, 14); r = [j.js("() => JEU.CORPS.length") for j in g]; verifie(r == [0, 0], f'il reste des morceaux : {r}'); sain(*g); return f"coupé, tombé avec elle (écart à l'épaule {max(t):.3f} m), puis arraché"
+
+
 def physique(L):
     """deux mains sur un corps, arme plantée dans un mur, lame vers le sol, bras arraché à mains nues ; à deux joueurs, seule la rupture passe"""
     L.neuf(); j = L.joueur(760, 440); j.casque(); j.attendre_sandbox()
@@ -275,7 +298,7 @@ def morvan(L):
     avancer(g, 20); r = [q.js(f"() => [!!{B}, JEU.CORPS.length]") for q in g]; verifie(r[0] == r[1] and not r[0][0] and r[0][1] >= 4, f'mort et morceaux : {r}'); sain(*g); return f'cinq pustules, deux bras, ventre, cœur ; {r[0][1]} morceaux chez les deux'
 
 
-TOUS = [demarrage, cartes, deplacement, arme, fusils, decoupe, piece, rapport, salon, versions, bac, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, bloc, casquebloc, veille, gardien, chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11, chap12, casque12, renfort, vestiaire, incarne, casqueincarne, pause, corrections, quatre]
+TOUS = [demarrage, cartes, deplacement, arme, fusils, decoupe, piece, rapport, salon, versions, bac, bras2, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, bloc, casquebloc, veille, gardien, chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11, chap12, casque12, renfort, vestiaire, incarne, casqueincarne, pause, corrections, chapitres, canopee, canopee2, casquecanopee, stand, ballons, impacts, quatre]
 
 if __name__ == '__main__':
     mots = [a for a in sys.argv[1:] if not a.startswith('--')]; choix = [t for t in TOUS if not mots or t.__name__ in mots]; L, rates = Labo(EN_LIGNE if '--en-ligne' in sys.argv else None), 0

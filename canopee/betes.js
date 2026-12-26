@@ -6,7 +6,7 @@ import { B, REGL } from './chabot.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), UP = V(0, 1, 0), BAS = V(0, -1, 0);
 /** vue : portée des yeux ; cone : jusqu'où sur les côtés ; ou : finesse d'oreille ; ro, en, ch : vitesses (rôder, enquêter, chasser) ; mem : secondes avant de perdre la piste */
 export const DON = {
-  ecorche: { vue: 13, cone: .22, ou: .55, ro: 1.2, en: 2.1, ch: 3.1, mem: 3.4, prise: 1.45 },
+  ecorche: { vue: 13, cone: .22, ou: .55, ro: 1.2, en: 2.1, ch: 3.1, mem: 3.4, prise: 1.75 },
   traqueuse: { vue: 15, cone: .08, ou: .75, ro: 1.45, en: 2.8, ch: 6.7, mem: 2.4, prise: 1.35 },
   recousu: { vue: 12, cone: .18, ou: .62, ro: 1.05, en: 1.9, ch: 2.75, mem: 4.2, prise: 1.5 }
 };
@@ -62,13 +62,13 @@ export function penserBete(dt, J, saisir) {
       /* au-dessus de sa proie, elle lâche prise */
       if (B.grimpe && cible && B.u.y < .35 && cible.p.y < B.p.y + .3 && Math.hypot(cible.p.x - B.p.x, cible.p.z - B.p.z) < 1.6 && !cible.sous) { const h = rayon(B.p, BAS, 6); if (h > 1.1 && h < 5.2) { B.tb = { t: 0, v: 0, a: .30 * L_.pre, id: cible.id }; B.l = []; B.r = null; B.ev?.({ e: 'tombe', id: cible.id }); return; } }
       if (B.traque) vit = B.traque.v * Math.min(1, .3 + B.t); else if (G_ === 'traqueuse') { B.sp += dt; vit = Math.min(D.ch * (.9 + .1 * L_.k) * (1 + fait), 2.2 + B.sp * 5.5); if (B.sp > 3.3 / L_.pre + .3) { B.sp = 0; etat('fatigue'); break; } } else vit = D.ch * L_.k * (1 + fait) * Math.min(1, .4 + B.t);
-      if (G_ === 'ecorche' && cible?.net && B.rec < 0 && B.t > .5 && d > 2.1 && d < 9) { B.vise = cible.p.clone(); etat('tend', { id: cible.id }); break; }
+      if (G_ === 'ecorche' && cible?.net && B.rec < 0 && B.t > .5 && d > 2.1 && d < 11) { B.vise = cible.p.clone(); etat('tend', { id: cible.id }); break; }
       if (G_ === 'recousu' && B.rec < 0 && B.t > .4 && cible && (cible.net && d < 6 || cible.sous && Math.hypot(cible.p.x - B.p.x, cible.p.z - B.p.z) < 4.5)) { etat('tend', { id: cible.id }); break; }
       if (B.silence > D.mem || arrive && B.silence > .9 && !B.r) { B.f0 = 0; B.cible = null; etat('fouille', { rate: 1 }); } break;
     }
     /* il prévient : c'est le moment de se cacher ou de s'écarter */
     case 'tend': { const p = cible?.p || B.dern; if (p) { b0.subVectors(p, B.p).setY(0); if (b0.lengthSq() > .01) { B.f.lerp(b0.normalize(), Math.min(1, dt * 8)); if (B.grimpe) B.f.addScaledVector(B.u, -B.f.dot(B.u)); B.f.normalize(); } B.regard.copy(p); } const T_ = { ecorche: 1.05, traqueuse: .95, recousu: 1.25 * (B.lourd || 1) }[G_] * L_.pre; if (G_ === 'ecorche' && cible && B.t < T_ * .72) B.vise.lerp(cible.p, Math.min(1, dt * 12));
-      if (B.t > T_) { if (G_ === 'traqueuse') { B.sp = 0; etat('chasse', { id: B.cible, par: 'cri' }); } else if (G_ === 'ecorche') { const o = B.p.clone().addScaledVector(UP, .75), d = B.vise.clone().addScaledVector(UP, -.12).sub(o), L = d.length(); d.divideScalar(L); const r = Math.min(9.6, L + 1.5, rayon(o, d, 10) - .12); B.lia = { o, d, L: r, x: 0 }; etat('lance', { o: o.toArray(), d: d.toArray(), L: r }); } else { const ids = viv.filter(j => { const q = j.p.distanceTo(B.p); return q < 6.6 && visible(j) || j.sous && Math.hypot(j.p.x - B.p.x, j.p.z - B.p.z) < 5.5; }).map(j => j.id); etat('lance', { ids }); } } break; }
+      if (B.t > T_) { if (G_ === 'traqueuse') { B.sp = 0; etat('chasse', { id: B.cible, par: 'cri' }); } else if (G_ === 'ecorche') { const o = B.p.clone().addScaledVector(UP, .75), d = B.vise.clone().addScaledVector(UP, -.12).sub(o), L = d.length(); d.divideScalar(L); const r = Math.min(11.6, L + 1.5, rayon(o, d, 12) - .12); B.lia = { o, d, L: r, x: 0 }; etat('lance', { o: o.toArray(), d: d.toArray(), L: r }); } else { const ids = viv.filter(j => { const q = j.p.distanceTo(B.p); return q < 6.6 && visible(j) || j.sous && Math.hypot(j.p.x - B.p.x, j.p.z - B.p.z) < 5.5; }).map(j => j.id); etat('lance', { ids }); } } break; }
     case 'lance': if (G_ === 'ecorche') { const a = B.lia, x0 = a.x; a.x = Math.min(a.L, a.x + 17 * dt); for (const j of viv) { b0.copy(j.p).addScaledVector(UP, -.18).sub(a.o); const s = clamp(b0.dot(a.d), x0 - .2, a.x), e = b0.addScaledVector(a.d, -s).length(); if (e < .55 && !((B.imm[j.id] || 0) > B.h)) { const T_ = clamp(s / 7, .25, 1.4); B.pr = { id: j.id, t: 0, n: 0, plus: T_ }; B.l = []; B.r = null; B.rec = L_.rec; etat('capture', { id: j.id, T: T_ }); saisir(j.id, { T: T_ }); return; } } if (a.x >= a.L && B.t > a.L / 17 + .55) { B.rec = L_.rec; etat('chasse', { id: B.cible, re: 1, muet: 1 }); B.silence = .5; } } else if (B.t > .8) { B.rec = L_.rec + 2; etat('chasse', { id: B.cible, muet: 1 }); } break;
     case 'fatigue': vit = 1.15; if (B.t > 2.5 * L_.pre) { if (B.silence < D.mem && B.dern) lancer(B.cible); else { B.cible = null; etat('fouille', { rate: 1 }); } } break;
     case 'sonne': if (B.t > 2.6) { B.dern = B.p.clone(); etat('fouille'); } break;

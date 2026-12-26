@@ -1,5 +1,6 @@
 // Hard Monkey — arme contre chair : la vitesse, le poids et le tranchant décident. La lame traverse, glisse ou reste plantée ; la masse écrase et rebondit
 import * as T from './lib/three.module.js';
+import { lameDecor } from './ballons.js';
 import * as Son from './son.js';
 import { N, diffuser, hote } from './reseau.js';
 import { ARMES } from './persos.js';
@@ -33,7 +34,7 @@ export function coupsTenu(h, o, dt) {
   if (L < 1.4 && !P.terre && !(P.perdu & 1 << h.i) && !h.prise) {
     const N_ = clamp(Math.ceil(L / .06), 1, 6); for (let i = 1; i <= N_; i++) {
       x.lerpVectors(C.a, a, i / N_); y.lerpVectors(C.b, b, i / N_); const t = testerZ(x, y, F.fr, 0, C.ig, 2); if (t && heurter(h, o, F, C, t, i / N_, dt, xr)) break;
-      const q = toucherCorps(x, y, F.fr); if (q && !C.ig.has(q.c) && heurterSinge(h, o, F, C, q, i / N_, xr)) break;
+      const q = toucherCorps(x, y, F.fr); if (q && !C.ig.has(q.c) && heurterSinge(h, o, F, C, q, i / N_, xr)) break; if (lameDecor(x, y, L / dt)) { vibrer(h, .6, 50); break; }
     }
   } noter(o, F, C);
 }
