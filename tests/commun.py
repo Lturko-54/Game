@@ -67,9 +67,10 @@ class Joueur:
     def arreter(s): s.js("() => { JEU.stop(); window.sim = (n, d = 1 / 30) => { for (let i = 0; i < n; i++) JEU.pas(d); }; }")
     def seul(s): s.page.click('#so'); s.page.click('#ec'); s.arreter(); return s
 
-    def casque(s, piece=False):
-        """entre avec le faux casque ; piece : en réalité mixte, dans la vraie pièce simulée"""
-        s.page.click('#so'); s.page.wait_for_timeout(300); s.js((ICI / 'casque.js').read_text(encoding='utf8'))
+    def casque(s, piece=False, seul=True):
+        """entre avec le faux casque ; piece : en réalité mixte, dans la vraie pièce simulée ; seul=False : il est déjà relié à un groupe"""
+        if seul: s.page.click('#so')
+        s.page.wait_for_timeout(300); s.js((ICI / 'casque.js').read_text(encoding='utf8'))
         if piece: s.js("() => { JEU.G.va = 'maison'; }")
         mode = s.js("async () => { await M.entrerVR(); return X.mode; }"); s.page.wait_for_timeout(1100)
         if not piece: s.js("() => { JEU.OPT.dep = 'singe'; pasx(60); }"); s.js((ICI / 'gestes.js').read_text(encoding='utf8'))

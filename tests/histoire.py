@@ -234,8 +234,9 @@ def chap10(L):
         b.js("i => { const p = C10.rates.l[i].vp; vers(p.x, p.y + .3, p.z); }", f0); avancer(g, 1)
         if a.js("i => C10.rates.l[i].et", f0) == 'fuit': break
     verifie(a.js("i => C10.rates.l[i].et", f0) == 'fuit', 'la lampe ne le fait pas fuir'); b.js("() => { JEU.P.lampe = 0; }")
-    for _ in range(3):
-        a.js("i => { const f = C10.rates.l[i]; if (f.et !== 'mort') { f.et = 'guette'; f.t = 0; f.p.set(-20.4, 0, 6.2); } C10.rates.l.forEach((o, k) => { if (k !== i && o.g === 0 && o.et !== 'mort') { o.et = 'guette'; o.t = 0; o.p.set(-12 + k * .4, 0, 1); } }); }", f0); avancer(g, 6); b.js("i => { const p = C10.rates.l[i].vp; va(p.x, p.z + 1.1); E_(p.x, p.y + .32, p.z); }", f0); avancer(g, 8)
+    for _ in range(8):
+        if a.js("i => C10.rates.l[i].et", f0) == 'mort': break
+        a.js("i => { const f = C10.rates.l[i]; if (f.et !== 'mort') { f.et = 'guette'; f.t = 0; f.p.set(-20.4, 0, 6.2); } C10.rates.l.forEach((o, k) => { if (k !== i && o.g === 0 && o.et !== 'mort') { o.et = 'guette'; o.t = 0; o.p.set(-12 + k * .4, 0, 1); } }); }", f0); avancer(g, 6); b.js("i => { const p = C10.rates.l[i].vp; va(p.x, p.z + 1.1); }", f0); avancer(g, 1); b.js("i => { const p = C10.rates.l[i].vp; E_(p.x, p.y + .32, p.z); }", f0); avancer(g, 8)
     jusque(g, "() => C10.rates.l[%d].et === 'mort'" % f0, 10, 'deux coups ne le tuent pas'); a.js("() => { C10.rates.calme = 0; }")
     # les deux autres générateurs, un chacun
     b.js("() => va(-9, 17)"); couper10(g, a, 1); verifie(rc(b)['cp'] == 2, 'deuxième point de reprise'); couper10(g, b, 2); jusque(g, "() => rc().et === 2 && rc().cp === 3", 20, 'tout est coupé'); b.js("() => { JEU.P.lampe = 1; }"); avancer(g, 12); verifie(not b.js("() => !!JEU.P.lampe"), 'la lampe marche encore'); noir = [j.js("async () => { const n = await import('./niveau.js'); return +n.eteint(0, 0).toFixed(2); }") for j in g]

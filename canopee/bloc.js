@@ -21,7 +21,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.c
 const v0 = V(), v1 = V(), v2 = V(), v3 = V(), v4 = V(), v5 = V(), m0 = new T.Matrix4(), dit = (t, d = 3) => { if (P.zone === Z0) message(t, d); }, son = (n, p, k) => { if (P.zone === Z0 || p && p.distanceTo(P.tete.p) < 12) Son.jouer(n, p, k); };
 /* ================= ce que tout le monde partage ================= */
 /** les éléments qu'on peut poser : [clé, nom, taille, masse] */
-export const SUJETS = [['gel', 'BLOC DE GEL', '46 x 17 x 19 cm', '15 kg'], ['zombie', 'ZOMBIE', '1,80 m', '72 kg'], ['gorille', 'DARKMONKEY', '2,30 m', '310 kg'], ['ecorche', 'SKINLESS', '2,20 m', '140 kg'], ['traqueuse', 'MORDÉLIA', '2,60 m', '96 kg'], ['recousu', 'FERROX', '2,40 m', '265 kg']];
+export const SUJETS = [['zombie', 'ZOMBIE', '1,80 m', '72 kg'], ['gorille', 'DARKMONKEY', '2,30 m', '310 kg'], ['ecorche', 'SKINLESS', '2,20 m', '140 kg'], ['traqueuse', 'MORDÉLIA', '2,60 m', '96 kg'], ['recousu', 'FERROX', '2,40 m', '265 kg']];
 /** k : l'élément choisi ; sj : ce qui est sur la table { t, i, n, g } ; sg : sanglé ; el : élastique ; lent : ralenti ; tr : la machine tire ; pr : le protocole ; F, al : ce qu'on mesure en ce moment, Fm, alm : au plus fort */
 export const LB = { pret: 0, k: 0, n: 0, sj: null, sg: 0, el: 0, lent: 0, tr: null, dc: 0, dcT: -99, vif: -99, sale: 0, pr: null, log: [], F: 0, Fm: 0, al: 0, alm: 0, j: 0, coupes: 0, courbe: [], cg: [], neuf: 0 };
 /** l'ordre d'un essai, comme au laboratoire */
@@ -42,7 +42,7 @@ export async function ouvrirBloc() {
 }
 export function quitterBloc() { surTable.value.set(0, 0); tour++; poses++; LB.pret = 0; if (verrou) verrou.y = 1.3; oter(); LB.sj = null; LB.tr = null; cacherVue(); dessinerGel(false, 0); if (SCIE.main?.a === N.moi) SCIE.main = null; CROC.balle = null; }
 /** enlève ce qui est sur la table et par terre */
-function oter() { for (const h of H) { const o = h.objet; if (o?.k === 'membre' && o.c?.labo) { h.objet = null; h.neuf = 1; lacherCorps(o); } if (o?.k === 'gel') { h.objet = null; h.neuf = 1; } } for (let i = CORPS.length; i--;) if (CORPS[i].labo) CORPS.splice(i, 1); viderGel(); fix = null; LB.tr = null; lames.clear(); LOIN.clear(); }
+function oter() { LB.vif = -99; /* le suivant ne se débat pas pour celui d'avant */ for (const h of H) { const o = h.objet; if (o?.k === 'membre' && o.c?.labo) { h.objet = null; h.neuf = 1; lacherCorps(o); } if (o?.k === 'gel') { h.objet = null; h.neuf = 1; } } for (let i = CORPS.length; i--;) if (CORPS[i].labo) CORPS.splice(i, 1); viderGel(); fix = null; LB.tr = null; lames.clear(); LOIN.clear(); }
 /* ================= poser un élément ================= */
 async function poser(m, e) {
   const c = ++poses, t0 = performance.now(); oter(); LB.sj = { t: m.t, i: m.i, n: m.n, g: m.g }; Object.assign(LB, { n: m.n, sg: 0, tr: null, dc: 0, F: 0, Fm: 0, al: 0, alm: 0, j: 0, coupes: 0, courbe: [], cg: [], neuf: temps }); const [x, y, z] = pts.table;
@@ -174,9 +174,9 @@ export function msgBloc(m, de) {
   if (!/^lb[a-z]$/.test(m.k)) return false; if (m.k === 'lbw') { if (N.hote && LB.pret && de !== N.moi) N.liens.get(de)?.send({ k: 'lbz', e: etatBloc(), de: N.moi }); return true; } if (!blocPret()) return true;
   switch (m.k) {
     case 'lba': if (N.hote) appuyer(String(m.b), de); break;
-    case 'lbq': for (const o of CAPS) if (o.b === m.b && !(m.a === N.moi && temps - o.t < .5)) { o.but = 1; o.t = temps; } if (P.zone === Z0) Son.jouer('bouton', V(pts.pupitre[0], .95, pts.pupitre[2])); break;
+    case 'lbq': for (const o of CAPS) if (o.b === m.b && !(m.a === N.moi && temps - o.t < .5)) { o.but = 1; o.t = temps; } if (P.zone === Z0) Son.jouer('bouton', V(pts.pupitre[0], pts.pupitre[1] + .07, pts.pupitre[2])); break;
     case 'lbz': recevoirBloc(m.e); break;
-    case 'lbx': if (m.a === N.moi) { message(m.t, 3.5); Son.jouer('vide', V(pts.pupitre[0], .95, pts.pupitre[2])); } VUE.refus = temps; break;
+    case 'lbx': if (m.a === N.moi) { message(m.t, 3.5); Son.jouer('vide', V(pts.pupitre[0], pts.pupitre[1] + .07, pts.pupitre[2])); } VUE.refus = temps; break;
     case 'lbk': LB.k = clamp(m.v | 0, 0, SUJETS.length - 1); break;
     case 'lbp': if (SUJETS.some(s => s[0] === m.t)) { poser(m); ecrire({ y: 'txt', t: `Essai ${m.n} : ${nomS(m.t)}`, c: '#7ff0e4', a: N.moi }); if (N.hote) avancer(0); } break;
     case 'lbs': if (LB.sj) { sangler(m.v); if (N.hote && m.v) avancer(1); } break;

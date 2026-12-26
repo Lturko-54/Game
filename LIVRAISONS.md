@@ -2,6 +2,62 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.7 : un vrai vestiaire, vingt singes, et les monstres à jouer (25 décembre 2026)
+
+### Pourquoi
+
+Le mur des personnages ne montrait plus les bons skins, l'étagère et la corde gênaient, et devenir un monstre donnait toujours le même singe. Cette version contient aussi les premières corrections du rapport du 25 décembre.
+
+### Ce qui change
+
+- **Le vestiaire.** Tout le mur de gauche de la planque : vingt singes en portrait, le tien tourne sur l'estrade. L'étagère et la corde ont disparu, le canapé a bougé.
+- **Quinze nouveaux skins.** Broussard, Mousse et Cosmo sont partis. « Chatte de rue » s'appelle Singe de rue. DJ K-Pop, DJ Étoile, Agent rebelle et Singe de rue ont une silhouette un peu plus fine.
+- **Quatre monstres à jouer** dans La Chasse et Contagion : DARKMONKEY, SKINLESS (liane), MORDÉLIA (vitesse), FERROX (décharge). Même aspect que les monstres du jeu, un corps de singe sans bassin, un peu plus grand, qui se joue avec les mains.
+- **Les membres ne s'étirent plus sur des mètres.** Passé une vingtaine de centimètres, la jointure la plus tendue cède, ou la main lâche.
+- **Corps et coups.** Un corps lancé contre le sol perd des morceaux. Un zombie sans mains ne blesse plus. Les zombies du tunnel ne se touchent pas avant d'en être sortis.
+- **Décor.** Plus de plaque striée dans la canopée ni dans la Backroom. Les briques d'un mur cassé s'effacent après une quinzaine de secondes.
+- **Salle d'opération.** Pupitre 30 cm plus bas, bloc de gel retiré.
+- **Aides coupées d'office.** L'objectif est dit une fois. Aides activées : un rappel toutes les cinq minutes au plus, et un repère lumineux en forêt. Plus de flèches au laboratoire, à l'abattoir ni dans la Backroom de l'histoire.
+- **Pause.** Seul, options ouvertes ou souris libérée : toute l'histoire s'arrête. Nouveau son de lampe. L'écran final dit « FIN ».
+
+### Fichiers
+
+- Nouveaux : `vestiaire.js`, `incarne.js`, `mod/portraits.webp`, les tenues des skins et des monstres, `tests/incarne.py`, `tests/corrections.py`.
+- Modifiés : `planque.js`, `skins.js`, `persos.js`, `corps.js`, `chasse.js`, `tension.js`, `zombis.js`, `mouv.js`, `bac.js`, `bloc.js`, `blocvue.js`, `salle.js`, `anneau.js`, `jeu.js`, `son.js`, `epilogue.js`, `index.html`, la carte de la planque et celle de la salle d'opération.
+- `PROTO` passe à 106 : tout le monde doit avoir la 10.7 pour jouer ensemble. La page se met à jour toute seule.
+
+### Ce qui n'a pas changé
+
+Les chapitres, les monstres de l'histoire, la sandbox. Aucun déblocage ni paiement.
+
+### Risques
+
+- Un ancien numéro de skin est converti ; un skin supprimé devient le Classique.
+- Plus d'images en mémoire : les reliefs des monstres sont passés de 2048 à 1024 points pour compenser.
+
+### Vérifié ici
+
+Navigateur sans carte graphique et casque simulé. Rien n'a été essayé sur un vrai Quest par moi.
+
+- Nouveaux essais : `vestiaire`, `incarne` (trois joueurs), `casqueincarne`, `pause`, `corrections`.
+- Rejoués sur une copie figée : demarrage, pause, bloc, vestiaire, casqueincarne, incarne, quatre, decoupe, physique, foule, salon, versions, rapport, cartes, deplacement, piece, arme, fusils, bac, rapides, morvan, portes, balancer, grimpe, fond, veille, gardien, chap8, casque8, chap9, casque9, casque10, chap11, casque11, mixte11, chap12, casque12, renfort, retard, chap10 (ces deux derniers seuls, une fois la machine libre), puis les anciens essais (histoire complète, chasse, survie, deux joueurs, casque simulé en réalité mixte et en réalité virtuelle, se libérer des monstres)
+- Images regardées une par une : la planque, le vestiaire, les quinze skins, les quatre monstres vus par un autre joueur.
+
+### À essayer sur un vrai Quest
+
+- La Chasse avec chacun des quatre monstres : la taille, la liane, la décharge.
+- Tirer un membre d'un corps coincé : il doit céder, jamais s'étirer.
+- La fluidité dans la planque, avec les vingt portraits.
+
+### Défauts connus
+
+- À plusieurs, ouvrir les options n'arrête pas la partie des autres.
+- Le reste du rapport du 25 décembre arrive dans les versions suivantes.
+
+### Revenir en arrière
+
+`git revert` du commit « 10.7 ».
+
 ## 10.6 : prêt pour le casque, premiers pas vers le Meta Store (25 décembre 2026)
 
 ### Pourquoi
