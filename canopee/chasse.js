@@ -30,7 +30,7 @@ import { P, G, H, S, OPT, OBJ, autres, temps, nb, emettre, message, dire, memeLi
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tn = V(), td = V(), tq = new T.Quaternion(), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 100) / 100, BIT = [1, 2, 4, 16, 32], xr = () => Rendu.xr.isPresenting;
 export const CUITS = ['couloirs', 'ecole', 'complexe'];
 export const NOMN = { arene: 'La canopée', couloirs: 'Backroom', ecole: 'Le collège', complexe: 'Le laboratoire', labo: 'L\'ancien labo', jungle: 'La jungle', epave: 'La forêt du crash', bac: 'Sandbox', bloc: 'Salle d\'opération', autre: 'L\'autre côté' };
-export const JEUX = { histoire: ['Histoire', 'Zombies, labo, jungle, boss'], chabot: ['DARKMONKEY', 'Un monstre par carte. Il te parle.'], monstre: ['La Chasse', 'L\'un de vous est le monstre'], contagion: ['Contagion', 'Attrapé, tu deviens monstre'], survie: ['Survie', 'La horde, sur la carte de ton choix'], maison: ['Chez toi', 'Ta vraie pièce envahie, en solo'] };
+export const JEUX = { histoire: ['Histoire', 'Zombies, labo, jungle, boss'], chabot: ['DARKMONKEY', 'Un monstre par carte. Il te parle.'], monstre: ['La Chasse', 'L\'un de vous est le monstre'], contagion: ['Contagion', 'Attrapé, tu deviens monstre'], survie: ['Survie', 'La horde, sur la carte de ton choix'], maison: ['LA BRÈCHE', 'Ils sortent de tes murs, en solo'] };
 /** est-ce que je vois la carte où se joue la partie ? la sandbox se voit aussi du couloir, porte ouverte */
 const surPlace = () => P.zone === G.ch.niveau || G.ch.niveau === 'bac' && voitBac();
 /** enBac : un monstre vit hors des chasses, dans la sandbox ou dans la canopée de l'histoire (voir rencontre.js) ; il pense, parle et attrape pareil */

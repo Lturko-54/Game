@@ -2,6 +2,43 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.9 : têtes des monstres joués, sandbox au toucher, LA BRÈCHE (26 décembre 2026)
+
+### Pourquoi
+
+Début du rapport final consolidé : étapes 1 à 3, et moins de caisses.
+
+### Ce qui change
+
+- **Monstres joués.** SKINLESS, MORDÉLIA et FERROX gardent leur tête d'origine, à la bonne taille pour le corps. Un vrai cou relie la tête aux épaules. Plus de cheveux devant la bouche de MORDÉLIA. Portraits refaits.
+- **Sandbox.** Le fusil à pompe est au mur, la boîte de soins est partie. Au casque, boutons et pupitres s'activent au premier contact de la main, jamais de loin, sans rond de visée. Même règle en salle d'opération, en salle de commande et au laboratoire.
+- **LA BRÈCHE** (avant : « Chez toi »). Deux ouvertures sur des murs opposés, avec une couronne d'énergie. Les zombies marchent vraiment avant de traverser. Les balles s'arrêtent sur le voile.
+- **Caisses.** Deux au plus par niveau : une près du départ, une loin.
+
+### Fichiers
+
+`tetes.js`, `persos.js`, `salle.js`, `planque.js`, `bac.js`, `blocvue.js`, `labo.js`, `jeu.js`, `zombis.js`, `chasse.js`, `mod/bac.*`, `mod/portraits.webp`. `PROTO` passe à 108.
+
+### Ce qui n'a pas changé
+
+Cartes, histoire, armes, réseau. Restent à faire : affiches de La Chasse et du vote, bureau multi-écrans, mezzanine, couloir chargé par morceaux, interface tactile.
+
+### Risques
+
+Une petite pièce réelle peut n'offrir qu'un seul mur utilisable : une seule brèche s'ouvre alors.
+
+### Vérifié ici
+
+Images des têtes, du mur d'armes et des deux brèches ; essai de LA BRÈCHE au casque simulé ; essais automatiques cités dans le message de publication.
+
+### À essayer sur un vrai Quest
+
+Toucher des boutons des deux mains, deux brèches dans ta pièce, tir sur une brèche.
+
+### Revenir en arrière
+
+Reprendre la version 10.8 (commit f20ad51).
+
 ## 10.8 : la suite du rapport du 25 décembre (26 décembre 2026)
 
 ### Pourquoi
