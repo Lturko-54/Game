@@ -2,6 +2,46 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.7.1 : les vraies têtes des monstres joués (26 décembre 2026)
+
+### Pourquoi
+
+Quand un joueur devenait un monstre, sa tête était une tête de singe déguisée : elle déformait trop l'original.
+
+### Ce qui change
+
+- **DARKMONKEY, SKINLESS, MORDÉLIA et FERROX joués par un joueur ont la tête d'origine**, celle du monstre du jeu : même modèle, même peau, mêmes cheveux, même mâchoire. Le corps ne change pas.
+- **Les deux bras arrière de MORDÉLIA bougent tout seuls**, chacun son tour : ils se tendent, essaient d'attraper, puis reviennent.
+- Portraits du vestiaire refaits.
+
+### Fichiers
+
+- Nouveau : `tetes.js`. Modifiés : `persos.js`, `jeu.js`, `mod/portraits.webp`, `tests/incarne.py`. `PROTO` reste à 106.
+
+### Ce qui n'a pas changé
+
+Les corps, les atouts, les règles, les cartes, les singes.
+
+### Risques
+
+Chaque monstre joué ajoute un objet animé à dessiner. Il n'y en a qu'un dans La Chasse, jusqu'à trois en fin de Contagion. À mesurer sur un vrai Quest.
+
+### Vérifié ici
+
+`vestiaire`, `incarne` (trois joueurs, les quatre monstres : la vraie tête est vue par les autres, jamais par celui qui joue), `casqueincarne` (casque simulé), `corrections`, `demarrage`. Images des quatre monstres de face, de côté et de dos, et en partie. Le simulateur ne dit rien de la fluidité dans le casque.
+
+### À essayer sur un vrai Quest
+
+La Chasse à deux avec chaque monstre ; Contagion à quatre pour la fluidité.
+
+### Défauts connus
+
+Les bras arrière de MORDÉLIA sont un mouvement automatique : ils ne visent personne et n'attrapent rien. Ils peuvent croiser les bras avant.
+
+### Revenir en arrière
+
+Republier la 10.7 (`f5683bd`).
+
 ## 10.7 : un vrai vestiaire, vingt singes, et les monstres à jouer (25 décembre 2026)
 
 ### Pourquoi
