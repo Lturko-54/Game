@@ -2,6 +2,38 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.10 : bureau à écrans, coin des monstres, affiches de La Chasse (26 décembre 2026)
+
+### Pourquoi
+
+Suite du rapport final consolidé, étapes 1 et 4.
+
+### Ce qui change
+
+- **Affiches.** En La Chasse et en Contagion, chaque carte du mur de vote montre le monstre joué, avec son vrai corps et sa vraie tête.
+- **Bureau.** Le panneau des amis et celui des serveurs publics sont maintenant sur les écrans d'un bureau. On touche un écran : les deux s'agrandissent devant soi. Ils rentrent avec « Fermer les écrans » ou quand on s'éloigne. L'écran du milieu montre qui est dans le groupe.
+- **Mezzanine supprimée.** À sa place, un grand écran présente les quatre monstres joués, l'un après l'autre.
+
+### Fichiers
+
+`planque.js`, `mur.js`, `vestiaire.js`, `mod/planque*`.
+
+### Ce qui n'a pas changé
+
+Les règles du vote, les groupes, les serveurs, le réseau (`PROTO` reste à 108). Restent à faire : couloir chargé par morceaux, interface tactile, vérification de la physique.
+
+### Vérifié ici
+
+Images du mur, du bureau fermé et ouvert, du coin ; essais automatiques cités dans le message de publication.
+
+### À essayer sur un vrai Quest
+
+Toucher un écran, taper un code, fermer ; lire l'écran des monstres.
+
+### Revenir en arrière
+
+Reprendre la version 10.9 (commit 267be9b).
+
 ## 10.9 : têtes des monstres joués, sandbox au toucher, LA BRÈCHE (26 décembre 2026)
 
 ### Pourquoi
