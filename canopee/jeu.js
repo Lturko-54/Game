@@ -50,7 +50,7 @@ import { clePoignet, poignetBac, ouvrirBac, recevoirBac, quitterBac, majBac, des
 import { majBloc, dessinerBloc, interBloc, msgBloc, saisirBloc, essaiBloc } from './bloc.js';
 import { debut as debutB, fin as finB } from './blesse.js';
 import * as Son from './son.js';
-import { N, creer, rejoindre, micro, diffuser, hote, quitterGroupe, placerVoix, exclure, micOuvert } from './reseau.js';
+import { N, creer, rejoindre, verifier, micro, diffuser, hote, quitterGroupe, placerVoix, exclure, micOuvert } from './reseau.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), $ = i => document.getElementById(i), clamp = T.MathUtils.clamp, hasard = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 1000) / 1000;
 const R = new T.WebGLRenderer({ antialias: true, alpha: true, stencil: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, 1.75)); R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15; R.xr.enabled = true; R.xr.setReferenceSpaceType('local-floor'); $('vue').append(R.domElement);
@@ -853,9 +853,9 @@ export async function entrerVR() {
 /** change de groupe sans recharger la page : on quitte, on rejoint le code (ou on crée le sien) */
 let chg = 0; export async function changerGroupe(c) {
   if (chg) return; if (c !== null && !/^[A-Z]{4}$/.test(c)) return message('Le code fait 4 lettres.', 3); if (c && c === N.code) return message('Tu es déjà dans ce groupe.', 3); chg = 1; const seul = N.seul; message(c ? `Je cherche le groupe ${c}…` : 'Je crée ton groupe…', 12);
-  try { quitter(); if (G.ch) G.ch = null; if (!N.seul) { diffuser({ k: 'adieu' }); await new Promise(f => setTimeout(f, 250)); } quitterGroupe(); for (const a of autres.values()) { a.armes.forEach(m => m && S.remove(m)); if (a.mq) S.remove(a.mq); a.s.partir(); } autres.clear(); ZJ.clear(); G.votes = {}; G.vo = {}; G.vips = []; G.monVote = null; G.prets.clear(); G.depart = 0; let ok = c || '';
-    try { c ? await rejoindre(c) : await creer(); } catch (e) { quitterGroupe(); ok = ''; message(e?.type === 'peer-unavailable' ? `Aucun groupe avec le code ${c}.` : String(e?.message || 'Connexion impossible'), 6); if (!seul || !c) { try { await creer(); } catch (_) { quitterGroupe(); } } }
-    G.mode = 'planque'; moi?.partir(); pret(); if (ok) message(`Tu es dans le groupe ${ok} !`, 5); else if (N.code && !c) message(`Ton groupe : ${N.code}. Donne ce code à tes amis.`, 7);
+  G.co = { t: c ? `Connexion au groupe ${c}…` : 'Création du groupe…', e: 0 }; try { if (c && !N.seul) { const non = await verifier(c); if (non) { G.co = { t: non + ' Tu gardes ton groupe.', e: 1 }; message(G.co.t, 5); return; } } quitter(); if (G.ch) G.ch = null; if (!N.seul) { diffuser({ k: 'adieu' }); await new Promise(f => setTimeout(f, 250)); } quitterGroupe(); for (const a of autres.values()) { a.armes.forEach(m => m && S.remove(m)); if (a.mq) S.remove(a.mq); a.s.partir(); } autres.clear(); ZJ.clear(); G.votes = {}; G.vo = {}; G.vips = []; G.monVote = null; G.prets.clear(); G.depart = 0; let ok = c || '';
+    try { c ? await rejoindre(c) : await creer(); } catch (e) { quitterGroupe(); ok = ''; G.co = { t: e?.type === 'peer-unavailable' ? `Aucun groupe avec le code ${c}.` : String(e?.message || 'Connexion impossible'), e: 1 }; message(G.co.t, 6); if (!seul || !c) { try { await creer(); } catch (_) { quitterGroupe(); } } }
+    G.mode = 'planque'; moi?.partir(); pret(); if (ok || N.code && !c) G.co = { t: ok ? `Tu es dans le groupe ${ok}` : `Groupe créé : ${N.code}`, e: 0 }; if (ok) message(`Tu es dans le groupe ${ok} !`, 5); else if (N.code && !c) message(`Ton groupe : ${N.code}. Donne ce code à tes amis.`, 7);
   } finally { chg = 0; }
 }
 $('rplanque').onclick = () => { rentrer(); capturer(); }; $('rgroupe').onclick = () => { const c = $('gcode').value.trim().toUpperCase(); changerGroupe(c); if (/^[A-Z]{4}$/.test(c)) capturer(); }; $('gcode').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('rgroupe').click(); };

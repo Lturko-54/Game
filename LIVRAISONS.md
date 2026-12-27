@@ -2,6 +2,45 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.15 : le poste informatique multijoueur (27 décembre 2026)
+
+### Pourquoi
+
+Fiche HM-100, validée et autorisée par Fatih : on arrive, on touche, on joue.
+
+### Ce qui change
+
+- **Bureau.** Trois écrans toujours allumés, avancés de 20 cm, reliés à une unité centrale par des câbles. Plus d'agrandissement ni de bouton « Fermer ».
+- **Écran de gauche.** 23 lettres (I, O et Q ne servent jamais dans les codes), Corriger, Effacer, Rejoindre, Créer un groupe. Les erreurs s'écrivent sur l'écran.
+- **Écran du milieu.** Quatre fiches : vrai portrait du skin, pseudo, nom du skin, chef, « toi », état ; nombre de joueurs et code du groupe.
+- **Écran de droite.** Serveurs publics, comme avant. La liste ne bouge plus sous la main.
+- **Au casque.** On touche du bout du doigt, un appui par contact. Rien ne s'active de loin sur ces écrans.
+- **Rejoindre sans perdre son groupe.** Le jeu demande d'abord au groupe visé s'il existe et s'il a une place. À plusieurs, quitter se confirme en touchant deux fois.
+
+### Fichiers
+
+`planque.js`, `serveurs.js`, `vestiaire.js`, `reseau.js`, `jeu.js`, `mod/planque*`, `tests/incarne.py` (essai `bureau`), `tests/essais.py`. `PROTO` passe à 110.
+
+### Ce qui n'a pas changé
+
+Vote, vestiaire, dossier des monstres, règles des groupes et des serveurs. Pas de rang ni de niveau : le jeu n'en a pas.
+
+### Risques
+
+La dernière place d'un groupe peut être prise juste après la réponse ; l'erreur s'affiche alors et le groupe quitté n'est pas repris.
+
+### Vérifié ici
+
+Casque simulé : 23 lettres une par une, main gauche et droite, appui long, cinquième lettre, correction, effacement, rien de loin. Trois joueurs : mauvais code, groupe complet, changement de groupe. Quatre joueurs : mêmes fiches chez tous. Images.
+
+### Pas vérifié
+
+Rejoindre un serveur public depuis le nouvel écran ; confort, lisibilité et fluidité sur un vrai Quest.
+
+### Revenir en arrière
+
+Reprendre la version 10.14.
+
 ## 10.14 : Boulon refait en cyborg industriel (27 décembre 2026)
 
 ### Pourquoi

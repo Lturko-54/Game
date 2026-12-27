@@ -96,3 +96,17 @@ def casqueincarne(L):
             y = b.js("() => { X.g = [0, 0]; pasx(30); return JEU.P.tete.p.y; }"); dit.append(f'yeux à {y:.2f} m')
         a.js("() => JEU.phase('planque')"); jusque(g, "() => JEU.P.zone === 'planque'", 100, 'retour'); avancer(g, 16); sain(*g)
     return ', '.join(dit)
+
+
+def bureau(L):
+    """le bureau de la planque : code, vérification avant de quitter, groupe complet, portraits, liste à trois puis à deux"""
+    L.neuf(); g = L.groupe(2); a, b = g; jusque(g, "() => JEU.autres.size === 1", quoi='les deux se voient'); c = L.joueur().seul(); tous = [a, b, c]
+    for j in tous: j.js("async () => { window.PQ = await import('./planque.js'); window.appuie = (k, v) => PQ.presserPlanque(PQ.boutonsP.find(b => b.k === k && (v === undefined || b.v === v))); window.tape = s => { appuie('eff'); for (const l of s) appuie('let', l); }; }")
+    jusque([c], "() => JEU.G.ph === 'planque'", quoi='la planque'); code = a.js("() => JEU.N.code"); ecran = "() => PQ.boutonsP.find(b => b.k === 'monGroupe').etat()"
+    a.js("() => { JEU.OPT.skin = 18; }"); avancer(g, 20); verifie('"s":18' in b.js(ecran), 'le skin de l\'ami'); verifie('"chef":1' in b.js(ecran), 'le chef')
+    # mauvais code : on confirme, on vérifie, on garde son groupe
+    b.js("() => { tape('ZZZZ'); appuie('rejoindre'); }"); avancer(g, 4); verifie(b.js("() => PQ.aConfirmer('rejoindre')") == 1, 'demande de confirmation'); verifie(b.js("() => JEU.N.code") == code, 'encore dans son groupe')
+    b.js("() => appuie('rejoindre')"); attendre(g, [b], "() => /Aucun groupe/.test(JEU.G.co?.t || '')", 60, 'le code n\'existe pas'); avancer(g, 6); verifie(b.js("() => JEU.N.code") == code and a.js("() => JEU.autres.size") == 1, 'le mauvais code ne fait pas perdre le groupe')
+    # un groupe complet, puis une place : il change de groupe
+    c.js("() => { appuie('creer'); }"); attendre(tous, [c], "() => !JEU.N.seul && JEU.N.code.length === 4", 80, 'il crée son groupe'); autre = c.js("() => { JEU.N.max = 1; return JEU.N.code; }"); b.js("s => { tape(s); appuie('rejoindre'); appuie('rejoindre'); }", autre); attendre(tous, [b], "() => /complet/.test(JEU.G.co?.t || '')", 60, 'groupe complet'); avancer(tous, 6)
+    verifie(b.js("() => JEU.N.code") == code and c.js("() => JEU.autres.size") == 0, 'groupe complet : rien ne change, et personne n\'est entré'); c.js("() => { JEU.N.max = 4; }"); b.js("() => { appuie('rejoindre'); appuie('rejoindre'); }"); attendre(tous, [b, c], "() => JEU.autres.size === 1", 90, 'il change de groupe'); verifie(b.js("() => JEU.N.code") == autre, 'le nouveau groupe'); avancer(tous, 30); verifie(a.js("() => JEU.autres.size") == 0, 'l\'ancien groupe l\'a vu partir'); sain(*tous); return 'mauvais code et groupe complet : il garde son groupe, puis il en change'
