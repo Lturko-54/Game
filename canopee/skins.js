@@ -22,7 +22,7 @@ export const SKINS = [
   { id: 'raider', hab: 'raider', n: 'Raider toxique', t: 'Ne rien respirer', poil: 0xd9b01c, poil2: 0x2a2b2d, motif: 1, peau: 0x2f3032, main: 0x232426, long: .3, haut: .014, prix: 2.99 },
   { id: 'elite', hab: 'elite', n: 'Agent d\'élite', t: 'Shadow Operative', poil: 0x1b1a1f, poil2: 0x26262b, motif: 1, peau: 0x6d6468, main: 0x3a3639, long: 1.7, haut: .014, prix: 2.99 },
   { id: 'elegante', hab: 'elegante', n: 'L\'Élégante', t: 'Glamour', poil: 0xe6d6b8, poil2: 0xcf7f84, motif: 1, peau: 0xd3a68a, main: 0xcf9c80, long: 1.45, haut: .008, prix: 2.99 },
-  { id: 'boulon', n: 'Boulon', t: 'Bras mécanique', poil: 0x1b1e22, poil2: 0x40464c, motif: 5, peau: 0x8d9298, main: 0x3a3f45, long: 1.1, prix: 2.99 },
+  { id: 'boulon', hab: 'boulon', n: 'Boulon', t: 'Cyborg industriel', poil: 0x1b1e22, poil2: 0x40464c, motif: 5, peau: 0x8d9298, main: 0x3a3f45, long: 1.1, prix: 2.99 },
   { id: 'neon', n: 'Néon', t: 'Squelette qui luit', poil: 0x07080b, poil2: 0x35ff9a, motif: 4, peau: 0x2a2f35, main: 0x101214, long: .7, prix: 2.99 },
   /* les monstres qu'un joueur incarne : des singes, un peu plus grands (ech) ; jamais dans la liste des skins */
   { id: 'm_gorille', hab: 'm_gorille', mon: 'gorille', ech: 1.24, n: 'DARKMONKEY', t: 'Le grand singe aveugle', poil: 0x17161a, poil2: 0x4d0d0c, motif: 1, peau: 0x2b1c1d, main: 0x3a1a1b, long: 2.3 },
@@ -51,14 +51,6 @@ const FAB = {
   givre() {
     const t = new Tas(), cv = s => new T.CatmullRomCurve3([[.05, 1.71, .015], [.095, 1.745, -.005], [.125, 1.795, .0], [.128, 1.855, .03]].map(p => V(s * p[0], p[1], p[2]))); for (const s of [-1, 1]) { const c = cv(s); for (let i = 0; i < 9; i++) { const p = c.getPoint(i / 9), q = c.getPoint((i + 1) / 9), d = q.clone().sub(p), r0 = .021 * (1 - i / 9.6), r1 = .021 * (1 - (i + 1) / 9.6); t.a(cyl(r1, r0 * 1.08, d.length() * 1.05, 8), i % 2 ? '#c4e8fa' : '#9fd6f2', p.clone().lerp(q, .5).toArray(), new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); } for (let i = 0; i < 5; i++) t.a(con(.022 - i * .002, .085 + .03 * ((i * 7) % 3), 5), i % 2 ? '#c9ecff' : '#8ccbee', [s * (.155 + .022 * i), 1.475 - .02 * i + .012 * (i % 2), -.05 + .028 * i], deg(-.5 + .25 * i, 0, -s * (.35 + .16 * i))); }
     return [{ os: 2, m: 'glace', g: t.geo() }];
-  },
-  boulon() {
-    const a = '#8b9299', r = '#a4502a', n = '#24282c', j = '#d9a52c', H = new Tas(), hl = new Tas(), e = new Tas(), u = new Tas(), f = new Tas(), fl = new Tas(), m = new Tas();
-    u.a(sph(.072, 18, 12), a).a(tor(.072, .008, 24), j, [0, 0, 0], deg(0, PI / 2, .2)); for (const s of [-1, 1]) u.a(cyl(.013, .013, .19, 10), '#c9ccd0', [s * .046, -.125, -.02]).a(cyl(.019, .019, .1, 10), n, [s * .046, -.155, -.02]); u.a(arr(.085, .15, .075, .02), j, [0, -.13, .012], deg(), [1, 1, 1], .25).a(arr(.06, .05, .082, .01), n, [0, -.115, .012]).a(cyl(.045, .045, .1, 18), n, [0, -.2558, 0], deg(0, 0, PI / 2)).a(cyl(.026, .026, .112, 14), '#c9ccd0', [0, -.2558, 0], deg(0, 0, PI / 2));
-    f.a(cyl(.05, .038, .17, 8), a, [0, -.115, 0], deg(0, PI / 8), [1, 1, 1], .2).a(cyl(.056, .056, .03, 8), j, [0, -.06, 0], deg(0, PI / 8), [1, 1, 1], .25).a(cyl(.047, .047, .022, 8), j, [0, -.185, 0], deg(0, PI / 8), [1, 1, 1], .25).a(cyl(.033, .033, .05, 14), n, [0, -.225, 0]).a(tube([[.045, -.02, .03], [.07, -.09, .035], [.045, -.17, .03]], .008, 12, 6), r).a(tube([[.038, -.02, .042], [.058, -.1, .05], [.036, -.18, .036]], .006, 12, 6), n); for (let i = 0; i < 3; i++) fl.a(box(.02, .006, .004), '#ff3a1e', [0, -.095 - i * .016, .046]);
-    m.a(arr(.013, .058, .062, .006), a, [.021, -.002, .016]).a(arr(.008, .036, .036, .004), j, [.029, -.002, .02], deg(), [1, 1, 1], .25); for (let i = 0; i < 4; i++) m.a(cyl(.0055, .0055, .03, 8), '#c9ccd0', [.02, .024 - i * .0165, -.03], deg(PI / 2)).a(sph(.0085, 8, 6), n, [.02, .024 - i * .0165, -.016]);
-    H.a(tor(.0245, .0065, 24), a, [-.038, 1.657, .117], deg(0, -.12, 0)).a(cyl(.0245, .031, .026, 22), n, [-.0375, 1.657, .105], deg(PI / 2, 0, .12)).a(arr(.05, .085, .02, .01), a, [-.088, 1.67, .06], deg(0, -PI / 2.3, 0), [1, 1, 1], .2).a(cyl(.004, .004, .12, 6), '#c9ccd0', [-.095, 1.77, .03]); hl.a(sph(.0165, 16, 10), '#ff2a14', [-.0385, 1.657, .115]).a(sph(.008, 8, 6), '#ff2a14', [-.095, 1.834, .03]); for (const [x, y] of [[-.082, 1.70], [-.084, 1.64]]) H.a(sph(.006, 7, 5), '#c9ccd0', [x - .012, y, .08]);
-    return [{ os: 5, m: 'metal', g: u.geo() }, { os: 6, m: 'metal', g: f.geo() }, { os: 6, m: 'lueur', g: fl.geo() }, { os: 12, m: 'metal', g: m.geo() }, { os: 2, m: 'metal', g: H.geo() }, { os: 2, m: 'lueur', g: hl.geo() }];
   },
   onsen() {
     const b = new Tas(), blanc = '#f3efe6';

@@ -2,6 +2,37 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.14 : Boulon refait en cyborg industriel (27 décembre 2026)
+
+### Pourquoi
+
+Fiche HM-002, d'après la planche de référence validée par Fatih. Boulon était le skin le plus vide.
+
+### Ce qui change
+
+- **Boulon.** Plastron et plaque de dos en acier usé à bande jaune, harnais, bras droit mécanique (épaulière, vérins, coude, avant-bras), main d'acier, œil rouge vissé, support d'antenne, cicatrices. Même corps, même visage et mêmes yeux qu'avant.
+- **Portraits.** Refaits ; les bras arrière de MORDÉLIA n'y sont plus à moitié transparents.
+
+### Fichiers
+
+`skins.js`, `mod/h_boulon*`, `mod/habits.json`, `mod/portraits.webp`. Le réseau ne change pas (`PROTO` 109).
+
+### Risques
+
+Boulon passe de pièces simples à un skin peint : 20 000 triangles et 650 Ko. Les vérins sont fixes sur le bras.
+
+### Vérifié ici
+
+Images sous six angles, vestiaire, trois joueurs simulés.
+
+### À essayer sur un vrai Quest
+
+Sa propre main d'acier vue de près, grimper, le bras coupé.
+
+### Revenir en arrière
+
+Reprendre la version 10.13 (commit f3f6bde).
+
 ## 10.13 : écholocalisation plus sobre (27 décembre 2026)
 
 ### Pourquoi
