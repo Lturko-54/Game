@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.16 : le laser sur les écrans du bureau (28 décembre 2026)
+
+Demande de Fatih : pointer les trois écrans à la manette, comme le mur de vote. Au casque, le laser apparaît sur tout l'écran et la gâchette appuie sur la touche visée. Le toucher du doigt reste. Remplace la règle HM-100 « rien ne s'active de loin ».
+
+Fichier : `planque.js`. `PROTO` inchangé. Essais : `demarrage`, `bureau`, faux casque (laser sur les trois écrans, une lettre tapée de loin). Pas essayé sur un vrai Quest.
+
 ## 10.15 : le poste informatique multijoueur (27 décembre 2026)
 
 ### Pourquoi
