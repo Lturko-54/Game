@@ -16,6 +16,7 @@ import { meilleur } from './vagues.js';
 import { batirServeurs, presserServeur, majServeurs, cleServeur, estServeur, actifServeur, figerListe } from './serveurs.js';
 import { SKINS } from './skins.js';
 import { batirSalle, majSalle, msgSalle, presserArme, presserAcc, armeTenue, cleTableau, dansSalle, presenceSalle, loinDuMur } from './salle.js';
+import { ONGLETS, pagesDe, ecranInfo, ecranOnglet } from './infos.js';
 import { voitPlanque, voitVote } from './passage.js';
 import { lieuDe } from './monde.js';
 import { batirMurChoix } from './mur.js';
@@ -61,13 +62,13 @@ export async function batirPlanque() {
   batirServeurs({ ouvrirMur: (x, z, a) => surPC(ouvrirMur(XPC, .35, a)), bouton, cadre }); figerListe(() => Rendu.xr.isPresenting && H.some(h => Math.abs(h.ext.x - XPC) < .25 && Math.abs(h.ext.z - .35) < .8 && h.ext.y > .8 && h.ext.y < 2.2));
   { /* les voyants de l'unité centrale */ const g = new T.Group(); for (const [y, z, c] of [[.42, -1.16, '#4ae08a'], [.42, -1.20, '#ffad32']]) { const m = new T.Mesh(new T.CircleGeometry(.007, 12), new T.MeshBasicMaterial({ color: c, toneMapped: false, fog: false })); m.position.set(5.418, y, z); m.rotation.y = -Math.PI / 2; g.add(m); } gr.add(g); }
   /* le coin : le dossier des monstres, à la place de la mezzanine */
-  ouvrirMur(5.925, 3.5, -Math.PI / 2); bouton('monv', 0, 0, 1.72, 2.5, 1.5, (c, w, h) => { const m = ['gorille', 'ecorche', 'traqueuse', 'recousu'][monV()], n = Object.keys(NOMN).find(n => MPAR[n] === m); ecranMonstre(c, w, h, monV(), n ? 'Vit ici : ' + NOMN[n] : ''); }).etat = monV;
+  ouvrirMur(5.925, 3.5, -Math.PI / 2); bouton('monv', 0, 0, 1.72, 2.5, 1.5, (c, w, h) => { if (onglet !== 'monstres') return ecranInfo(c, w, h, onglet, monV()); const m = ['gorille', 'ecorche', 'traqueuse', 'recousu'][monV()], n = Object.keys(NOMN).find(n => MPAR[n] === m); ecranMonstre(c, w, h, monV(), n ? 'Vit ici : ' + NOMN[n] : ''); }).etat = () => onglet + monV(); ONGLETS.forEach(([v, nom], i) => bouton('onglet', v, (i - 1.5) * .63, 2.64, .60, .26, (c, w, h, a, sur) => ecranOnglet(c, w, h, nom, a, sur)));
   batirSalle({ ouvrirMur, bouton, cadre }); gA = new T.Group(); gA.visible = false; S.add(gA); batirAnneau({ gr: gA, vues });
   vis = new T.Mesh(new T.CylinderGeometry(.0025, .0025, 1, 6).translate(0, .5, 0), new T.MeshBasicMaterial({ color: '#ffd58a', transparent: true, opacity: .7, fog: false })); vis.visible = false; S.add(vis);
 }
 export async function entrerPlanque() { const p = NIVEAUX.planque.pts.departs[N.moi % 4]; teleporter(p[0], p[2], 0, 1.4); G.depart = 0; /* la sandbox d'abord : c'est la porte d'à côté ; les autres cartes ensuite */ for (let i = 0; i < 100 && !bacPret() && !BA.rate && G.ph === 'planque'; i++) await new Promise(r => setTimeout(r, 200)); for (const n of CUITS) { try { await chargerNiveau(n, S); await chargerNav(n); } catch (e) { } } }
 /** les écrans du bureau : 1,30 m de large, à la bonne taille une fois pour toutes ; au bout du doigt, ou de loin avec le laser et la gâchette */
-const XPC = 5.50, EPC = .42; let monP = 0; const monV = () => (monP + (temps / 7 | 0)) % 4;
+const XPC = 5.50, EPC = .42; let monP = 0, onglet = 'neuf'; const monV = () => onglet === 'monstres' ? (monP + (temps / 7 | 0)) % 4 : monP % pagesDe(onglet);
 function surPC(m) { m.pc = 1; m.ech = EPC; m.scale.setScalar(EPC); m.position.y = 1.5 - 1.53 * EPC; m.updateMatrixWorld(true); m.inv = m.matrixWorld.clone().invert(); const q = toile(784, 768), c = q.x, g = c.createLinearGradient(0, 0, 0, 768); g.addColorStop(0, '#15110d'); g.addColorStop(1, '#070605'); c.fillStyle = g; c.fillRect(0, 0, 784, 768); const f = new T.Mesh(new T.PlaneGeometry(3.08, 3.02), new T.MeshBasicMaterial({ map: q.t, toneMapped: false, fog: false })); f.position.set(0, 1.53, -.02); f.renderOrder = -1; m.add(f); return m; }
 /** la touche qu'on vient d'enfoncer brille un instant */
 const FLASH = { k: '', t: -9 }; const touchee = k => FLASH.k === k && temps - FLASH.t < .2 ? 1 : 0;
@@ -79,9 +80,9 @@ const DOIGT = [V(.032, .045, -.096), V(-.032, .045, -.096)], bd = V();
 function toucherPC(h) { let pres = 0; for (const m of MURS_) { if (!m.pc) continue; bd.copy(DOIGT[h.i]).applyQuaternion(h.q).add(h.ext).applyMatrix4(m.inv); const z = bd.z * EPC; if (Math.abs(bd.x) > 1.54 || bd.y < 0 || bd.y > 3.06 || z > .05 || z < -.16) continue; pres = 1; if (z > .022 || h.tEc || temps - (h.tEcT || -9) < .16) continue; const b = BT.find(q => q.mur === m && q.m.visible && Math.abs(bd.x - q.x) < q.L / 2 && Math.abs(bd.y - q.y) < q.l / 2); if (!b) continue; h.tEc = 1; h.tEcT = temps; vibrer(h, .5, 35); presserPlanque(b, h); } if (!pres) h.tEc = 0; }
 /** ce qui change au milieu du mur, selon le jeu choisi */
 const MILIEU = new Set(['niveau', 'lieu', 'regle', 'chez', 'chap', 'acte', 'acte2']);
-const act = b => b.k === 'acte' ? acteVu() === b.v : b.k === 'chap' ? chapDit() === b.v : b.k === 'niveau' ? choix().niveau === b.v && lisible() : b.k === 'lieu' ? lieuDit() === b.v : b.k === 'jeu' ? choix().jeu === b.v : b.k === 'arme' ? armeTenue(b.v) : actifServeur(b);
+const act = b => b.k === 'onglet' ? onglet === b.v : b.k === 'acte' ? acteVu() === b.v : b.k === 'chap' ? chapDit() === b.v : b.k === 'niveau' ? choix().niveau === b.v && lisible() : b.k === 'lieu' ? lieuDit() === b.v : b.k === 'jeu' ? choix().jeu === b.v : b.k === 'arme' ? armeTenue(b.v) : actifServeur(b);
 export function presserPlanque(b, h = H[1]) {
-  if (['tableau', 'succes', 'acte2', 'regle', 'chez', 'monGroupe', 'etatco'].includes(b.k)) return; if (b.k === 'monv') { monP++; Son.jouer('touche', b.m.getWorldPosition(V())); return; } if (b.k === 'acc') { Son.jouer('touche', b.m.getWorldPosition(V())); return presserAcc(); } if (b.k === 'arme') return presserArme(b, h);
+  if (['tableau', 'succes', 'acte2', 'regle', 'chez', 'monGroupe', 'etatco'].includes(b.k)) return; if (b.k === 'onglet') { if (onglet !== b.v) { onglet = b.v; monP = 0; } Son.jouer('touche', b.m.getWorldPosition(V())); return; } if (b.k === 'monv') { monP++; Son.jouer('touche', b.m.getWorldPosition(V())); return; } if (b.k === 'acc') { Son.jouer('touche', b.m.getWorldPosition(V())); return presserAcc(); } if (b.k === 'arme') return presserArme(b, h);
   const C = choix(), m = b.m.getWorldPosition(V()); if (['titre', 'groupe', 'txt', 'lettre', 'stitre'].includes(b.k)) return; Son.jouer('touche', m); if (estServeur(b.k)) return void presserServeur(b); if (b.k === 'acte') { acteVu(); acteV = b.v; return; }
   if (presserVestiaire(b)) return;
 if (['let', 'corr', 'eff', 'rejoindre', 'creer'].includes(b.k)) { FLASH.k = b.k + (b.v || 0); FLASH.t = temps; } if (b.k === 'let') { if (G.saisie.length < 4) G.saisie += b.v; G.co = null; return; } if (b.k === 'corr') { G.saisie = G.saisie.slice(0, -1); G.co = null; return; } if (b.k === 'eff') { G.saisie = ''; G.co = null; return; }
