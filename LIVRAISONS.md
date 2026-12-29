@@ -10,6 +10,7 @@ Demandes de Fatih sur l'histoire.
 - Léa explique le gaz : le sérum de Morvan est dans le désinfectant.
 - Pendant le chapitre 1, les panneaux de la planque sont rangés et les écrans éteints.
 - Après la dernière porte du laboratoire : un couloir sombre jusqu'à une lumière verte, puis la jungle.
+- Portails de la planque et anneau ouvert : rester une seconde devant déclenche un son propre à chaque portail, puis on y entre.
 
 ## 10.34 : nouvelles images des monstres sur les affiches (29 décembre 2026)
 
