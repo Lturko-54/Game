@@ -40,7 +40,7 @@ function presenter(k, large, haut) {
 export function ouvrirBoutique(o) {
   fermerBoutique();
   const g = new T.Group(), f = new T.Vector3(0, 0, -1).applyQuaternion(o.tete.q); f.y = 0; f.normalize();
-  g.position.copy(o.tete.p).addScaledVector(f, .74); g.position.y = o.tete.p.y - .16; g.rotation.y = Math.atan2(-f.x, -f.z); g.scale.setScalar(.6); o.S.add(g);
+  g.position.copy(o.tete.p).addScaledVector(f, .74); g.position.y = o.tete.p.y - .16; g.rotation.y = Math.atan2(-f.x, -f.z); g.scale.setScalar(.6); o.S.add(g); if (o.ancre) { g.scale.setScalar(.3); g.rotation.y = o.ancre(g.position); }
   const c = document.createElement('canvas'); c.width = L; c.height = H; const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4;
   const fond = new T.Mesh(new T.PlaneGeometry(L / 1000, H / 1000), new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, fog: false, toneMapped: false })); fond.renderOrder = 40; g.add(fond);
   const art = [];
@@ -91,9 +91,9 @@ export function ouvrirBoutique(o) {
     if (o.a(choisi) || o.points() < choisi.prix) { Son.jouer('vide', g.position); return; }
     o.acheter(choisi); Son.jouer('gagne'); dessine();
   };
-  B = { S: o.S, g, art, agir, dessine, grand: null, pts: o.points(), jeter() { for (const q of art) jeterM(q.m); jeterM(B.grand); tx.dispose(); fond.material.dispose(); } };
+  B = { S: o.S, g, ancre: o.ancre, art, agir, dessine, grand: null, pts: o.points(), jeter() { for (const q of art) jeterM(q.m); jeterM(B.grand); tx.dispose(); fond.material.dispose(); } };
   /* la fiche s'ouvre sur le plus fort des articles à sa portée */
   const l = art.filter(q => q.c && !o.a(q)); choisir(l.filter(q => q.prix <= o.points()).sort((a, b) => b.prix - a.prix)[0] || l[0] || art[0]);
 }
-export const interBoutique = () => !B ? [] : B.art.map(q => ({ p: B.g.localToWorld(new T.Vector3(q.x, q.y, .05)), r: q.k === 'continuer' ? .1 : q.k === 'acheter' ? .08 : .06, mot: q.k === 'continuer' ? 'continuer' : q.k === 'acheter' ? 'acheter' : 'choisir', agir: () => B?.agir(q) }));
-export function majBoutique(t, points, tete) { if (!B) return; B.g.updateMatrixWorld(); if (points !== B.pts) { B.pts = points; B.dessine(); } for (const q of B.art) if (q.m) q.m.rotation.y = Math.sin(t * .9 + q.ph) * .22; if (B.grand) B.grand.rotation.y = Math.sin(t * .8) * .5; if (Math.hypot(tete.x - B.g.position.x, tete.z - B.g.position.z) > 4) fermerBoutique(); }
+export const interBoutique = () => !B ? [] : B.art.map(q => ({ p: B.g.localToWorld(new T.Vector3(q.x, q.y, .05)), r: (q.k === 'continuer' ? .1 : q.k === 'acheter' ? .08 : .06) * B.g.scale.x / .6, mot: q.k === 'continuer' ? 'continuer' : q.k === 'acheter' ? 'acheter' : 'choisir', agir: () => B?.agir(q) }));
+export function majBoutique(t, points, tete) { if (!B) return; if (B.ancre) B.g.rotation.y = B.ancre(B.g.position); B.g.updateMatrixWorld(); if (points !== B.pts) { B.pts = points; B.dessine(); } for (const q of B.art) if (q.m) q.m.rotation.y = Math.sin(t * .9 + q.ph) * .22; if (B.grand) B.grand.rotation.y = Math.sin(t * .8) * .5; if (Math.hypot(tete.x - B.g.position.x, tete.z - B.g.position.z) > 4) fermerBoutique(); }
