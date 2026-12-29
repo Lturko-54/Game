@@ -1,6 +1,7 @@
 // Hard Monkey — boucle de jeu
 import { impact } from './impact.js';
 import { majReflets } from './reflets.js';
+import { majVitrine } from './vitrine.js';
 import { tirDecor, lameDecor, majDecor, interDecor, msgDecor } from './ballons.js';
 import { chargerTete, poserTete, debutTetes, finTetes } from './tetes.js';
 import * as T from './lib/three.module.js';
@@ -771,7 +772,7 @@ const cacherArmes = () => { for (const h of H) if (h.objet?.m) h.objet.m.visible
 function boucle(_, frame) {
   if (VEI.on && N.seul && R.xr.isPresenting) { if (VEI.on === 1) { VEI.on = 2; try { pas(.001, frame); } catch (e) { console.error(e); } cacherArmes(); } horl.getDelta(); R.render(S, cam); return; }
   const t0 = performance.now(); if (--dgC < 0) { dgC = 36; dgJ = nb(); dgZ = vivants(zs()); } Dg.cadence(t0, R.xr.isPresenting, estNoir(), P.zone, dgJ, dgZ);
-  const ar = aLArret(); if (ar !== !!arret) { arret = ar; Son.geler(ar); if (!ar) for (const h of H) { h.tav = h.tir; h.saut = 1; } } const dl = Math.min(.05, horl.getDelta()), dt = ar ? 1e-6 : dl; try { pas(dt, frame); if (VEI.on) cacherArmes(); if (OPT.diag) majDiag(dt); rates = 0; } catch (e) { if (Dg.souci(e)) console.error(e); if (++rates > 2) secours(); } majReflets(R, S, NIVEAUX[P.zone], P.tete.p); const t1 = performance.now(); R.render(S, cam); Dg.cout(t1 - t0, performance.now() - t1, R.info.render.calls, R.info.render.triangles);
+  const ar = aLArret(); if (ar !== !!arret) { arret = ar; Son.geler(ar); if (!ar) for (const h of H) { h.tav = h.tir; h.saut = 1; } } const dl = Math.min(.05, horl.getDelta()), dt = ar ? 1e-6 : dl; try { pas(dt, frame); if (VEI.on) cacherArmes(); if (OPT.diag) majDiag(dt); rates = 0; } catch (e) { if (Dg.souci(e)) console.error(e); if (++rates > 2) secours(); } majVitrine(dt, temps, S, NIVEAUX[P.zone], P.tete.p); majReflets(R, S, NIVEAUX[P.zone], P.tete.p); const t1 = performance.now(); R.render(S, cam); Dg.cout(t1 - t0, performance.now() - t1, R.info.render.calls, R.info.render.triangles);
 }
 /* si plusieurs images de suite échouent, on lâche ce qui peut être abîmé plutôt que de figer la partie */
 const sain = v => v.x === v.x && v.y === v.y && v.z === v.z;

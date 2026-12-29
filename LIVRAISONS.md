@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.23 : un Raté dans chaque cuve du complexe (29 décembre 2026)
+
+Demande de Fatih : mettre les petits monstres dans les tubes. Lecture retenue : les Ratés. Hors de l'histoire, un Raté endormi remplace la silhouette dans chaque cuve pleine du complexe (`vitrine.js`, nouveau) ; une cuve cassée perd le sien. Au chapitre 10, rien ne change.
+
+Fichiers : `vitrine.js`, `cuves.js`, `rates.js`, `jeu.js`. `PROTO` inchangé. Essais : `demarrage`, `cartes`, `chap10`, `casque10`, captures au simulateur. Pas essayé sur un vrai Quest.
+
 ## 10.22 : des singes IA pour essayer seul (29 décembre 2026, provisoire)
 
 Demande de Fatih : des singes IA pour tester avec un seul casque, à retirer plus tard. Menu Options, onglet Joueurs, « Singes IA (essai) » : 0 à 3. Ils se choisissent à la planque, puis on lance La Chasse ou Contagion comme à plusieurs. Ils fuient, se font attraper, et en monstre ils poursuivent, attrapent et achèvent après 2,5 secondes. Ils disparaissent dès qu'un vrai joueur est avec nous.
