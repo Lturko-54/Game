@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.24 : le tableau du joueur (29 décembre 2026)
+
+Demande de Fatih : un élément utile sur le mur vide près de la sandbox. Défi du jour et série, chapitre en cours, succès le plus proche, meilleure vague de Survie par carte, prochain accessoire. Lecture seule, avec les données déjà gardées sur l'appareil.
+
+Fichiers : `tableau.js` (nouveau), `planque.js`, `succes.js`. `PROTO` inchangé. Essais : `demarrage`, `bureau`, image au faux casque. Pas essayé sur un vrai Quest.
+
 ## 10.23 : un Raté dans chaque cuve du complexe (29 décembre 2026)
 
 Demande de Fatih : mettre les petits monstres dans les tubes. Lecture retenue : les Ratés. Hors de l'histoire, un Raté endormi remplace la silhouette dans chaque cuve pleine du complexe (`vitrine.js`, nouveau) ; une cuve cassée perd le sien. Au chapitre 10, rien ne change.
