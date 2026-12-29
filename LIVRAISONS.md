@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.31 : chaque monstre n'a que sa compétence (29 décembre 2026)
+
+Demande de Fatih : quand on joue un monstre, il garde sa propre compétence, quels que soient la carte et le mode. Le sonar commun de La Chasse (toutes les 45 secondes) et de Contagion (toutes les 42 secondes) est retiré. Restent : écholocalisation de DARKMONKEY, liane de SKINLESS, vitesse de MORDÉLIA, décharge de FERROX.
+
+Fichier : `chasse.js`. `PROTO` inchangé. Essais : `demarrage`, `incarne`. Pas essayé sur un vrai Quest.
+
 ## 10.30 : néons plus discrets, modes hors Histoire plus clairs (29 décembre 2026)
 
 Demande de Fatih : bruit des néons trop présent, cartes trop sombres hors Histoire. Le bourdon des néons est environ trois fois plus faible, planque comprise, et de larges coins sont silencieux. La Chasse, Contagion et DARKMONKEY sont plus lumineux, avec moins de brume ; l'Histoire ne change pas. Les coupures de courant au hasard restent. Le message de départ de Contagion ne parle plus des boutons.
