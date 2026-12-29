@@ -6,6 +6,7 @@ import { tex } from './charge.js';
 import { NIVEAUX } from './niveau.js';
 import { FER } from './poigne.js';
 import { PORTE, lieuDe } from './monde.js';
+import { noirOuvert } from './noirceur.js';
 import { P, H, OBJ, temps, autres, vibrer, listeArmes, dessin } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, m0 = new T.Matrix4(), q0 = new T.Quaternion(), Y = V(0, 1, 0), U1 = V(1, 1, 1);
 /** un battant : x, z le gond ; s de quel côté (-1, 1) ; w, h ses dimensions ; t son angle, positif vers la sandbox ; o sa vitesse ; cote : de quel côté se trouve chaque corps qui le touche */
@@ -69,7 +70,7 @@ function son(l, t0, dt) {
 }
 /** chaque joueur calcule les battants à partir des mêmes mains et des mêmes têtes : rien à envoyer */
 export function majPortes(dt) {
-  const la = lieuDe(P.zone) === 'planque'; /* de la salle de vote on ne les voit pas : rien à dessiner */ GP.visible = la && (P.tete.p.x < PORTE.x + .3 || P.tete.p.z > 10.6 && P.tete.p.z < 15.1); if (!L.length || !la || dt <= 0) return; recenser(); const n = clamp(Math.ceil(dt / PAS), 1, 8), h = Math.min(dt, .066) / n; let bouge = 0;
+  const la = lieuDe(P.zone) === 'planque'; /* de la salle de vote on ne les voit pas : rien à dessiner */ GP.visible = la && !noirOuvert() && (P.tete.p.x < PORTE.x + .3 || P.tete.p.z > 10.6 && P.tete.p.z < 15.1); if (!L.length || !la || dt <= 0) return; recenser(); const n = clamp(Math.ceil(dt / PAS), 1, 8), h = Math.min(dt, .066) / n; let bouge = 0;
   for (const l of L) { const pres = vus.filter(b => Math.abs(b.p.x - l.x) < 1.9 && Math.abs(b.p.z - l.z) < 1.9); if (!pres.length && !l.o && !l.t) continue; const t0 = l.t; for (let i = 1; i <= n; i++) { l.o += (-K * l.t - C * l.o) * h; l.t += l.o * h; if (l.t < TMIN || l.t > TMAX) { l.t = clamp(l.t, TMIN, TMAX); l.o *= -.25; } const k = i / n; for (const b of pres) pousser(l, b, b.q.x + (b.p.x - b.q.x) * k, b.p.y, b.q.z + (b.p.z - b.q.z) * k, h); } if (!pres.length && Math.abs(l.t) < .006 && Math.abs(l.o) < .03) l.t = l.o = 0; son(l, t0, dt); if (l.t !== l.vu) { l.vu = l.t; bouge = 1; } }
   if (bouge) for (const { q, l } of lots) { l.forEach((b, i) => q.setMatrixAt(i, placer(b))); q.instanceMatrix.needsUpdate = true; }
 }

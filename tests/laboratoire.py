@@ -43,3 +43,23 @@ def labo2(L):
     a.js("() => { ouvrirVentre(); }"); jusque(g, "() => JEU.G.lab.fus[2] === 'coince'", 80, 'ventre ouvert chez les deux'); b.js("() => { const p = JEU.G.lab.pos[2]; JEU.teleporter(p[0] + .8, p[2], 0); }"); avancer(g, 3); b.js("() => inter(q => q.mot === 'arracher le fusible')[0].agir(JEU.H[1])"); avancer(g, 6); s = a.js("() => EX.essai().s"); jusque(g, "() => JEU.G.lab.fus[2] === 'pris' && JEU.G.lab.par[2][0] !== 0", 120, 'arraché par l\'invité'); verifie(s > .08, f'l\'hôte voit la chair s\'étirer : {s}')
     for q in g: verifie(not q.erreurs, f'erreurs : {q.erreurs[:3]}')
     return f'mêmes Ratés, même mort, étirement vu par l\'hôte ({s:.2f})'
+
+
+def rondes(L):
+    """personne n'attend immobile au laboratoire : chacun fait le tour de sa salle ; la porte du tunnel s'ouvre sur le noir, les morts en sortent, elle se referme"""
+    L.neuf(); j = L.joueur(400, 240); j.seul(); j.js("() => { JEU.phase('labo', { dir: 1 }); }"); jusque([j], "() => JEU.P.zone === 'labo'", 250, 'le laboratoire'); avancer([j], 3)
+    r = j.js("""() => { JEU.P.protege = 1e9; const S = {}, l = () => [...JEU.ZJ.values()].filter(z => z.ronde); for (const z of l()) S[z.id] = { x: z.x, z: z.z, a: 0, m: 0, p: new Set(), n: z.ronde.length };
+      for (let i = 0; i < 30 * 60; i++) { JEU.pas(1 / 30); for (const z of l()) { const s = S[z.id]; if (!z.dort) { s.m = 99; continue; } if (Math.hypot(z.x - s.x, z.z - s.z) < .002) s.m = Math.max(s.m, s.a += 1 / 30); else s.a = 0; s.x = z.x; s.z = z.z; z.ronde.forEach((q, k) => Math.hypot(q[0] - z.x, q[1] - z.z) < .6 && s.p.add(k)); } }
+      return Object.values(S).map(s => [+s.m.toFixed(1), s.p.size, s.n]); }""")
+    # le plus long tour prend 70 s : en une minute, il peut manquer un point
+    if len(r) < 14 or any(m > 2 or p < n - 1 for m, p, n in r): raise AssertionError(f'un zombie attend ou se bloque [arrêt, points, sur] : {r}')
+    L.neuf(); g = L.groupe(2); a, b = g; a.js("() => { JEU.phase('salon1', { ens: 1 }); }"); jusque(g, "() => JEU.G.ph === 'salon1'", 60, 'le chapitre 1'); [q.js("async () => { window.NR = await import('./noirceur.js'); JEU.P.protege = 1e9; }") for q in g]
+    if any(q.js("() => NR.noirOuvert()") for q in g): raise AssertionError('la porte est ouverte trop tôt')
+    a.js("() => { JEU.hote({ k: 'arme' }); }"); avancer(g, 4); [q.js("() => { JEU.teleporter(-3, 12.85, Math.PI / 2); }") for q in g]; a.js("() => { JEU.G.prochain = 1; }")
+    jusque(g, "() => NR.noirOuvert() && [...JEU.ZJ.values()].some(z => z.x < -12.5)", 60, 'un mort au fond du noir'); x = a.js("() => { const z = [...JEU.ZJ.values()][0], p = z.hp; JEU.frapperZ && 0; return [z.x, z.noir, p]; }")
+    if not x[1] or x[0] > -11.78: raise AssertionError(f'il naît devant la porte : {x}')
+    jusque(g, "() => [...JEU.ZJ.values()].some(z => z.x > -9)", 90, 'il passe la porte')
+    a.js("() => { JEU.ZJ.clear(); JEU.phase('portail1', { ens: 1 }); }"); jusque(g, "() => !NR.noirOuvert()", 60, 'la porte se referme')
+    for i, q in enumerate([*g]):
+        if q.erreurs: raise AssertionError(f'erreur chez le joueur {i + 1} : {q.erreurs[:2]}')
+    return f'{len(r)} rondes, arrêt le plus long {max(m for m, _, _ in r)} s ; un mort sort du noir chez les deux joueurs, puis la porte se referme'

@@ -4,6 +4,7 @@ import * as Son from './son.js';
 import { N, diffuser, hote } from './reseau.js';
 import { lieu, aller, LEGER, distance, normale, pousser, appui, sol, ETANG, BLOC } from './monde.js';
 import { Chair, ZV, PLAN, PAR, BITS, AUDELA, ORDRE, NO, NMAX } from './chair.js';
+import { PASSE } from './noirceur.js';
 import { trancher, chaufferTranches } from './tranche.js';
 import { chargerMouv, preparerZ, animer, secouer, Pantin, vitesses, segZ, osVivants, impact, versMondeZ, jambe, balancer, osDuPoint } from './mouv.js';
 import { preparerSang, preparerOrganes, goutter, gicler, jet, boyau, cordesB, boyauPres, organe, organePres, morceaux, poserTache } from './sang.js';
@@ -49,10 +50,16 @@ const tirage = z => { const c = Math.cos((z.ph || 0) * 2.6), g = z.cou & (1 << 5
 const mainsDe = z => (z.cou & (1 << 5 | 1 << 6 | 1 << 7) ? 0 : 1) + (z.cou & (1 << 8 | 1 << 9 | 1 << 10) ? 0 : 1);
 /* ================= comportement (chez l'hôte, ou chacun dans son salon) ================= */
 const tp = V();
+/** pas encore réveillé, il marche : il suit sa ronde, point après point, et passe au suivant si quelque chose le bloque */
+function ronder(z, L, zone, dt) {
+  const R = z.ronde; if (!R || z.et !== 'm') return; const [gx, gz] = R[z.ri %= R.length], dx = gx - z.x, dz = gz - z.z, d = Math.hypot(dx, dz); z.rd = Math.min(z.rd ?? 1e9, d + .02); if (d < z.rd) { z.rd = d; z.rb = 0; } else z.rb = (z.rb || 0) + dt; if (d < .45 || z.rb > 1.6) { z.ri++; z.rd = undefined; z.rb = 0; return; }
+  let e = Math.atan2(dx, dz) - z.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); z.yaw += clamp(e, -1.7 * dt, 1.7 * dt); avancer(z, L, (z.type === 'coureur' ? .75 : .52) * (Math.abs(e) > .7 ? .45 : 1) * dt, zone); auSol(z, zone, dt); if (Math.random() < dt * .05) crier(z, 'rale');
+}
 export function simuler(L, zone, dt) {
   const av = lieu.v; aller(zone); const cib = joueurs(zone), F = D(), carte = surCarte(zone);
   for (const z of L.values()) {
-    if (z.zone !== zone || z.decor) continue; if (z.dort) { if (!cib.some(c => Math.hypot(c.p.x - z.x, c.p.z - z.z) < z.dort && Math.abs(c.p.y - z.y) < 3 && cheminZ(z, c.p, 1))) { z.t += dt; continue; } z.dort = 0; crier(z, 'cri'); for (const o of L.values()) if (o.dort && o !== z && Math.hypot(o.x - z.x, o.z - z.z) < 5) o.dort = Math.max(o.dort, 9); }
+    if (z.zone !== zone || z.decor) continue; if (z.dort) { if (!cib.some(c => Math.hypot(c.p.x - z.x, c.p.z - z.z) < z.dort && Math.abs(c.p.y - z.y) < 3 && cheminZ(z, c.p, 1))) { z.t += dt; if (z.choc > 0) z.choc -= dt; ronder(z, L, zone, dt); continue; } z.dort = 0; crier(z, 'cri'); for (const o of L.values()) if (o.dort && o !== z && Math.hypot(o.x - z.x, o.z - z.z) < 5) o.dort = Math.max(o.dort, 9); }
+    if (z.noir) { /* dans le noir derrière la porte : il en sort tout droit, et n'est libre qu'une fois passé */ z.t += dt; z.yaw = Math.PI / 2; let v = Math.max(.6, z.vit) * dt; for (const o of L.values()) if (o !== z && o.et !== 'x' && o.zone === zone && o.x > z.x && o.x - z.x < .7 && Math.abs(o.z - z.z) < .5) v = 0; z.x += v; z.ph += v * 4.4 / z.s; z.y = 0; if (z.x > -11.78 + PASSE) z.noir = 0; continue; }
     z.t += dt; z.cad -= dt; if (z.choc > 0) z.choc -= dt; for (const o of [...z.tir]) if (!o.tenu && o.fin && (o.fin -= dt) < 0) couper(z, o.j, [0, -.3, 0], z.par ?? -1);
     if (z.type === 'bras') { if (z.cad < 0) for (const c of cib) { const w = z.M && V(0, -.1, 0).applyMatrix4(z.M[10]); if (w && w.distanceTo(c.p) < .8) { blesser(c.id, 13 * F.deg, w); z.cad = 1.5; } } continue; }
     if (z.sansTete !== undefined && (z.sansTete -= dt) < 0) { mourir(z, [0, .1, 0], 2, 1); continue; }
@@ -108,7 +115,7 @@ export function frapperZ(z, os, d, dir, main, pt, y = 'lame', ext = 1, x) {
 /** chez celui qui fait autorité */
 export function toucherZ(z, os, d, dir, par, h, w, y = 'lame', q, x) {
   const kf = x ? x[0] : 9, im = x ? x[1] : 0, pj = j => x && x[2] === j ? x.slice(3, 7) : null;
-  if (z.et === 's' && z.trou) return; /* encore dans le tunnel, derrière le mur */ if (par >= 0) { z.par = par; z.aimant = par; } if (z.et === 'x') return; if (z.type === 'boss' && z.zone === 'bac') noterZ(par, d); if (z.dort) { z.dort = 0; crier(z, 'cri'); } if (z.decor) return z.touche?.(d, w, y, par, os);
+  if (z.noir || z.et === 's' && z.trou) return; /* encore dans le tunnel, derrière le mur */ if (par >= 0) { z.par = par; z.aimant = par; } if (z.et === 'x') return; if (z.type === 'boss' && z.zone === 'bac') noterZ(par, d); if (z.dort) { z.dort = 0; crier(z, 'cri'); } if (z.decor) return z.touche?.(d, w, y, par, os);
   if (z.type === 'boss') return bossTouche(z, os, d, dir, par, h, w, y, q); const j = jointDe(os), tete = j === 3, arr = y === 'arrache' || y === 'eclate', imm = z.zone === 'bac' && immortels(); if (arr) { /* arracher à la main envoyait 999 de dégâts : la vie tombait à zéro et le corps partait avec un élan de 351, il « explosait ». Seul le membre cède, le zombie encaisse un coup ordinaire */ z.pv[j] = 0; d = Math.min(d, 5); }
   if (z.zone === 'bac') noterZ(par, d); if (tete && z.casque > 0 && !arr) { z.casque -= d; z.choc = .3; emettreZ(z, { k: 'son', n: 'metal', p: bouche(z) }); emettreZ(z, { k: 'sz', id: z.id, os, dir, f: .5 }); if (z.casque <= 0) emettreZ(z, { k: 'casq', id: z.id }); return; }
   const lame = y === 'lame' || y === 'hache' || y === 'fil', lourd = y === 'masse' || y === 'batte' || y === 'pied', k = tete ? 1.5 : 1; d *= k; if (x && lame && kf >= 1.25 && j !== 2 && j && !(z.cou >> j & 1)) d = Math.max(d, z.pv[j] + .01); /* un coup assez fort tranche, quel que soit l'état du membre */ if (w) emettreZ(z, { k: 'bl', id: z.id, w, os, dir, y, f: rd(x ? clamp(.12 + im * .055, .15, 1.9) : Math.min(1.6, .25 + d * .09)) }); z.choc = Math.max(z.choc, Math.min(.55, .09 * d)); if (z.type !== 'blinde' && z.et !== 'g') { const r = x ? .006 * im : .022 * d; z.x += dir[0] * r; z.z += dir[2] * r; }

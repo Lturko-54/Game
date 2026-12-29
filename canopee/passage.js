@@ -10,6 +10,7 @@ import { entrouverte, entrouverteB } from './portes.js';
 import { lunaire, bacPret } from './bac.js';
 import { blocPret, LB } from './bloc.js';
 import { fondOuvert } from './anneau.js';
+import { noirOuvert } from './noirceur.js';
 import { P, G, S, message } from './jeu.js';
 const clamp = T.MathUtils.clamp, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), d_ = V(), f_ = V(), C0 = new T.Color('#120b06'), C1 = new T.Color('#0b0d10'), C2 = new T.Color('#9fadb0');
 const VU = { p: 0, b: 0, o: 0 }; let fonds = null, lots = null, dit = 0, ditB = 0;
@@ -35,12 +36,12 @@ function ranger() {
 /** la salle de vote et ses panneaux se voient-ils d'ici ? pas depuis le bras de la sandbox, ni depuis la salle de l'anneau */
 export const voitVote = () => !!VU.p && !(P.tete.p.x < -1.7 && P.tete.p.z > 5.3), voitAnneau = () => !!fondOuvert() && P.zone === 'planque' && P.tete.p.z > 11 && P.tete.p.x < 1.5 && !(P.tete.p.x < -1.7 && P.tete.p.z < 14.2);
 export function majPassage() {
-  if (lieuDe(P.zone) !== 'planque') { VU.b = VU.p = VU.o = 0; if (fonds) fonds[0].visible = fonds[1].visible = false; if (fondB) fondB[0].visible = fondB[1].visible = false; if (NIVEAUX.bloc) NIVEAUX.bloc.groupe.visible = false; return; } const t = P.tete.p, pret = bacPret();
+  if (lieuDe(P.zone) !== 'planque') { VU.b = VU.p = VU.o = 0; if (fonds) fonds[0].visible = fonds[1].visible = false; if (fondB) fondB[0].visible = fondB[1].visible = false; if (NIVEAUX.bloc) NIVEAUX.bloc.groupe.visible = false; return; } const t = P.tete.p, pret = bacPret() && !noirOuvert();
   /* tenu par un monstre contre la porte, on reste de son côté */
   const bl = blocPret(), chez = P.zone === 'bloc'; if (!P.tenu && G.ph === 'planque') changerDeCote(pret && t.x < PORTE.x + (P.zone === 'planque' ? -.12 : .12) ? bl && t.z > BLOC.z + (chez ? -.12 : .12) && t.x > BLOC.x0 - .2 ? 'bloc' : 'bac' : 'planque');
   const bac = P.zone === 'bac', bloc = P.zone === 'bloc', dO = d_.set(BLOC.x - t.x, 1.25 - t.y, BLOC.z - t.z).length(), viseO = dO < 1.5 || Math.acos(clamp(d_.dot(f_.set(0, 0, -1).applyQuaternion(P.tete.q)) / dO, -1, 1)) < 1.02 + Math.atan(1.5 / dO), presO = dO < 4.6 || entrouverteB(), d = d_.set(PORTE.x - t.x, 1.25 - t.y, PORTE.z - t.z).length(), vise = d < 1.6 || Math.acos(clamp(d_.dot(f_.set(0, 0, -1).applyQuaternion(P.tete.q)) / d, -1, 1)) < 1.02 + Math.atan(1.6 / d), pres = d < 5.5 || entrouverte(), bras = t.z > 10.6 && t.z < 15.1 && t.x < 1.6;
   VU.o = bl && (bloc || bac && viseO && presO) ? 1 : 0; /* la sandbox est une seule carte avec la salle de vote : toujours dessinée, rien n'apparaît en marchant (sauf porte fermée de la salle d'opération) */ VU.b = pret && (!bloc || viseO && presO) ? 1 : 0; VU.p = bloc ? 0 : !bac || vise && pres && d < 36 ? 1 : 0; NIVEAUX.planque.groupe.visible = !!VU.p; if (NIVEAUX.bac) NIVEAUX.bac.groupe.visible = !!VU.b; if (NIVEAUX.bloc) NIVEAUX.bloc.groupe.visible = !!VU.o; if (!fondB) batirFondB(); fondB[0].visible = !!VU.b && !VU.o; fondB[1].visible = bloc && !VU.b;
-  if (!fonds) batirFonds(); fonds[0].visible = !bac && bras && !VU.b; fonds[1].visible = (bac || bloc) && !VU.p; if (!lots) ranger(); { const v = voitVote(), a = voitAnneau(); for (const m of lots.vote) m.visible = v; for (const m of lots.anneau) m.visible = a; }
+  if (!fonds) batirFonds(); fonds[0].visible = !bac && bras && !VU.b && !noirOuvert(); fonds[1].visible = (bac || bloc) && !VU.p; if (!lots) ranger(); { const v = voitVote(), a = voitAnneau(); for (const m of lots.vote) m.visible = v; for (const m of lots.anneau) m.visible = a; }
   /* la brume du couloir s'éclaircit en approchant de la porte */
   const k = bac || bloc || bras && t.x < 0 ? clamp((-6.5 - t.x) / 7, 0, 1) : 0, e = k * k * (3 - 2 * k); BRUME.density = .03 + (.006 - .03) * e; BRUME.color.copy(C0).lerp(C1, e); /* dans la salle blanche, l'air est clair */ const u = bl && (bloc || bac && Math.abs(t.x - BLOC.x) < 1.6) ? clamp((t.z - BLOC.z + 1) / 2, 0, 1) : 0; if (u) { BRUME.density += (.0015 - BRUME.density) * u; BRUME.color.lerp(C2, u); }
 }

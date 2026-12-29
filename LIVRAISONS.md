@@ -2,6 +2,16 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.64 : les morts sortent du noir, les zombies du laboratoire font leur ronde (29 décembre 2026)
+
+Retours de Fatih, avec trois captures.
+
+- Chapitre 1, tunnel : les zombies apparaissaient devant la porte fermée. La porte du fond se lève maintenant 22 secondes après la prise de la machette, sur un noir absolu. Ils naissent 2,70 m derrière, dans un brouillard noir en huit nappes (un seul dessin), et se dévoilent en marchant. Le noir reste derrière la porte ; on ne peut ni y entrer, ni les blesser tant qu'ils y sont. La porte retombe à la fin.
+- Chapitre 2, laboratoire : les zombies attendaient debout, immobiles. Chacun suit une ronde tracée dans sa salle, et passe au point suivant si quelque chose le bloque. Ils remarquent toujours le joueur à la même distance.
+- Mode PC : le bras gauche caché montrait un moignon en regardant vers le bas ; il est caché en entier. Ce défaut n'existait pas au casque. Skin Néon : les grosses taches vertes de la main deviennent de fins traits (PC et casque).
+
+Fichiers : `noirceur.js` (nouveau), `salle.js`, `passage.js`, `portes.js`, `jeu.js`, `zombis.js`, `labo.js`, `persos.js`. `PROTO` inchangé. Essais au simulateur : `rondes` (nouveau, une minute de rondes puis le tunnel à deux joueurs), `laboratoire`, `casquelabo`, `labo2`, `chapitres`, `corrections`, `canopee`, `arme`, `demarrage`. Pas essayé sur un vrai Quest, fluidité non mesurée.
+
 ## 10.63 : de vrais fusibles au laboratoire (29 décembre 2026)
 
 Demande de Fatih, d'après sa photo d'une cartouche.
