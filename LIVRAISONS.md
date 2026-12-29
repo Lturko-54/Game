@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.29 : réapparition au dernier endroit sûr (29 décembre 2026)
+
+Liste des 49 améliorations, réapparition. Aux chapitres à pied (planque, laboratoire, canopée), après une mort on revient au dernier endroit déjà traversé sans mort à moins de 5 m, avec ses armes et 3 secondes de protection. Si toute l'équipe tombe en même temps, le chapitre ne recommence plus. Les chapitres à points de passage gardent leur propre système.
+
+Testé au simulateur : demarrage, canopee, canopee2, casquecanopee (un échec au premier passage, réussi au second), corrections. Pas essayé sur Quest.
+
 ## 10.28 : plus de détail dans le Backroom (29 décembre 2026)
 
 Demande de Fatih : commencer la refonte par le Backroom, avec Sonnet. Sur la carte `couloirs` seulement : plinthes, corniches, prises, interrupteurs, grilles, feuilles au sol et câbles pendants (`details.js`, nouveau), joints et taches du faux plafond, coulures et salissures sur les murs, grain plus fin de près, grain sur les objets (`niveau.js`). La forme des objets et les monstres ne changent pas.
