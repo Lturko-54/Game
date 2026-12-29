@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.46 : les skins HM-008 à HM-021 refaits d'après les fiches (29 décembre 2026)
+
+Demande de Fatih : intégrer les skins terminés par GPT, dans le jeu et sur les affiches. Silhouettes, accessoires et prix inchangés, seulement les matières. Pelage en vraies mèches au lieu des couches de points (aussi pour Onsen, Champion, Singe de rue, DJ Étoile, Boulon). Requin : peau grenue et dents inégales. DJ Electro, Graffiti, Baroudeur, Agent rebelle, Agent d'élite, L'Élégante : tissu tramé, plis, usure. Gummy : grains de sucre, moins plastique. DJ K-Pop et DJ Étoile : veste nacrée sans tache blanche. Méca-Cyber : blindage mat sombre. Lave : roche poreuse, fissures en partie refroidies. Raider toxique : toile froissée et salie. Givre : givre sur la peau. Les 20 portraits du vestiaire et des affiches sont refaits.
+
+Non fait : le visage plus mûr de Méca-Cyber, Néon garde l'ancien pelage. Fichiers : `pelage.js`, `persos.js`, `skins.js`, `mod/portraits.webp`. `PROTO` inchangé. Triangles mesurés : Classique 51 000 (83 700 avant), Givre 51 700 (84 400), DJ Electro 49 600. Mèches préparées en 0,1 s au premier affichage d'un skin, sur ce PC. Essais : rendus face, profil, dos, `demarrage`, `vestiaire`, `incarne`. Fluidité à vérifier sur un vrai Quest.
+
 ## 10.45 : la sandbox et la salle de vote ne font qu'une carte (29 décembre 2026)
 
 Demande de Fatih : saccades toujours là et sandbox pas chargée au milieu du couloir. Cause mesurée au simulateur : la sandbox n'était dessinée, donc envoyée à la carte graphique, qu'en approchant de la porte. Elle part maintenant tout entière au chargement et reste dessinée avec la salle de vote. Coût : depuis la salle de vote, environ deux fois plus de triangles à dessiner (jusqu'à 273 000). Essais : `demarrage`, `cartes`, `bac`, `bloc`, `portes`, `foule`, `salon`, `retard`, `canopee`. Fluidité non mesurée sur Quest.
