@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.52 : le tableau « Ton singe » d'après la maquette (29 décembre 2026)
+
+Demande de Fatih (maquette jointe). Cadre métal à bande jaune et noire et lanternes, cartes bordées de bronze sans prix, « possédé » sur les skins gratuits, halo turquoise sur la carte visée. À droite : nom, prix, portrait, boutons Essayer et Acheter. Toucher une carte payante la montre sur le singe de démonstration ; Essayer la fait porter. Acheter n'ouvre aucun paiement.
+
+Fichiers : `vestiaire.js`, `tests/incarne.py`. `PROTO` inchangé. Essais : `demarrage`, `vestiaire`, image au faux casque. Pas essayé sur un vrai Quest.
+
 ## 10.51 : la pierre verte ne traîne plus dans la salle de vote (29 décembre 2026)
 
 Retour de Fatih : un ballon à moitié dans le sol, avec un halo, au chargement. C'était la pierre portée du mode Histoire ; elle n'apparaît plus qu'à partir du couloir. Essayé au simulateur, pas sur Quest.
