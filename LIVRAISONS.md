@@ -2,6 +2,14 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.58 : capture au gaz, porte du fond, images des chapitres (29 décembre 2026)
+
+Demandes de Fatih sur le début de l'histoire.
+- Fin du chapitre 1 : un gaz passe sous la porte du fond, tout devient noir, on se réveille en cage. Plus de marche jusqu'au tunnel.
+- Le rideau du couloir est peint en porte blindée (voyant rouge, « zone fermée »).
+- Les trois images des chapitres 1 à 3 sur le mur montrent le rendu actuel.
+- Le laboratoire n'est pas agrandi dans cette version. Rien essayé sur Quest, son non écouté.
+
 ## 10.57 : téléphone, les tableaux ne doivent plus revenir vides (29 décembre 2026)
 
 Retour de Fatih (capture) : après avoir quitté l'application puis être revenu, le mur des skins était vide. Cause probable : Android efface les toiles 2D gardées par la puce graphique. Sur téléphone et tablette, elles sont maintenant gardées en mémoire ; rien ne change sur Quest ni sur PC.
