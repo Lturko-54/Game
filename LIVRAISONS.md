@@ -2,6 +2,10 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.51 : la pierre verte ne traîne plus dans la salle de vote (29 décembre 2026)
+
+Retour de Fatih : un ballon à moitié dans le sol, avec un halo, au chargement. C'était la pierre portée du mode Histoire ; elle n'apparaît plus qu'à partir du couloir. Essayé au simulateur, pas sur Quest.
+
 ## 10.50 : quatre fusils et quatre pistolets au stand, sons de tir refaits (29 décembre 2026)
 
 Demande de Fatih. Le comptoir du stand porte un fusil et un pistolet devant chacun des quatre couloirs. Les sons de tir du pistolet, du fusil à pompe et de la carabine sont refaits (fabriqués par `outils/sons_tir.py`, un des deux sons de carabine ne durait que 0,2 s) ; un tir n'est plus coupé quand beaucoup de sons jouent en même temps.
