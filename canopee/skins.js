@@ -25,7 +25,7 @@ export const SKINS = [
   { id: 'boulon', hab: 'boulon', n: 'Boulon', t: 'Cyborg industriel', poil: 0x1b1e22, poil2: 0x40464c, motif: 5, peau: 0x8d9298, main: 0x3a3f45, long: 1.1, prix: 2.99 },
   { id: 'neon', n: 'Néon', t: 'Squelette qui luit', poil: 0x07080b, poil2: 0x35ff9a, motif: 4, peau: 0x2a2f35, main: 0x101214, long: .7, prix: 2.99 },
   /* les monstres qu'un joueur incarne : des singes, un peu plus grands (ech) ; jamais dans la liste des skins */
-  { id: 'm_gorille', hab: 'm_gorille', mon: 'gorille', ech: 1.24, n: 'DARKMONKEY', t: 'Le grand singe aveugle', poil: 0x17161a, poil2: 0x4d0d0c, motif: 1, peau: 0x2b1c1d, main: 0x3a1a1b, long: 2.3 },
+  { id: 'm_gorille', hab: 'm_gorille', mon: 'gorille', ech: 1.24, fin: 1, bras: 1.2, n: 'DARKMONKEY', t: 'Le grand singe aveugle', poil: 0x17161a, poil2: 0x4d0d0c, motif: 1, peau: 0x2b1c1d, main: 0x3a1a1b, long: 2.3 },
   { id: 'm_ecorche', hab: 'm_ecorche', mon: 'ecorche', ech: 1.18, n: 'SKINLESS', t: 'Ses lianes attrapent', poil: 0x7a1a18, poil2: 0xd8c9a6, motif: 1, peau: 0xb09a80, main: 0x7a1a18, long: .2 },
   { id: 'm_traqueuse', hab: 'm_traqueuse', mon: 'traqueuse', ech: 1.14, n: 'MORDÉLIA', t: 'La plus rapide', poil: 0x5b554b, poil2: 0x15131a, motif: 1, peau: 0xc9b8b2, main: 0xc9b8b2, long: .2 },
   { id: 'm_recousu', hab: 'm_recousu', mon: 'recousu', ech: 1.2, n: 'FERROX', t: 'Il électrocute', poil: 0x9a8270, poil2: 0x6b5a48, motif: 1, peau: 0x9a8270, main: 0x9a8270, long: .2 }

@@ -67,7 +67,8 @@ for(int i=0;i<${NL};i++)brin(uL[i],uC[i]);
 for(int i=0;i<2;i++){if(uTp[i].w<=0.)continue;vec3 d=uTp[i].xyz-P;float k=dot(d,d),q=sqrt(k);d/=q;float c=dot(-d,uTd[i].xyz),s=smoothstep(uTd[i].w,1.,c);brin(d,vec3(1.,.93,.80)*uTp[i].w*(s*s*(.55+.45*smoothstep(.955,.985,c))+.02)*.82/(1.+k*.18));}
 
 #ifdef DOUX
-S*=.20;
+/* cheveux noirs et mats : quelques brins gris accrochent la lumière */
+S*=.20+.55*r1*r2;al=mix(al*1.15,vec3(.060,.054,.056)*uTeinte,step(.80,r2)*.75*pr+.22*r1*r1*r1);
 #endif
 gl_FragColor=vec4((al*D+S)*uK,a);
 #include <tonemapping_fragment>
