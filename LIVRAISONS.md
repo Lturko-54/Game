@@ -2,6 +2,14 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.53 : les corps se déforment au choc, écran DÉPÔT, treuil du piège à rondins (29 décembre 2026)
+
+Trois demandes de Fatih.
+Déformation (`ecrase.js`, accord Opus « Oui, tout le corps ») : un corps mort jeté ou écrasé contre un mur, le sol ou une table s'enfonce là où il touche, rebondit un peu et garde une partie de la bosse. Le crâne s'aplatit, se fend, puis éclate quand le choc est trop fort. Torse, bras et jambes s'enfoncent moins. La batte et la masse marquent aussi. Message réseau `cre`. Limites : un grand monstre vivant ne montre ses bosses qu'une fois mort ; les singes des joueurs ne se déforment pas ; à l'écrasement maximal, la mâchoire de DARKMONKEY fait une pointe près du cou juste avant d'éclater.
+DÉPÔT (`boutique.js`) : boutique de fin de chapitre refaite d'après la maquette, douze cases, fiche à droite avec l'arme en relief, ACHETER, CONTINUER. Prix inchangés. La fiche s'ouvre sur le plus cher des articles à portée. Le nom « Singe volant » est gardé.
+Piège à rondins (`treuil.js`) : après le lâcher, les rondins pendent ; il faut quatre tours de manivelle au pied du poteau gauche pour les remonter, un cliquet retient. Au clavier, huit appuis sur E. Deux mâts portent les rondins relevés. Messages `tre`, `tre2` ; l'état part avec l'arrivant. `PROTO` passe à 113. Nouveaux essais `treuil` et `casquetreuil`.
+Essais au simulateur : `demarrage`, `decoupe`, `arme`, `physique`, `bloc`, `casquebloc`, `bras2`, `canopee`, `casquecanopee`, `corrections`, `treuil`, `casquetreuil`, bosses identiques chez deux joueurs, achat au DÉPÔT. Rien d'essayé sur un vrai Quest, fluidité non mesurée.
+
 ## 10.52 : Méca-Cyber plus mûr, bras plus fins de Singe de rue et DJ Étoile (29 décembre 2026)
 
 Fin des fiches GPT de Singe de rue, DJ Étoile et Méca-Cyber. Singe de rue et DJ Étoile : bras 20 % plus fins, buste et mains inchangés (`bras` dans `skins.js`). Méca-Cyber : teint hâlé, sillons du nez à la bouche, joues creuses, barbe rase, une balafre (matière seulement, tête inchangée). Portraits de ces trois skins refaits. Fichiers : `skins.js`, `pelage.js`, `mod/portraits.webp`. `PROTO` inchangé. Essais : rendus face, trois quarts, profil, dos, `demarrage`, `vestiaire`, `incarne`. Pas essayé au casque.
