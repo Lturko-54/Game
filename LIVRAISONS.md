@@ -2,17 +2,25 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.30 : néons plus discrets, modes hors Histoire plus clairs (29 décembre 2026)
+
+Demande de Fatih : bruit des néons trop présent, cartes trop sombres hors Histoire. Le bourdon des néons est environ trois fois plus faible, planque comprise, et de larges coins sont silencieux. La Chasse, Contagion et DARKMONKEY sont plus lumineux, avec moins de brume ; l'Histoire ne change pas. Les coupures de courant au hasard restent. Le message de départ de Contagion ne parle plus des boutons.
+
+Fichiers : `son.js`, `niveau.js`, `jeu.js`, `chasse.js`. `PROTO` inchangé. Essais : `demarrage`, `incarne`, images au simulateur. Le son n'a pas été écouté, et rien n'a été essayé sur un vrai Quest.
+
 ## 10.29 : réapparition au dernier endroit sûr (29 décembre 2026)
 
 Liste des 49 améliorations, réapparition. Aux chapitres à pied (planque, laboratoire, canopée), après une mort on revient au dernier endroit déjà traversé sans mort à moins de 5 m, avec ses armes et 3 secondes de protection. Si toute l'équipe tombe en même temps, le chapitre ne recommence plus. Les chapitres à points de passage gardent leur propre système.
 
 Testé au simulateur : demarrage, canopee, canopee2, casquecanopee (un échec au premier passage, réussi au second), corrections. Pas essayé sur Quest.
 
+
 ## 10.28 : plus de détail dans le Backroom (29 décembre 2026)
 
 Demande de Fatih : commencer la refonte par le Backroom, avec Sonnet. Sur la carte `couloirs` seulement : plinthes, corniches, prises, interrupteurs, grilles, feuilles au sol et câbles pendants (`details.js`, nouveau), joints et taches du faux plafond, coulures et salissures sur les murs, grain plus fin de près, grain sur les objets (`niveau.js`). La forme des objets et les monstres ne changent pas.
 
 `PROTO` inchangé. Essais : `demarrage`, `cartes`, `chap9`, `casque9`, captures avant et après au simulateur. Pas essayé sur un vrai Quest : la carte passe d'environ 128 000 à 230 000 triangles.
+
 
 ## 10.27 : la machette gardée au laboratoire, ambiance plus sombre (29 décembre 2026)
 
@@ -21,6 +29,7 @@ Demande de Fatih : au laboratoire, on garde la machette en main et la caisse d'a
 Liste des 49 améliorations, ambiance : pendant le chapitre 1 à la planque et au laboratoire, lumière plus basse, néons qui faiblissent par moments, bruits isolés venant de la distance ; option « Réduire les clignotements » ; le panneau de la sandbox est cloué de planches pendant le chapitre 1.
 
 Fichiers : `ambiance.js` (nouveau), `jeu.js`, `tests/canopee.py`. Essais : `demarrage`, `canopee`, `casquecanopee`, `corrections`. Pas essayé sur un vrai Quest.
+
 
 ## 10.26 : les objets importants de l'histoire flottent (29 décembre 2026)
 
@@ -33,6 +42,7 @@ Fichiers : `flotte.js` (nouveau), `jeu.js`, `chasse.js`, `chap8.js`, `chap10.js`
 Remarque de Fatih : le chapitre en cours répétait l'affiche de l'histoire. Retirés aussi : les records de Survie, déjà sur les boutons de lieux. Restent le défi du jour, les trois succès les plus proches et le prochain accessoire.
 
 Fichiers : `tableau.js`, `succes.js`. `PROTO` inchangé. Essais : `demarrage`, `bureau`, image au faux casque. Pas essayé sur un vrai Quest.
+
 
 ## 10.24 : le tableau du joueur (29 décembre 2026)
 
