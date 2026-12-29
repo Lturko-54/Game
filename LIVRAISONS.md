@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.37 : FERROX, tête replacée (29 décembre 2026)
+
+Fiche HM-400. La tête de FERROX est avancée et redressée au-dessus du buste, le cou suit et sa nuque est moins sombre. Même crâne, même taille, capacité inchangée. Son portrait d'affiche est refait. Les autres monstres ne changent pas.
+
+Fichiers : `tetes.js`, `mod/portraits.webp`. `PROTO` inchangé. Essais : rendus avant et après au simulateur, `vestiaire`, `incarne`. Pas vu sur un vrai Quest.
+
 ## 10.36 : vestiaire façon boutique et tableaux habillés (29 décembre 2026)
 
 Demande de Fatih. Le mur « Ton monstre » disparaît : on choisit son monstre sous le mur d'information, onglet « Monstres », avec le dossier. Cartes des skins colorées selon le prix (vert 0,99 €, bleu 1,99 €, or 2,99 €), carte visée agrandie, vitrine avec le prix derrière le singe de démonstration, qui salue, se frappe le torse et montre ses bras. Cadres biseautés sur les panneaux. Aucun paiement, tout reste portable. Affiches des skins : après les images de GPT.
