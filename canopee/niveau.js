@@ -102,9 +102,14 @@ function englober(p, c, iP) { let r = 0; for (let i = 0; i < p.count; i++) r = M
 export function chargerNiveau(nom, S) { return cours[nom] ||= (AILLEURS[nom] || construire)(nom, S); }
 /** les cartes qui ont leur propre fabrication */
 export const AILLEURS = {};
+/** la table d'opération, plus large, plus longue et plus basse que celle du fichier : le plateau s'élargit, la colonne se raccourcit, et ce qu'on touche suit ce qu'on voit */
+function agrandirTable(m, A) {
+  const [x, y, z, l, p] = m.pts.table, kx = BLOC.tl / l, kz = BLOC.tp / p, d = y - BLOC.ty; for (const i of [0, 1]) { const P = A('Ptableop' + i, Float32Array); for (let k = 0; k < P.length; k += 3) { const h = P[k + 1]; if (h > .72) { P[k] *= kx; P[k + 1] = h - d; P[k + 2] *= kz; } else { P[k] *= 1.2; P[k + 2] *= 1.12; if (h > .1) P[k + 1] = .1 + (h - .1) * (.62 - d) / .62; } } }
+  const B = A('b', Float32Array); for (let k = 0; k < B.length; k += 7) { if (Math.abs(B[k] - x) > .02 || Math.abs(B[k + 2] - z) > .02) continue; if (Math.abs(B[k + 3] - l) < .01) { B[k + 1] -= d; B[k + 3] = BLOC.tl; B[k + 5] = BLOC.tp; } else if (B[k + 1] > .3) { B[k + 1] -= d / 2; B[k + 4] -= d / 2; } } m.pts.table = [x, BLOC.ty, z, BLOC.tl, BLOC.tp];
+}
 async function construire(nom, S) {
   const [m, b, lm, pl, at, lv] = await Promise.all([desc(nom + '.json'), donnees(nom + '.bin'), tex(nom + '_l.webp', false), tex(nom + '_p.webp', true), desc(nom + '.json').then(j => j.dec ? tex(nom + '_a.webp', true) : null), desc(nom + '.json').then(j => j.fl ? tex(nom + '_v.webp', false) : null)]); if (lv) { lv.format = T.RedFormat; lv.minFilter = lv.magFilter = T.LinearFilter; lv.generateMipmaps = false; lv.flipY = false; lv.colorSpace = T.NoColorSpace; lv.anisotropy = 1; }
-  const A = (k, C) => new C(b, m.ent[k][0], m.ent[k][1]), G = new T.Group(); lm.minFilter = lm.magFilter = T.LinearFilter; lm.generateMipmaps = false; lm.flipY = false; lm.colorSpace = T.NoColorSpace; pl.minFilter = T.LinearMipmapLinearFilter;
+  const A = (k, C) => new C(b, m.ent[k][0], m.ent[k][1]), G = new T.Group(); if (nom === 'bloc') agrandirTable(m, A); lm.minFilter = lm.magFilter = T.LinearFilter; lm.generateMipmaps = false; lm.flipY = false; lm.colorSpace = T.NoColorSpace; pl.minFilter = T.LinearMipmapLinearFilter;
   const nui = NUITS[nom], IL = nui ? { ILOTS: 1 } : {}, BK = nom === 'couloirs' ? { BACK: 1 } : {}; if (nui) { m.brume = ['#13100a', .042]; m.sombre = m.sombre.map(v => v * .30); }
   const vif = VIVANTS.has(nom), uK = { value: 1 }, com = o => ({ ...T.UniformsUtils.clone(T.UniformsLib.fog), uIl, uLm: { value: lm }, uLv: { value: lv }, uPl: { value: pl }, uM: { value: m.M }, uK, uFl, uTe, uTn, uTp, uTd, uPa, ...(vif ? { uFp: FEUX.p, uFc: FEUX.c } : {}), uAm: { value: new T.Vector3(...(m.sombre || [.02, .02, .02])) }, uH: { value: m.H }, uA: { value: new T.Vector4(m.pl[0], m.pl[1], 1 / (m.pl[2] - m.pl[0]), 1 / (m.pl[3] - m.pl[1])) }, uGl: { value: 0 }, ...o });
   // coque : un seul maillage, une matière par lot

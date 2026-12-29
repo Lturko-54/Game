@@ -2,6 +2,40 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.50 : quatre fusils et quatre pistolets au stand, sons de tir refaits (29 décembre 2026)
+
+Demande de Fatih. Le comptoir du stand porte un fusil et un pistolet devant chacun des quatre couloirs. Les sons de tir du pistolet, du fusil à pompe et de la carabine sont refaits (fabriqués par `outils/sons_tir.py`, un des deux sons de carabine ne durait que 0,2 s) ; un tir n'est plus coupé quand beaucoup de sons jouent en même temps.
+
+Fichiers : `stand.js`, `son.js`, `son/`. `PROTO` inchangé. Essais au simulateur : `demarrage`, `stand`, `fusils`, `bac`, image du comptoir. Sons non écoutés au casque, pas essayé sur Quest.
+
+## 10.49 : le grand laboratoire (29 décembre 2026)
+
+Demande de Fatih (liste des 49 points, partie 8, et plan du laboratoire). Trois salles de plus : Observation, Archives, Sortie sécurisée. Les lignes de couleur au sol sont retirées ; un plan du laboratoire est accroché aux cages, dans le couloir et en Observation, avec la couleur du fusible à trouver dans chaque salle, et les panneaux nomment chaque porte. Nouvelle énigme : le fusible rouge est dans un des six tiroirs des Archives, le numéro (tiré au hasard) est sur l'écran d'Observation ; un mauvais tiroir attire un zombie. Observation et Archives donnent aussi sur le couloir central, on ne revient plus sur ses pas.
+
+Zombies : ils n'apparaissent plus dans la salle d'un joueur ni dans une salle voisine ; à la décontamination, ceux du hall se relèvent du sol dans le gaz. Leur nombre au départ ne change pas. La voix qui disait de suivre les lignes est coupée après « bleu ».
+
+Fichiers : `labo.js`, `limites.js`, `jeu.js`, `voix/l_courant.mp3`. Essais au simulateur : chemins entre les onze salles, chaque nouvelle porte à pied, tiroirs, fusible jusqu'à l'armoire, marche jusqu'à la jungle, `demarrage`, `corrections`, `canopee`, `canopee2`, `casquecanopee`. Pas essayé sur Quest, voix coupée non écoutée.
+
+## 10.48 : les skins HM-008 à HM-021 refaits d'après les fiches (29 décembre 2026)
+
+Demande de Fatih : intégrer les skins terminés par GPT, dans le jeu et sur les affiches. Silhouettes, accessoires et prix inchangés, seulement les matières. Pelage en vraies mèches au lieu des couches de points (aussi pour Onsen, Champion, Singe de rue, DJ Étoile, Boulon, Néon). Requin : peau grenue et dents inégales. DJ Electro, Graffiti, Baroudeur, Agent rebelle, Agent d'élite, L'Élégante : tissu tramé, plis, usure. Gummy : grains de sucre, moins plastique. DJ K-Pop et DJ Étoile : veste nacrée sans tache blanche. Méca-Cyber : blindage mat sombre. Lave : roche poreuse, fissures en partie refroidies. Raider toxique : toile froissée et salie. Givre : givre sur la peau. Les 20 portraits du vestiaire et des affiches sont refaits.
+
+Fiches HM-002, HM-003 et HM-005 aussi : Boulon en acier sombre et peinture écaillée, Néon avec pelage et motifs lumineux craquelés, Onsen avec ceinture drapée et perles dorées, sans cordon qui pend.
+
+Non fait : le visage plus mûr de Méca-Cyber, les bras féminins un peu moins musclés de Singe de rue et DJ Étoile. Fichiers : `pelage.js`, `persos.js`, `skins.js`, `mod/portraits.webp`. `PROTO` inchangé. Triangles mesurés : Classique 51 000 (83 700 avant), Givre 51 700 (84 400), DJ Electro 49 600. Mèches préparées en 0,1 s au premier affichage d'un skin, sur ce PC. Essais : rendus face, profil, dos, `demarrage`, `vestiaire`, `incarne`. Fluidité à vérifier sur un vrai Quest.
+
+## 10.47 : le couloir de sortie du laboratoire se traverse (29 décembre 2026)
+
+Depuis la 10.39, passé quelques mètres dans le couloir sombre à la fin du chapitre 2, on était renvoyé au début du laboratoire : la limite de la carte s'arrêtait avant le bout. Elle va maintenant jusqu'à la lumière verte.
+
+Fichier : `limites.js`. Essais au simulateur : marche du sas jusqu'à la jungle, `demarrage`, `canopee`, `corrections`. Pas essayé sur Quest.
+
+## 10.46 : la table d'opération refaite (29 décembre 2026)
+
+Demande de Fatih. Table plus large (1,16 m au lieu de 0,80), plus longue (2,70 m au lieu de 2,26) et plus basse de 14 cm. Le corps est posé bras et jambes sur la table et y reste. Un bras tiré par-dessus le bord retombe, le reste ne bouge pas ; bras tendu, si on tire encore, le corps glisse ; pris par le tronc, il se déplace. Le bouton SANGLES devient FIXER LE CORPS : fixé là où il est couché, on peut tirer, arracher et couper. Un morceau coupé n'est plus retenu par la sangle de l'épaule ou de la hanche.
+
+Fichiers : `bloc.js`, `blocvue.js`, `mouv.js`, `niveau.js`, `monde.js`, `chair.js`, `zombis.js`, `passage.js`, `tests/bloc.py`. Essais au simulateur : `demarrage`, `decoupe`, `physique`, `bloc`, `casquebloc`, `canopee`, et les quatre monstres en image. Un ami qui arrive en cours voit le corps à sa place de départ s'il a été déplacé sans être fixé. Pas essayé sur Quest.
+
 ## 10.45 : la sandbox et la salle de vote ne font qu'une carte (29 décembre 2026)
 
 Demande de Fatih : saccades toujours là et sandbox pas chargée au milieu du couloir. Cause mesurée au simulateur : la sandbox n'était dessinée, donc envoyée à la carte graphique, qu'en approchant de la porte. Elle part maintenant tout entière au chargement et reste dessinée avec la salle de vote. Coût : depuis la salle de vote, environ deux fois plus de triangles à dessiner (jusqu'à 273 000). Essais : `demarrage`, `cartes`, `bac`, `bloc`, `portes`, `foule`, `salon`, `retard`, `canopee`. Fluidité non mesurée sur Quest.

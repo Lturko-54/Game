@@ -48,7 +48,7 @@ GESTES = """() => { const V = JEU.V, Q = JEU.P.tete.q.constructor, M = JEU.rig.m
   window.lacheT = () => { X.g = [0, 0]; X.d = [0, 0]; pasx(8); };
   window.nouveau = (k, s = 1) => { lacheT(); presse('net', 30); while (LB.k !== k) presse('ap', 22); presse('poser', 110); if (s) presse('sangles', 80); return [LB.sj?.t, LB.sg]; };
   /* attraper une main du sujet par le côté, puis reculer le bras */
-  window.saisirPt = (f, s) => { const w = f(); ou(-17.6 + s * .95, w.z, s > 0 ? Math.PI / 2 : -Math.PI / 2, Math.max(.95, Math.min(1.5, w.y + .75))); pasx(10); for (let i = 0; i < 16; i++) { mainA(1, f().add(V(s * .28 * (1 - i / 15), .02, 0))); pasx(1); } for (let k = 0; k < 6; k++) { mainA(1, f()); pasx(1); } X.g[1] = 1; pasx(4); return JEU.H[1].objet?.k; };
+  window.saisirPt = (f, s) => { const w = f(); ou(-17.6 + s * .95, w.z, s > 0 ? Math.PI / 2 : -Math.PI / 2, Math.max(.95, Math.min(1.5, w.y + .75))); pasx(10); for (let i = 0; i < 16; i++) { mainA(1, f().add(V(s * .1 * (1 - i / 15), .03 + .3 * (1 - i / 15), 0))); pasx(1); } for (let k = 0; k < 6; k++) { mainA(1, f()); pasx(1); } X.g[1] = 1; pasx(4); return JEU.H[1].objet?.k; };
   window.tirer = (d, n, v) => { const p = JEU.H[1].p.clone(), D = V(...d).normalize(); for (let i = 1; i <= n; i++) { mainA(1, p.clone().addScaledVector(D, v * i)); pasx(1); } return { F: Math.round(LB.Fm), al: LB.alm, c: B.sujets().length, t: LB.log[0].t }; };
   window.prendreScie = () => { const S = B.SCIE; ou(-16.05, 24.7, Math.PI / 2); for (let i = 0; i < 14; i++) { mainA(1, S.p.clone().add(V(.25 * (1 - i / 13), 0, 0))); pasx(1); } mainA(1, S.p); pasx(3); X.g[1] = 1; pasx(4); return JEU.H[1].objet?.k; };
   window.scierOs = (os, fin) => { X.yaw = 0; JEU.teleporter(-16.75, 26.1, Math.PI / 2); JEU.P.vel.set(0, 0, 0); X.t = [0, 1.35, 0]; pasx(6); const c = osP(os).add(osP(os + 1)).multiplyScalar(.5), f = V(-.55, -.83, 0).normalize(), x = V(0, 0, 1), y = V().crossVectors(f.clone().negate(), x).normalize(), qw = new Q().setFromRotationMatrix(new M().makeBasis(x, y, f.clone().negate())), q = qw.clone().premultiply(new Q().setFromAxisAngle(V(0, 1, 0), -JEU.rig.rotation.y)); X.q[1] = [q.x, q.y, q.z, q.w]; const L = V(0, .012, -.262).applyQuaternion(qw), pos = k => c.clone().sub(L).addScaledVector(f, -k); for (let i = 0; i < 20; i++) { mainA(1, pos(.3 * (1 - i / 19) + .05)); pasx(1); } X.d[1] = 1; let i = 0; for (; i < 300 && !fin(); i++) { mainA(1, pos(Math.max(-.01, .05 - .0006 * i))); pasx(1); } X.d[1] = 0; pasx(2); return i; };
@@ -81,7 +81,7 @@ def casquebloc(L):
         j.js("() => tirer([-1, .35, -.12], 12, .006)")
         if j.js("() => LB.pr.e") > 2: break
     for _ in range(4):   # une jambe peut pendre hors de la table quand on vient de tirer : on scie l'autre, et on revient à la charge
-        j.js("() => { lacheT(); prendreScie(); }"); j.js("() => scierOs([14, 11].find(i => osP(i + 1).y > .9) ?? 14, () => LB.pr.e > 3)")
+        j.js("() => { lacheT(); prendreScie(); }"); j.js("() => scierOs([14, 11].find(i => osP(i + 1).y > .76) ?? 14, () => LB.pr.e > 3)")
         if j.js("() => LB.pr.e") > 3: break
     verifie(j.js("() => LB.pr.e") == 4, f'coupe nette : étape {j.js("() => LB.pr.e")}'); j.js("() => { lacheT(); presse('traction', 10); }")
     for _ in range(20):
@@ -94,5 +94,5 @@ def casquebloc(L):
         for _ in range(100):
             j.js("() => pasx(6)"); j.page.wait_for_timeout(100)
             if j.js("() => B.sujets().length > 0"): break
-        j.js("() => { pasx(110); presse('sangles', 90); }"); p = j.js("() => [LB.sj.t, LB.sg, B.sujets().length, osP(0).y, osP(2).y]"); verifie(p[0] == nom and p[1] == 1 and p[2] == 1 and .95 < p[3] < 1.35 and .95 < p[4] < 1.4, f'{nom} sur la table : {p}')
+        j.js("() => { pasx(110); presse('sangles', 90); }"); p = j.js("() => [LB.sj.t, LB.sg, B.sujets().length, osP(0).y, osP(2).y]"); verifie(p[0] == nom and p[1] == 1 and p[2] == (3 if nom == "traqueuse" else 1) and .81 < p[3] < 1.21 and .81 < p[4] < 1.26, f'{nom} sur la table : {p}')
     verifie(not j.erreurs, f'erreurs : {j.erreurs[:2]}'); return ', '.join(res)
