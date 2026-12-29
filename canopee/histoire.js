@@ -2,7 +2,7 @@
 import { bitsSucces, rendreSucces } from './succes.js';
 /** [phase, titre]. Un chapitre, une carte. La clé d'un chapitre ne change jamais, elle est dans les sauvegardes ; 4, 5 et 6 (le temple, le siège, Morvan) se jouaient sur la même carte que le 3 et n'existent plus.
  *  Le numéro que voit le joueur, de 1 à 9, c'est rang(clé) */
-export const CHAP = [null, ['salon1', 'Chez toi'], ['labo', 'Le laboratoire'], ['j1', 'La canopée'], null, null, null, ['chute', 'Numéro quatre'], ['c8', 'La surveillante'], ['c9', 'L\'homme sans peau'], ['c10', 'La main de Keller'], ['c11', 'Chez toi'], ['c12', 'L\'autre côté']], ACTE1 = 3, NC = CHAP.length - 1;
+export const CHAP = [null, ['salon1', 'La planque'], ['labo', 'Le laboratoire'], ['j1', 'La canopée'], null, null, null, ['chute', 'Numéro quatre'], ['c8', 'La surveillante'], ['c9', 'L\'homme sans peau'], ['c10', 'La main de Keller'], ['c11', 'Chez toi'], ['c12', 'L\'autre côté']], ACTE1 = 3, NC = CHAP.length - 1;
 /** les clés dans l'ordre de l'histoire ; rang : le numéro affiché ; suivante : la clé du chapitre d'après */
 export const CLES = CHAP.map((c, n) => c ? n : 0).filter(Boolean), rang = n => CLES.indexOf(n) + 1, suivante = n => CLES[CLES.indexOf(n) + 1] || 0, titreDe = n => CHAP[n]?.[1] || '';
 /** les étapes de la canopée : la première zone, puis le temple, le siège, l'hélico */

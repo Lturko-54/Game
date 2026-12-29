@@ -8,7 +8,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), M = () => new T.Matri
 /** de : un point entre les yeux du modèle, à : le même sur le singe, e : taille, rx : inclinaison, j : mâchoire au repos, o : son ouverture */
 const POSE = {
   ecorche: { de: [0, 1.854, .282], a: [0, 1.628, .094], e: .82, rx: .06, j: .05, o: .45, plie: [.25, .5], s: 1.5 },
-  recousu: { de: [0, 1.890, .2275], a: [0, 1.632, .090], e: .82, rx: .03, j: -.26, o: .45, plie: [.25, .5], s: 1.5 },
+  recousu: { de: [0, 1.890, .2275], a: [0, 1.628, .162], e: .82, rx: .03, j: -.30, o: .45, plie: [.12, .34], s: 1.5 },
   traqueuse: { de: [0, 1.163, .334], a: [0, 1.640, .098], e: .90, rx: 0, j: -.47, o: .85 },
   gorille: { de: [0, 1.40, .56], a: [0, 1.688, .074], e: .64, rx: .02, j: -.40, o: .78, plie: [0, 1.6], c: [0, 1.30, -.42], r: .80, s: .12 }
 };
@@ -29,7 +29,7 @@ export const reglerTete = (k, o) => { Object.assign(POSE[k], o); delete POSEE[k]
 const COU = { ecorche: [['#6b2a24', '#94584c', '#3a0a08'], .046, .098], recousu: [['#a08a86', '#8d7089', '#5b2420'], .056, .105], traqueuse: [['#cdbfb8', '#b9a6a2', '#7a3a36'], .036, .066] }, GC = {};
 function cou(k) {
   if (GC[k]) return GC[k]; const [C, rh, rb] = COU[k], N = 40, L = 16, p = [], c = [], ix = [], q = C.map(x => new T.Color(x)), t = new T.Color(), y0 = k === 'traqueuse' ? 1.47 : 1.40, y1 = 1.60;
-  for (let j = 0; j <= L; j++) for (let i = 0; i <= N; i++) { const v = j / L, a = i / N * Math.PI * 2, corde = Math.sin(a * 9 + v * 2.2) * .5 + Math.sin(a * 5 - v * 3) * .5, r = (rb + (rh - rb) * Math.min(1, v * 1.7) ** .7) * (1 + (k === 'ecorche' ? .075 : k === 'recousu' ? .025 : .02) * corde), z = -.045 + .035 * v; p.push(Math.sin(a) * r, y0 + (y1 - y0) * v, z + Math.cos(a) * r * .92); const bruit = .5 + .5 * Math.sin(a * 23 + v * 31) * Math.sin(a * 7 - v * 17); t.copy(q[0]).lerp(q[1], Math.max(0, corde) * .8 * bruit + .1).lerp(q[2], Math.max(0, -corde) * (k === 'ecorche' ? .75 : .3)); if (k === 'recousu' && Math.abs(v - .42 - .04 * Math.sin(a * 3)) < .035) t.lerp(q[2], .8); t.multiplyScalar(.55 + .45 * Math.max(0, Math.cos(a - .9)) + .15 * (1 - v)); c.push(t.r, t.g, t.b); }
+  for (let j = 0; j <= L; j++) for (let i = 0; i <= N; i++) { const v = j / L, a = i / N * Math.PI * 2, corde = Math.sin(a * 9 + v * 2.2) * .5 + Math.sin(a * 5 - v * 3) * .5, r = (rb + (rh - rb) * Math.min(1, v * 1.7) ** .7) * (1 + (k === 'ecorche' ? .075 : k === 'recousu' ? .025 : .02) * corde), z = -.045 + (k === 'recousu' ? .095 : .035) * v; p.push(Math.sin(a) * r, y0 + (y1 - y0) * v, z + Math.cos(a) * r * .92); const bruit = .5 + .5 * Math.sin(a * 23 + v * 31) * Math.sin(a * 7 - v * 17); t.copy(q[0]).lerp(q[1], Math.max(0, corde) * .8 * bruit + .1).lerp(q[2], Math.max(0, -corde) * (k === 'ecorche' ? .75 : .3)); if (k === 'recousu' && Math.abs(v - .42 - .04 * Math.sin(a * 3)) < .035) t.lerp(q[2], .8); t.multiplyScalar(k === 'recousu' ? .92 + .2 * Math.max(0, Math.cos(a - .9)) : .55 + .45 * Math.max(0, Math.cos(a - .9)) + .15 * (1 - v)); c.push(t.r, t.g, t.b); }
   for (let j = 0; j < L; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); return GC[k] = g;
 }
 /** s : le singe (ses matrices monde) ; k : quel monstre ; zone, dt : pour la lumière ; sec : lumière hors du jeu */

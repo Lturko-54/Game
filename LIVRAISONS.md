@@ -2,11 +2,41 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
-## 10.36 : la sandbox chargée dès le démarrage (29 décembre 2026)
+## 10.40 : la sandbox chargée dès le démarrage (29 décembre 2026)
 
 Demande de Fatih : saccades dans le couloir de la sandbox. La sandbox et les cartes du mur se construisaient pendant qu'on marchait ; elles se chargent maintenant derrière l'écran de chargement, avec les reflets de la planque et de la sandbox. Le chargement du début est plus long (environ 3 s avant, 13 s après sur la machine d'essai sans carte graphique).
 
 Fichiers : `jeu.js`, `bac.js`, `reflets.js`. `PROTO` inchangé. Essais : `demarrage`, `cartes`, `bloc`, `canopee`, `chap9`. Fluidité non mesurée, à juger au casque.
+
+## 10.39 : histoire corrigée, voix refaites, couloir de sortie (29 décembre 2026)
+
+Demandes de Fatih sur l'histoire.
+- Incohérences des chapitres corrigées, avec un peu d'humour ; six nouvelles répliques au chapitre 1.
+- Voix de Léa et journaux de Morvan réenregistrés, moins déformés ; les répliques mal comprises sont refaites (lea8 d2 et lea12 z5 restent peu nettes à la transcription).
+- Léa explique le gaz : le sérum de Morvan est dans le désinfectant.
+- Pendant le chapitre 1, les panneaux de la planque sont rangés et les écrans éteints.
+- Après la dernière porte du laboratoire : un couloir sombre jusqu'à une lumière verte, puis la jungle.
+- Portails de la planque et anneau ouvert : rester une seconde devant déclenche un son propre à chaque portail, puis on y entre.
+
+## 10.38 : la boutique de fin de chapitre (29 décembre 2026)
+
+Demandes de Fatih.
+- Quand un chapitre de l'Histoire est fini, une boutique s'ouvre devant chaque joueur (`boutique.js`, nouveau) : les 4 sérums (prix inchangés) et 8 armes au prix de leur force (batte 400, pied-de-biche 600, grenades 900, hache 1200, fusil à pompe 1600, katana 1800, masse 2200, carabine 3000). On touche deux fois pour acheter, puis « Continuer ».
+- Plus de caisses d'armes au laboratoire ni dans la canopée, ni d'étagères de sérums dans ces chapitres. La survie, le chapitre 11 et le jeu dans la pièce ne changent pas.
+
+Testé au simulateur : demarrage, canopee, canopee2, casquecanopee, corrections, un achat. Pas essayé sur Quest. Reprendre un chapitre sauvegardé rend les points et objets d'avant la boutique.
+
+## 10.37 : FERROX, tête replacée (29 décembre 2026)
+
+Fiche HM-400. La tête de FERROX est avancée et redressée au-dessus du buste, le cou suit et sa nuque est moins sombre. Même crâne, même taille, capacité inchangée. Son portrait d'affiche est refait. Les autres monstres ne changent pas.
+
+Fichiers : `tetes.js`, `mod/portraits.webp`. `PROTO` inchangé. Essais : rendus avant et après au simulateur, `vestiaire`, `incarne`. Pas vu sur un vrai Quest.
+
+## 10.36 : vestiaire façon boutique et tableaux habillés (29 décembre 2026)
+
+Demande de Fatih. Le mur « Ton monstre » disparaît : on choisit son monstre sous le mur d'information, onglet « Monstres », avec le dossier. Cartes des skins colorées selon le prix (vert 0,99 €, bleu 1,99 €, or 2,99 €), carte visée agrandie, vitrine avec le prix derrière le singe de démonstration, qui salue, se frappe le torse et montre ses bras. Cadres biseautés sur les panneaux. Aucun paiement, tout reste portable. Affiches des skins : après les images de GPT.
+
+Fichiers : `cadres.js` (nouveau), `vestiaire.js`, `planque.js`, `infos.js`, `tableau.js`, `index.html`. `PROTO` inchangé. Essais : `demarrage`, `vestiaire`, `bureau`, images au faux casque. Pas essayé sur un vrai Quest.
 
 ## 10.35 : les trois pièces de la radio (29 décembre 2026)
 

@@ -1,0 +1,89 @@
+{
+ "guide": {
+  "intro": "C'est Léa, à la radio. Le sérum de Morvan vous a rendus intelligents. Son équipe, il l'a tuée. Et elle a très faim. Vous, vous êtes juste poilus.",
+  "tunnel1": "Tu entends ça ? Ne t'approche pas trop. Ce tunnel descend au labo de Morvan. C'est de là qu'ils remontent.",
+  "tunnel2": "Il faut sortir d'ici. Suis le passage, jusqu'à la lumière verte. Morvan gardait tout au labo : c'est là qu'on saura ce qu'il vous a fait.",
+  "labo": "C'était un sas de capture. Évidemment. Frappe le cadenas de ta cage.",
+  "jungle": "Ta petite radio n'émet pas assez pour que je te repère. Il m'en faut une vraie, en trois morceaux : un dans les arbres, un au fond de l'étang, un au pied du temple. Rien n'est jamais dans le même tiroir.",
+  "gvient": "Attends. Tu entends ? Plus un oiseau. C'est lui. L'aveugle. Même tes pensées, tu les fais moins fort.",
+  "vol": "Je vous tiens. Au fait, le corps de Morvan n'est plus au temple. Accrochez-vous, on s'en va.",
+  "couteau": "Prends ce couteau. Tu en auras besoin pour la suite… Crois-moi.",
+  "ecoute1": "Bien. Maintenant… écoute.",
+  "arrivent": "Ils arrivent. Reste sur tes gardes.",
+  "fini1": "C'est fini… pour l'instant.",
+  "gaz1": "Ce gaz sent le métal. C'est de l'argent en poudre. Son sérum !",
+  "gaz2": "Vous, ça vous chatouille. Eux, ça les réveille. Reculez !",
+  "gaz3": "Morvan a mis son sérum dans le désinfectant. Évidemment. Il ne jette jamais rien.",
+  "couloir": "Ce couloir remonte à la surface. Les gardes l'empruntaient. Enfin… avant."
+ },
+ "morvan": {
+  "j1m": "Journal de Morvan. Jour douze. Je râpe la pierre d'argent pour mon sérum. Le cobaye numéro quatre a ouvert sa cage tout seul. Il m'a souri. Je crois qu'il a compris.",
+  "j2m": "Journal de Morvan. Jour vingt et un. J'ai injecté le sérum à mon équipe. Leur cœur s'est arrêté. Pas leur appétit.",
+  "j3m": "Journal de Morvan. Jour vingt-trois. J'ai maintenant trois docteurs Keller, copiés par la pierre d'argent. Aucun n'est d'accord sur la machine à café. Je me suis injecté aussi. Je me sens grand. Très grand."
+ },
+ "lea": {
+  "salut1": "Salut. Content de te voir en vrai. Tu es plus petit qu'à la radio.",
+  "qui1": "Léa. La voix dans ta radio. Pilote, jusqu'à ce matin.",
+  "libre1": "Libre ! J'ai sauvé le module et le stabilisateur, sans eux on ne fermera jamais le portail. Et je ne survole pas cette jungle pour le paysage. Je cherche quelqu'un.",
+  "collier1": "Regarde. Son collier. Numéro quatre. Il y a une pierre dedans. Et il respire encore. On ne traîne pas.",
+  "pl0": "On est rentrés. Cette planque était à Morvan, et elle cache encore quelque chose. La lumière du temple, c'était un portail.",
+  "pl1": "Un anneau, et cinq places vides. Morvan a volé cinq pierres au temple. Depuis, le portail s'ouvre tout seul, n'importe où. Même dans les toilettes. Pose la pierre verte.",
+  "pl2": "Une sur cinq. Les cinq ensemble ferment le portail. Sans elles, ça continue de passer."
+ },
+ "lea8": {
+  "al1": "Mademoiselle Aline surveillait la nuit. Elle a bu l'eau de la citerne, la première. Le sérum, c'est la pierre d'argent. Les quatre autres, elles, font des monstres. Maintenant, elle a quatre bras."
+ },
+ "lea9": {
+  "thomas9": "Si quelqu'un trouve cette bande. Les couloirs tournent. J'ai laissé quatre téléphones, tous reliés à ma fréquence radio. Léa la connaît. Elle finira par décrocher.",
+  "morvan9": "Premier passage. Le technicien s'appelle Thomas. Il a accepté. Disons qu'il n'a pas refusé. Il est revenu sans sa peau. Il est reparti la chercher, et j'ai refermé la porte. La pierre rouge le garde en vie."
+ },
+ "lea10": {
+  "a3": "La tête, c'est Keller. Une de ses copies. Une autre t'a déjà laissé sa main, tu te souviens ?",
+  "p3": "La clé de service de Keller. Il s'est souvenu de lui. Juste une seconde.",
+  "f1": "On rentre. Quatre pierres, il n'en manque qu'une. Et Morvan n'est pas mort : il est passé de l'autre côté."
+ },
+ "lea11": {
+  "a2": "Attends. C'est chez toi ? Enfin, un chez toi tiré de tes souvenirs.",
+  "a4": "Le portail a fouillé dans ta tête, et il a ouvert ça. Rassurant, non ?",
+  "a5": "C'est sorti de tes souvenirs, hein ? Tu avais des goûts particuliers.",
+  "keller11": "Docteur Keller. Ce portail n'est pas une porte. C'est une oreille. Derrière, quelqu'un n'avait jamais connu le bruit. Nous l'appelons Hollow. Et nous, nous avons frappé.",
+  "morvan11": "Note. La pierre d'argent ne crée rien. Elle copie. Posez-la près d'un singe, vous aurez deux singes. Posez-la près d'un homme patient. Vous aurez tout ce que vous voulez."
+ },
+ "lea12": {
+  "a2": "Hollow m'a posée dans un anneau. Le vrai. Celui de la planque, c'était une copie."
+ },
+ "recousu": {
+  "insulte2": "Nous sommes quatre. Vous venez d'insulter quatre personnes.",
+  "aveugle1": "Nous avons huit yeux. Six fonctionnent.",
+  "faim1": "Nous avons quatre estomacs. Approchez donc.",
+  "nom1": "Nous vous appellerons pièce numéro cinq."
+ },
+ "refaire": [
+  "a_cage",
+  "cb_gagne",
+  "cb_perdu",
+  "coffre",
+  "gfuit",
+  "mi",
+  "aterre",
+  "l_radio",
+  "l_pose",
+  "l_cuve",
+  "lea12/z5",
+  "lea11/p4",
+  "lea11/n2",
+  "lea10/k5",
+  "lea10/e2",
+  "lea9/p1",
+  "lea9/q3",
+  "lea9/h3",
+  "lea9/v1",
+  "lea9/mur1",
+  "lea9/mur2",
+  "lea9/mur3",
+  "lea9/mur4",
+  "lea8/d2",
+  "lea8/d3",
+  "lea8/d4"
+ ]
+}
