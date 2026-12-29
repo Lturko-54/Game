@@ -2,11 +2,45 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
-## 10.39 : DARKMONKEY a ses yeux blancs d'aveugle (29 décembre 2026)
+## 10.44 : les quatre monstres jouables refaits d'après les planches (29 décembre 2026)
 
-Fiche HM-400. Deux yeux blancs opaques dans les orbites, visibles un peu dans le noir. Portrait d'affiche refait. Pas de boucles d'oreilles sur le monstre joué. Capacité inchangée.
+Demande de Fatih : coller aux planches HM-400 de GPT. DARKMONKEY : vraies mèches de poils au lieu des points, crâne arrondi, yeux voilés, cicatrices, pas de boucles d'oreilles. MORDÉLIA : robe de toile en lambeaux, peau veinée, mains rougies, cheveux noirs mats, bras secondaires lents et souples. SKINLESS : fibres des muscles, os ternis, tête avancée. FERROX : éclats du col retirés, cou cousu et col de toile, tête avancée, peau tachée, cuir, cœur violet lumineux. Portraits des affiches refaits. Pouvoirs, commandes et monstres des autres modes inchangés.
 
-Fichiers : `tetes.js`, `mod/portraits.webp`. `PROTO` inchangé. Essais : rendus avant et après au simulateur, `vestiaire`, `incarne`. Pas vu sur un vrai Quest.
+Fichiers : `pelage.js` (nouveau), `persos.js`, `tetes.js`, `peau.js`, `mod/portraits.webp`. `PROTO` inchangé. Triangles mesurés : DARKMONKEY 58 000 (56 700 avant), MORDÉLIA 45 300 (43 400), FERROX 40 700 (33 300), SKINLESS 35 100 (inchangé). Essais : rendus face, profil, dos, `demarrage`, `vestiaire`, `incarne`. Fluidité à vérifier sur un vrai Quest.
+
+## 10.43 : l'image ne vibre plus contre les meubles (29 décembre 2026)
+
+Retour de Fatih. En marchant sans casque (ou en déplacement au stick), l'image vibrait près d'une table ou d'un décor : la hauteur du sol, mesurée à quelques centimètres près, faisait monter et descendre le corps à chaque image. Debout, on ne bouge plus pour un écart de moins de 4,5 cm, et un meuble repousse sur le côté seulement. La locomotion « singe » au casque n'est pas changée.
+
+Testé au simulateur : demarrage, canopee, deplacement, casquecanopee, corrections ; au laboratoire, 17 endroits où l'image vibrait, plus aucun. Pas essayé sur Quest.
+
+## 10.42 : les caisses devant le choix du monstre retirées (29 décembre 2026)
+
+Demande de Fatih : les deux caisses en bois du coin cachaient le menu des monstres. Retirées du dessin et des collisions, et leur ombre effacée du sol.
+
+Fichiers : `mod/planque.bin`, `mod/planque_l.webp`. `PROTO` inchangé. Essais : `demarrage`, image au faux casque. Pas essayé sur un vrai Quest.
+
+## 10.41 : les zombies à terre se traînent avec les mains (29 décembre 2026)
+
+Retour de Fatih. Un zombie à terre n'avance plus que quand une main posée tire son corps ; les épaules vont vers cette main et le bassin suit avec du retard, au lieu de pivoter sur place. Il tourne plus lentement. Sans bras, il n'avance plus et ne tourne plus.
+
+Testé au simulateur : demarrage, canopee, arme, decoupe, et un essai de deux zombies à terre. Pas essayé sur Quest.
+
+## 10.40 : la sandbox chargée dès le démarrage (29 décembre 2026)
+
+Demande de Fatih : saccades dans le couloir de la sandbox. La sandbox et les cartes du mur se construisaient pendant qu'on marchait ; elles se chargent maintenant derrière l'écran de chargement, avec les reflets de la planque et de la sandbox. Le chargement du début est plus long (environ 3 s avant, 13 s après sur la machine d'essai sans carte graphique).
+
+Fichiers : `jeu.js`, `bac.js`, `reflets.js`. `PROTO` inchangé. Essais : `demarrage`, `cartes`, `bloc`, `canopee`, `chap9`. Fluidité non mesurée, à juger au casque.
+
+## 10.39 : histoire corrigée, voix refaites, couloir de sortie (29 décembre 2026)
+
+Demandes de Fatih sur l'histoire.
+- Incohérences des chapitres corrigées, avec un peu d'humour ; six nouvelles répliques au chapitre 1.
+- Voix de Léa et journaux de Morvan réenregistrés, moins déformés ; les répliques mal comprises sont refaites (lea8 d2 et lea12 z5 restent peu nettes à la transcription).
+- Léa explique le gaz : le sérum de Morvan est dans le désinfectant.
+- Pendant le chapitre 1, les panneaux de la planque sont rangés et les écrans éteints.
+- Après la dernière porte du laboratoire : un couloir sombre jusqu'à une lumière verte, puis la jungle.
+- Portails de la planque et anneau ouvert : rester une seconde devant déclenche un son propre à chaque portail, puis on y entre.
 
 ## 10.38 : la boutique de fin de chapitre (29 décembre 2026)
 
