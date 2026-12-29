@@ -196,7 +196,7 @@ def portes(L):
     """de la salle de vote à la sandbox à pied : la porte bat, aucun chargement, et les règles changent en la passant"""
     L.neuf(); g = L.groupe(2); a, b = g; jusque(g, "() => JEU.bac.BA.pret === 1", 300, 'la sandbox est prête chez les deux')
     for q in g: q.js("async () => { window.PT = (await import('./portes.js')).essaiPortes; window.VU = await import('./passage.js'); JEU.P.protege = 1e9; }")
-    verifie(a.js("() => PT.L.length") == 4, "il faut quatre battants : deux à l'entrée, deux à la salle d'opération"); cache = a.js("async () => { const n = (await import('./niveau.js')).NIVEAUX; return [n.bac.groupe.visible, n.planque.groupe.visible]; }"); verifie(cache == [False, True], f'de la salle de vote, la sandbox ne doit pas se dessiner : {cache}')
+    verifie(a.js("() => PT.L.length") == 4, "il faut quatre battants : deux à l'entrée, deux à la salle d'opération"); cache = a.js("async () => { const n = (await import('./niveau.js')).NIVEAUX; return [n.bac.groupe.visible, n.planque.groupe.visible]; }"); verifie(cache == [True, True], f'la sandbox et la salle de vote forment une seule carte, toutes deux dessinées : {cache}')
     a.js("() => JEU.teleporter(-10.2, 12.7, 1.57)"); b.js("() => JEU.teleporter(-9.4, 13.3, 1.57)"); avancer(g, 60); mx = [0, 0]; arr = 0; ph = a.js("() => JEU.G.ph"); suite = []
     for _ in range(26):
         a.js("() => { JEU.rig.position.x -= .17; }"); avancer(g, 1); e = [q.js("() => PT.etat().slice(0, 2)") for q in g]; mx = [max(m, max(abs(x) for x in v)) for m, v in zip(mx, e)]; arr = max(arr, -min(e[0])); suite.append(a.js("() => [JEU.P.zone, +JEU.P.tete.p.x.toFixed(2)]"))
