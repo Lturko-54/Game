@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.34 : nouvelles images des monstres sur les affiches (29 décembre 2026)
+
+Demande de Fatih : les images des monstres des affiches étaient moches. Les quatre portraits (dossier des monstres, mur de vote, choix du monstre) sont refaits à partir des modèles du jeu : pose menaçante, gueule ouverte, lumière d'affiche, contours nets. Les portraits des skins ne changent pas.
+
+Fichiers : `mod/portraits.webp`, `vestiaire.js`. `PROTO` inchangé. Essais : `demarrage`, `vestiaire`, image du dossier au simulateur. Pas vu sur un vrai Quest.
+
 ## 10.33 : disjoncteurs, gaz argenté, armes gardées à la canopée (29 décembre 2026)
 
 Retours de Fatih sur le laboratoire et la canopée.
