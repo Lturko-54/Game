@@ -2,13 +2,19 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
-## 10.47 : les skins HM-008 à HM-021 refaits d'après les fiches (29 décembre 2026)
+## 10.48 : les skins HM-008 à HM-021 refaits d'après les fiches (29 décembre 2026)
 
 Demande de Fatih : intégrer les skins terminés par GPT, dans le jeu et sur les affiches. Silhouettes, accessoires et prix inchangés, seulement les matières. Pelage en vraies mèches au lieu des couches de points (aussi pour Onsen, Champion, Singe de rue, DJ Étoile, Boulon, Néon). Requin : peau grenue et dents inégales. DJ Electro, Graffiti, Baroudeur, Agent rebelle, Agent d'élite, L'Élégante : tissu tramé, plis, usure. Gummy : grains de sucre, moins plastique. DJ K-Pop et DJ Étoile : veste nacrée sans tache blanche. Méca-Cyber : blindage mat sombre. Lave : roche poreuse, fissures en partie refroidies. Raider toxique : toile froissée et salie. Givre : givre sur la peau. Les 20 portraits du vestiaire et des affiches sont refaits.
 
 Fiches HM-002, HM-003 et HM-005 aussi : Boulon en acier sombre et peinture écaillée, Néon avec pelage et motifs lumineux craquelés, Onsen avec ceinture drapée et perles dorées, sans cordon qui pend.
 
 Non fait : le visage plus mûr de Méca-Cyber, les bras féminins un peu moins musclés de Singe de rue et DJ Étoile. Fichiers : `pelage.js`, `persos.js`, `skins.js`, `mod/portraits.webp`. `PROTO` inchangé. Triangles mesurés : Classique 51 000 (83 700 avant), Givre 51 700 (84 400), DJ Electro 49 600. Mèches préparées en 0,1 s au premier affichage d'un skin, sur ce PC. Essais : rendus face, profil, dos, `demarrage`, `vestiaire`, `incarne`. Fluidité à vérifier sur un vrai Quest.
+
+## 10.47 : le couloir de sortie du laboratoire se traverse (29 décembre 2026)
+
+Depuis la 10.39, passé quelques mètres dans le couloir sombre à la fin du chapitre 2, on était renvoyé au début du laboratoire : la limite de la carte s'arrêtait avant le bout. Elle va maintenant jusqu'à la lumière verte.
+
+Fichier : `limites.js`. Essais au simulateur : marche du sas jusqu'à la jungle, `demarrage`, `canopee`, `corrections`. Pas essayé sur Quest.
 
 ## 10.46 : la table d'opération refaite (29 décembre 2026)
 
