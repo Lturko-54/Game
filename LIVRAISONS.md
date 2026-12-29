@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.25 : le tableau du joueur sans doublon (29 décembre 2026)
+
+Remarque de Fatih : le chapitre en cours répétait l'affiche de l'histoire. Retirés aussi : les records de Survie, déjà sur les boutons de lieux. Restent le défi du jour, les trois succès les plus proches et le prochain accessoire.
+
+Fichiers : `tableau.js`, `succes.js`. `PROTO` inchangé. Essais : `demarrage`, `bureau`, image au faux casque. Pas essayé sur un vrai Quest.
+
 ## 10.24 : le tableau du joueur (29 décembre 2026)
 
 Demande de Fatih : un élément utile sur le mur vide près de la sandbox. Défi du jour et série, chapitre en cours, succès le plus proche, meilleure vague de Survie par carte, prochain accessoire. Lecture seule, avec les données déjà gardées sur l'appareil.
