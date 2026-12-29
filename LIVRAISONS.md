@@ -2,6 +2,14 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.27 : la machette gardée au laboratoire, ambiance plus sombre (29 décembre 2026)
+
+Demande de Fatih : au laboratoire, on garde la machette en main et la caisse d'armes devant les cages disparaît.
+
+Liste des 49 améliorations, ambiance : pendant le chapitre 1 à la planque et au laboratoire, lumière plus basse, néons qui faiblissent par moments, bruits isolés venant de la distance ; option « Réduire les clignotements » ; le panneau de la sandbox est cloué de planches pendant le chapitre 1.
+
+Fichiers : `ambiance.js` (nouveau), `jeu.js`, `tests/canopee.py`. Essais : `demarrage`, `canopee`, `casquecanopee`, `corrections`. Pas essayé sur un vrai Quest.
+
 ## 10.26 : les objets importants de l'histoire flottent (29 décembre 2026)
 
 Demande de Fatih : plus de socle sous la machette. Elle flotte, pointe en haut, tourne sur elle-même avec une légère oscillation dans un halo doux. Même effet pour les objets d'histoire à prendre : extincteur, coupe-boulons et trousse (chapitre 4), clé et pierre jaune (chapitre 5), pierre bleue (chapitre 7), pièces de radio (oscillation). Les fusibles flottaient déjà. Les caisses d'armes ne changent pas.
