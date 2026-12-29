@@ -1,5 +1,6 @@
 // Hard Monkey — chapitre 10, « La main de Keller » : le grand laboratoire, trois générateurs à couper, LES RATÉS dans le noir, FERROX qui devient un aimant, et les deux câbles de son dos
 // L'hôte arbitre (hote), chacun dessine et agit (maj) ; l'état commun est G.ch.rc, envoyé avec celui de la chasse.
+import { flotter } from './flotte.js';
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { N, hote as versHote } from './reseau.js';
@@ -250,7 +251,7 @@ function meute(dt, r) {
   /* leurs petits bruits, dans le noir */ if ((FA.chT = (FA.chT ?? 2) - dt) < 0) { FA.chT = al(1.2, 3.4); const q = rates.l.filter(f => !['dort', 'mort'].includes(f.et) && f.d < 14); if (q.length) Son.jouer('chit', q[Math.random() * q.length | 0].vp.clone()); }
 }
 function pierreEtCle(r) {
-  if (!CC.pierre) { CC.pierre = gemme(3); carte.add(CC.pierre); } const m = CC.pierre; let p = null; if (r.et === 3 && (FA.meuT || 0) > 1.6) p = dyn(); else if (r.et >= 4 && r.et < 6) { const h = r.by === N.moi ? H[1].ext : autres.get(r.by)?.mains?.[1]?.p; p = h ? tn.set(h.x, h.y + .09, h.z) : null; } m.visible = !!p; if (p) { m.position.copy(p); m.rotation.y = temps * 1.1; m.scale.setScalar(r.et >= 4 && r.by === N.moi ? .5 : .72); }
+  if (!CC.pierre) { CC.pierre = gemme(3); carte.add(CC.pierre); } const m = CC.pierre; let p = null; if (r.et === 3 && (FA.meuT || 0) > 1.6) p = dyn(); else if (r.et >= 4 && r.et < 6) { const h = r.by === N.moi ? H[1].ext : autres.get(r.by)?.mains?.[1]?.p; p = h ? tn.set(h.x, h.y + .09, h.z) : null; } m.visible = !!p; flotter(m, !!p && r.et === 3, temps, .06, .5); if (p) { m.position.copy(p); m.rotation.y = temps * 1.1; m.scale.setScalar(r.et >= 4 && r.by === N.moi ? .5 : .72); }
   const k = CC.cle; k.visible = temps < FA.cleT; if (k.visible) { const moi = FA.cleA === N.moi, h = moi ? H[0].ext : autres.get(FA.cleA)?.mains?.[0]?.p; if (!h) k.visible = false; else { k.position.set(h.x, h.y + .11, h.z); if (moi && !xr()) k.position.copy(P.tete.p).add(td.set(-.16, -.10, -.42).applyQuaternion(P.tete.q)); k.rotation.y = temps * 1.6; } }
 }
 /** ce qu'il reste de répit, chez moi */
