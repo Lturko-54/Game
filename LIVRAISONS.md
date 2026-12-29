@@ -2,6 +2,16 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.55 — Les quatre monstres d'après les planches de Fatih
+
+- Matières tirées des quatre planches (`mod/planches.webp`, 7 tuiles) et posées sur les corps et sur les têtes d'origine : toile, peau veinée, muscle, os, peau cousue, cuir, peau de gorille.
+- DARKMONKEY : poil plus fin et plus dense, crinière jusqu'aux arcades, mains grenues. Sans boucles d'oreilles.
+- SKINLESS : vraie cage thoracique ronde, ouverte au milieu, et clavicules. Les branches ne luisent plus en orange.
+- MORDÉLIA : cheveux qui pendent, petits yeux blancs dans des orbites sombres, spirale de sang dans le dos, manches hautes raccourcies.
+- FERROX : bobines cuivrées, coutures rouges, épaule verdie, bande du crâne posée sur l'os, trou du dos fermé.
+- Portraits du vestiaire et des affiches refaits. Têtes, tailles et pouvoirs inchangés ; monstres de l'Histoire inchangés.
+- Essais : démarrage, incarne, vestiaire, sur simulateur. Fluidité et rendu sur Quest non vérifiés.
+
 ## 10.54 : le tableau « Ton singe » d'après la maquette (29 décembre 2026)
 
 Demande de Fatih (maquette jointe). Cadre métal à bande jaune et noire et lanternes, cartes bordées de bronze sans prix, « possédé » sur les skins gratuits, halo turquoise sur la carte visée. À droite : nom, prix, portrait, boutons Essayer et Acheter. Toucher une carte payante la montre sur le singe de démonstration ; Essayer la fait porter. Acheter n'ouvre aucun paiement.
