@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.47 : le couloir de sortie du laboratoire se traverse (29 décembre 2026)
+
+Depuis la 10.39, passé quelques mètres dans le couloir sombre à la fin du chapitre 2, on était renvoyé au début du laboratoire : la limite de la carte s'arrêtait avant le bout. Elle va maintenant jusqu'à la lumière verte.
+
+Fichier : `limites.js`. Essais au simulateur : marche du sas jusqu'à la jungle, `demarrage`, `canopee`, `corrections`. Pas essayé sur Quest.
+
 ## 10.46 : la table d'opération refaite (29 décembre 2026)
 
 Demande de Fatih. Table plus large (1,16 m au lieu de 0,80), plus longue (2,70 m au lieu de 2,26) et plus basse de 14 cm. Le corps est posé bras et jambes sur la table et y reste. Un bras tiré par-dessus le bord retombe, le reste ne bouge pas ; bras tendu, si on tire encore, le corps glisse ; pris par le tronc, il se déplace. Le bouton SANGLES devient FIXER LE CORPS : fixé là où il est couché, on peut tirer, arracher et couper. Un morceau coupé n'est plus retenu par la sangle de l'épaule ou de la hanche.
