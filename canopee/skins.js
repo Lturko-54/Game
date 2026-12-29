@@ -6,7 +6,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), C = c => new T.Color(
 export const SKINS = [
   { id: 'classique', n: 'Classique', t: 'Le singe du début', poil2: 0xc79a62, motif: 6, peau: 0xe6c596, main: 0x4b443d, long: 1.15 },
   { id: 'onsen', n: 'Onsen', t: 'Macaque des neiges', poil: 0xa9a49c, poil2: 0xe9e4d8, motif: 1, peau: 0xe08c80, main: 0x5d5652, long: 1.8, ras: .985 },
-  { id: 'givre', n: 'Givre', t: 'Yéti des cimes', poil: 0xe6eef4, poil2: 0x6fa9d2, motif: 1, peau: 0x5b9ccb, long: 2.1, ep: 'increvable' },
+  { id: 'givre', n: 'Givre', t: 'Yéti des cimes', poil: 0xe7e8e5, poil2: 0x6eabc9, motif: 7, peau: 0x4f8fb6, long: 2.1, ep: 'increvable' },
   { id: 'requin', hab: 'requin', n: 'Requin des abysses', t: 'Remonté du fond', poil: 0x3c5468, poil2: 0x9fb0bc, motif: 1, peau: 0x4c6274, main: 0x33536f, long: .2, haut: .045, prix: .99, ep: 'anguille' },
   { id: 'dj', hab: 'dj', n: 'DJ Electro', t: 'Le son à fond', poil: 0x1f5468, poil2: 0x6a2cb4, motif: 1, peau: 0xcda680, main: 0x6a4d9c, long: 1.7, haut: .012, prix: .99, ep: 'survivant' },
   { id: 'chat', hab: 'chat', fin: .88, n: 'Singe de rue', t: 'Street Monkey', poil: 0xece6e6, poil2: 0xe79ab2, motif: 1, peau: 0xd9b09a, main: 0x2a282c, long: 1.7, haut: .014, prix: .99, ep: 'agile' },
