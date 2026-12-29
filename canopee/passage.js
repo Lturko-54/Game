@@ -19,7 +19,7 @@ export const voitBac = () => !!VU.b, voitBloc = () => !!VU.o, voitPlanque = () =
 export function changerDeCote(z) {
   if (P.zone === z) return; const av = P.zone; P.zone = z; gelerSucces(z === 'planque' ? 0 : 1); G.grav = z === 'bac' ? lunaire() : 0; Son.ambiance(z); G.peur = 0;
   if (z === 'bac' && !dit) { dit = 1; message('SANDBOX. Tout droit, le poste de commande : les monstres et les armes. Derrière la porte, personne ne te touche. À gauche, la porte blanche : la salle d\'opération.', 8); }
-  if (z === 'bloc') { P.vel.y = Math.min(P.vel.y, 0); if (!ditB) { ditB = 1; message('SALLE D\'OPÉRATION. Choisis un élément sur le poste, POSER, SANGLES, puis coupe et étire. Le règlement est au mur.', 8); } } else if (av === 'bloc' && LB.sale) message('Règle 5 : on nettoie avant de sortir.', 3);
+  if (z === 'bloc') { P.vel.y = Math.min(P.vel.y, 0); if (!ditB) { ditB = 1; message('SALLE D\'OPÉRATION. Choisis un élément sur le poste, POSER, puis FIXER LE CORPS si tu veux couper et étire. Le règlement est au mur.', 8); } } else if (av === 'bloc' && LB.sale) message('Règle 5 : on nettoie avant de sortir.', 3);
 }
 /** ce qu'on aperçoit par les hublots quand l'autre côté n'est pas dessiné : une image, une seule surface de chaque côté */
 function batirFonds() {
