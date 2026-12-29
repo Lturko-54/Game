@@ -45,7 +45,12 @@ const VS = `invariant gl_Position;attribute vec2 uvl;varying vec2 u,l;varying ve
 void main(){u=uv;l=uvl;vec4 w=modelMatrix*vec4(position,1.);P=w.xyz;N=normalize(mat3(modelMatrix)*normal);vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`;
-const FS = ENTETE + `void main(){vec4 te=texture2D(map,u);te.rgb*=uTi;vec4 t=texture2D(uLm,l);vec3 L=t.rgb*t.rgb*uM;
+  const GRAIN = `float gh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float grain(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}\n`;
+const FS = ENTETE + GRAIN + `void main(){vec4 te=texture2D(map,u);te.rgb*=uTi;
+#ifdef VARIE
+{vec2 q=abs(N.y)>.5?P.xz:vec2(P.x+P.z,P.y*1.4);float v=grain(q*.55)*.65+grain(q*1.9+17.)*.35;te.rgb*=.76+.48*v;}
+#endif
+vec4 t=texture2D(uLm,l);vec3 L=t.rgb*t.rgb*uM;
 #ifdef VACILLE
 float va=texture2D(uLv,l).r;L+=vec3(1.,.95,.8)*(va*va*uM*uFl);
 #endif
@@ -73,6 +78,8 @@ if(!gl_FrontFacing)N0=-N0;
 vec3 N1=relief(N0,u,1.),Ve=normalize(cameraPosition-P),hau=vec3(.28,.9,.33);float rel=clamp((.72+.38*dot(N1,hau))/(.72+.38*dot(N0,hau)),.45,1.7);vec3 c=te.rgb*(Lu*uTn*rel+uAm*uTn*(.6+.4*N1.y)+torches(P,N1)+feux(P,N1));c+=Lu*.10*pow(max(0.,dot(N1,normalize(hau+Ve))),24.);gl_FragColor=vec4(c*uK,1.);
 ` + FIN + '}';
 const LISSES = { lino: .55, damier: .8, parquet: .75, carrelage: .35, cantine: .5, bassin: .9, resine: .62, clinique: .22, inox: .3 };
+/** les grandes surfaces unies, où l'on voyait la photo se répéter */
+const UNIS = new Set('beton betonsol brique platre peint pierre plafond papier mureco murabime roche terre'.split(' '));
 const T_ = {}, matiere = async m => T_[m] ||= (async () => { const [d, n] = await Promise.all([tex(`t_${m}_d.webp`, true, true), tex(`t_${m}_n.webp`, false, true)]); return { d, n }; })();
 let blanc; const toile = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.flipY = false; return t; };
 export const NIVEAUX = {}, cours = {}, CLARTE = {};
@@ -95,7 +102,7 @@ async function construire(nom, S) {
     g.addGroup(d, n, i); if (mt === 'neon') return new T.ShaderMaterial({ fog: true, defines: IL, uniforms: com({ map: { value: toile(64, 32, (x, w, h) => { x.fillStyle = '#cfcab8'; x.fillRect(0, 0, w, h); for (const y of [6, 16, 26]) { const q = x.createLinearGradient(0, y - 5, 0, y + 5); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.5, '#fff'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(2, y - 5, w - 4, 10); } }) }, nor: { value: null } }), vertexShader: VS, fragmentShader: ENTETE + `void main(){vec3 c=texture2D(map,fract(u)).rgb;float f=u.x>1.5?uFl:1.;float q_=pa(P.xz);gl_FragColor=vec4(c*c*2.3*uTn*uK*f*(.012+.988*q_*q_)*vec3(${(m.neon || [1, .95, .78]).map(q => q.toFixed(3)).join()})+.02*q_+.004,1.);\n` + FIN + '}' });
     if (mt === 'decal') return new T.ShaderMaterial({ fog: true, transparent: true, defines: { ...IL, ...(vif ? { FEUX: 1 } : {}) }, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: com({ map: { value: at } }), vertexShader: VS, fragmentShader: ENTETE + 'void main(){vec4 te=texture2D(map,u);if(te.a<.02)discard;vec4 t=texture2D(uLm,l);' + (m.fl ? 'float va=texture2D(uLv,l).r;' : 'float va=0.;') + 'gl_FragColor=vec4(te.rgb*(uAm+torches(P,normalize(N))+feux(P,normalize(N))+(t.rgb*t.rgb*uM+vec3(1.,.95,.8)*va*va*uM*uFl)*pa(P.xz)*uTn)*uK,te.a);\n' + FIN + '}' });
     if (mt === 'vitre') return new T.ShaderMaterial({ fog: true, uniforms: com({}), vertexShader: VS, fragmentShader: ENTETE + 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}void main(){vec2 q=u;float v=q.y;vec3 c=mix(vec3(.10,.17,.27),vec3(.018,.035,.06),smoothstep(0.,1.,v));c+=vec3(.25,.33,.42)*exp(-7.*length((q-vec2(.68,.27))*vec2(1.,1.2)))*.5;float g=step(.985,h(floor(q*vec2(70.,24.)+vec2(0.,-uTe*7.))))*.09;gl_FragColor=vec4((c+g)*1.6,1.);\n' + FIN + '}' });
-    const { d: map, n: nor } = await matiere(mt), gl = LISSES[mt] || 0; return new T.ShaderMaterial({ fog: true, defines: { ...IL, ...(vif ? { FEUX: 1 } : {}), ...(m.fl ? { VACILLE: 1 } : {}), ...(gl ? { LISSE: 1 } : {}) }, uniforms: com({ map: { value: map }, nor: { value: nor }, uGl: { value: gl }, uTi: { value: new T.Vector3(...(m.teintes?.[mt] || [1, 1, 1])) }, uH: { value: m.hauts?.[mt] || m.H } }), vertexShader: VS, fragmentShader: FS });
+    const { d: map, n: nor } = await matiere(mt), gl = LISSES[mt] || 0; return new T.ShaderMaterial({ fog: true, defines: { ...IL, ...(vif ? { FEUX: 1 } : {}), ...(m.fl ? { VACILLE: 1 } : {}), ...(gl ? { LISSE: 1 } : {}), ...(UNIS.has(mt) ? { VARIE: 1 } : {}) }, uniforms: com({ map: { value: map }, nor: { value: nor }, uGl: { value: gl }, uTi: { value: new T.Vector3(...(m.teintes?.[mt] || [1, 1, 1])) }, uH: { value: m.hauts?.[mt] || m.H } }), vertexShader: VS, fragmentShader: FS });
   })); const coque = new T.Mesh(g, mats); coque.frustumCulled = false; coque.matrixAutoUpdate = false; G.add(coque);
   // profondeur d'abord : les murs cachés ne coûtent plus rien
   { const pg = new T.BufferGeometry(); pg.setAttribute('position', g.attributes.position); pg.setIndex(g.index); pg.setDrawRange(0, m.lots.filter(l => l[0] !== 'decal').reduce((a, l) => a + l[2], 0)); const pp = new T.Mesh(pg, new T.ShaderMaterial({ colorWrite: false, vertexShader: 'invariant gl_Position;void main(){vec4 w=modelMatrix*vec4(position,1.);vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' })); pp.frustumCulled = false; pp.matrixAutoUpdate = false; pp.renderOrder = -20; G.add(pp); }

@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.20 : trois améliorations visuelles (29 décembre 2026)
+
+Demande de Fatih, après l'audit visuel : contre-jour sur le feuillage (`monde.js`), variation de teinte sur les grandes surfaces unies des cartes (`niveau.js`), reflets cuits à partir de chaque carte pour le métal, les armes et le sang (`reflets.js`, nouveau, appelé par `jeu.js`). Les reflets sont pris une fois par carte et par partie, à la première image : un court à-coup est possible à cet instant.
+
+`PROTO` inchangé. Essais : `demarrage`, `cartes`, captures avant et après au simulateur. Pas essayé sur un vrai Quest, fluidité non mesurée.
+
 ## 10.19 : Contagion sans chronomètre, comme Gorilla Tag (29 décembre 2026)
 
 Demande de Fatih : se rapprocher le plus possible de Gorilla Tag. Lecture retenue : les manches de Contagion. Plus de chronomètre, de paliers ni de boutons : la manche finit quand tout le monde est infecté, puis la suivante part après 5 secondes. Le sonar, le bonus du dernier survivant et La Chasse ne changent pas. Le succès « Survivant » va au dernier infecté.
