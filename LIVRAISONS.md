@@ -2,6 +2,10 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.52 : Méca-Cyber plus mûr, bras plus fins de Singe de rue et DJ Étoile (29 décembre 2026)
+
+Fin des fiches GPT de Singe de rue, DJ Étoile et Méca-Cyber. Singe de rue et DJ Étoile : bras 20 % plus fins, buste et mains inchangés (`bras` dans `skins.js`). Méca-Cyber : teint hâlé, sillons du nez à la bouche, joues creuses, barbe rase, une balafre (matière seulement, tête inchangée). Portraits de ces trois skins refaits. Fichiers : `skins.js`, `pelage.js`, `mod/portraits.webp`. `PROTO` inchangé. Essais : rendus face, trois quarts, profil, dos, `demarrage`, `vestiaire`, `incarne`. Pas essayé au casque.
+
 ## 10.51 : la pierre verte ne traîne plus dans la salle de vote (29 décembre 2026)
 
 Retour de Fatih : un ballon à moitié dans le sol, avec un halo, au chargement. C'était la pierre portée du mode Histoire ; elle n'apparaît plus qu'à partir du couloir. Essayé au simulateur, pas sur Quest.
