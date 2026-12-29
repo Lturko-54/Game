@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.54 : le tableau « Ton singe » d'après la maquette (29 décembre 2026)
+
+Demande de Fatih (maquette jointe). Cadre métal à bande jaune et noire et lanternes, cartes bordées de bronze sans prix, « possédé » sur les skins gratuits, halo turquoise sur la carte visée. À droite : nom, prix, portrait, boutons Essayer et Acheter. Toucher une carte payante la montre sur le singe de démonstration ; Essayer la fait porter. Acheter n'ouvre aucun paiement.
+
+Fichiers : `vestiaire.js`, `tests/incarne.py`. `PROTO` inchangé. Essais : `demarrage`, `bureau`, `vestiaire`, image au faux casque. Pas essayé sur un vrai Quest.
+
 ## 10.53 : les corps se déforment au choc, écran DÉPÔT, treuil du piège à rondins (29 décembre 2026)
 
 Trois demandes de Fatih.
