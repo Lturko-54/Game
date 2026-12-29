@@ -2,6 +2,21 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.35 : histoire corrigée, voix refaites, couloir de sortie (29 décembre 2026)
+
+Demandes de Fatih sur l'histoire.
+- Incohérences des chapitres corrigées, avec un peu d'humour ; six nouvelles répliques au chapitre 1.
+- Voix de Léa et journaux de Morvan réenregistrés, moins déformés ; les répliques mal comprises sont refaites (lea8 d2 et lea12 z5 restent peu nettes à la transcription).
+- Léa explique le gaz : le sérum de Morvan est dans le désinfectant.
+- Pendant le chapitre 1, les panneaux de la planque sont rangés et les écrans éteints.
+- Après la dernière porte du laboratoire : un couloir sombre jusqu'à une lumière verte, puis la jungle.
+
+## 10.34 : nouvelles images des monstres sur les affiches (29 décembre 2026)
+
+Demande de Fatih : les images des monstres des affiches étaient moches. Les quatre portraits (dossier des monstres, mur de vote, choix du monstre) sont refaits à partir des modèles du jeu : pose menaçante, gueule ouverte, lumière d'affiche, contours nets. Les portraits des skins ne changent pas.
+
+Fichiers : `mod/portraits.webp`, `vestiaire.js`. `PROTO` inchangé. Essais : `demarrage`, `vestiaire`, image du dossier au simulateur. Pas vu sur un vrai Quest.
+
 ## 10.33 : disjoncteurs, gaz argenté, armes gardées à la canopée (29 décembre 2026)
 
 Retours de Fatih sur le laboratoire et la canopée.
