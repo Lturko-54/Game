@@ -96,3 +96,28 @@ def casquecanopee(L):
         if j.js("() => RE.e === 4"): break
         j.js("() => pasx(4)")
     verifie(j.js("() => RE.e === 4 && !JEU.P.tenu"), f"état : {j.js('() => [RE.e, !!JEU.P.tenu]')}"); verifie(not j.erreurs, f'erreurs : {j.erreurs[:3]}'); return f'armes en main, attrapé puis lâché, il fuit après {n} coups'
+
+
+def treuil(L):
+    """à deux : les rondins lâchés ne remontent plus seuls, on les retend à la manivelle, et un ami qui arrive voit le même piège"""
+    L.neuf(); g = L.groupe(2); a, b = g; a.js("() => { JEU.phase('j1', { dir: 1 }); }"); jusque(g, "() => JEU.G.ph === 'j1' && JEU.P.zone === 'jungle'", 200, 'la canopée'); [q.js("() => { JEU.P.protege = 1e9; }") for q in g]; avancer(g, 8)
+    b.js("() => { JEU.hote({ k: 'cor', i: 0 }); JEU.hote({ k: 'cor', i: 1 }); }"); avancer(g, 60); t = [q.js("() => JEU.piege.tendu") for q in g]; verifie(t == [0, 0], f'lâchés chez les deux : {t}')
+    avancer(g, 90); t0 = a.js("() => JEU.piege.t0"); b.js("() => { JEU.hote({ k: 'cor', i: 0 }); JEU.hote({ k: 'cor', i: 1 }); }"); avancer(g, 6); verifie(a.js("() => JEU.piege.tendu") == 0 and a.js("() => JEU.piege.t0") == t0, 'relâché sans être retendu')
+    for _ in range(4): b.js("() => { JEU.hote({ k: 'tre', d: .125 }); }"); avancer(g, 3)
+    c = L.arrivant(); c.js("() => document.getElementById('ec').click()"); c.arreter(); g.append(c); jusque(g, "() => JEU.G.ph === 'j1' && JEU.P.zone === 'jungle'", 300, 'le troisième'); avancer(g, 6); t = [q.js("() => JEU.piege.tendu") for q in g]; verifie(t == [.5] * 3, f'à moitié tendu chez les trois : {t}')
+    for q in (a, b, c, b): q.js("() => { JEU.hote({ k: 'tre', d: .125 }); }"); avancer(g, 4)
+    t = [q.js("() => JEU.piege.tendu") for q in g]; verifie(t == [1] * 3, f'tendu chez les trois : {t}'); a.js("() => { JEU.hote({ k: 'cor', i: 0 }); }"); b.js("() => { JEU.hote({ k: 'cor', i: 1 }); }"); avancer(g, 6); t = [q.js("() => JEU.piege.tendu") for q in g]; verifie(t == [0] * 3, f'il ressert : {t}')
+    for i, q in enumerate(g): verifie(not q.erreurs, f'erreur chez le joueur {i + 1} : {q.erreurs[:2]}')
+    return 'lâché, pas de second lâcher sans treuil, retendu à trois, relâché'
+
+
+def casquetreuil(L):
+    """au casque simulé : la main serre la poignée et tourne ; en arrière le cliquet retient ; en lâchant rien ne redescend"""
+    L.neuf(); j = L.joueur(); j.casque(); j.js("() => { JEU.phase('j1', { dir: 1 }); }")
+    for _ in range(200):
+        j.js("() => pasx(2)"); j.page.wait_for_timeout(60)
+        if j.js("() => JEU.G.ph === 'j1' && JEU.P.zone === 'jungle'"): break
+    r = j.js("""async () => { const TR = await import('./treuil.js'), J = JEU, V = J.V, C = TR.lieuTreuil(), r = []; J.P.protege = 1e9; pasx(20); J.piege.tendu = 0; J.piege.t0 = -50; X.yaw = 0; J.teleporter(-4.58, C.z + .85, 0); J.P.vel.set(0, 0, 0); pasx(10);
+      const main = a => { mainA(1, V(C.x + Math.sin(a) * .27, C.y + Math.cos(a) * .27, C.z + .31)); pasx(1); }; for (let i = 0; i < 8; i++) main(0); X.g[1] = 1; main(0); main(0); r.push(!!J.H[1].treuil);
+      let a = 0; const tours = (n, s) => { for (let i = 0; i < 40 * n; i++) { a += s * Math.PI * 2 / 40; main(a); } r.push(+J.piege.tendu.toFixed(2)); }; tours(1, 1); tours(.5, -1); X.g[1] = 0; pasx(60); r.push(+J.piege.tendu.toFixed(2)); return r; }""")
+    verifie(r[0], f'la main ne prend pas la poignée : {r}'); verifie(.2 <= r[1] <= .28, f'un tour de manivelle : {r}'); verifie(r[2] >= r[1] and r[3] >= r[2], f'le cliquet ne retient pas : {r}'); verifie(not j.erreurs, j.erreurs[:2]); return f'un tour = {r[1]:.2f}, en arrière {r[2]:.2f}, lâchée {r[3]:.2f}'

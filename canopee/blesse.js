@@ -11,6 +11,7 @@ import { NPL } from './peau.js';
 import { creerCorps, CORPS, MORTS, moignon, blessure, jointDe, osCorps, PLAIE, EXTRA, visiere, refaire } from './zombis.js';
 import { gicler, goutter, jet, morceaux, organe, poserTache } from './sang.js';
 import { appui } from './monde.js';
+import { deformer, ecrasement } from './ecrase.js';
 import { P, S, temps, fumee } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Qn = () => new T.Quaternion(), al = (a, b) => a + (b - a) * Math.random(), clamp = T.MathUtils.clamp, rd = x => Math.round(x * 1000) / 1000;
 /** les os d'un monstre, dans l'ordre des dix-huit os des zombies */
@@ -150,10 +151,16 @@ function ranger(q, M, s) {
   g.s = s; const vu = new Set(NOMS.map(n => nomVrai(c.va, n))); for (let i = 0; i < 18; i++) { const n = nomVrai(c.va, NOMS[i]); g.P[n].setFromMatrixPosition(M[i]); g.Q[n].setFromRotationMatrix(m1.extractRotation(M[i])).multiply(F.Ri[i]); }
   /* ses deux autres bras : là où leur propre physique les a mis */ if (c.x2) { const F2 = fiche('bras2'); for (const i of AR2) { const n = nomVrai('bras2', NOMS[i]); vu.add(n); g.P[n].setFromMatrixPosition(c.x2.M[i]); g.Q[n].setFromRotationMatrix(m1.extractRotation(c.x2.M[i])).multiply(F2.Ri[i]); } } const D = c.va === 'bras2' ? donneesBete('traqueuse') : F.D; for (let i = 0; i < D.os.length; i++) { const n = D.os[i]; if (vu.has(n)) continue; const p = D.os[D.par[i]]; if (/^h\d/.test(n) && c.r !== 5) { meche(g, D, n, p); continue; } g.bout(n, p); g.Q[n].copy(g.Q[p]); } g.ecrire(); g.m.visible = true;
 }
+/** la peau d'un grand monstre s'écrase avec l'os ; mâchoire, yeux et cheveux suivent la tête */
+const mE = new T.Matrix4();
+function ecraserPeau(g, F, c) {
+  if (!c.def || !F.num) return; const N = F.num; const W = {};
+  for (let i = 0; i < g.os.length; i++) { const os = N[i]; if (!(os >= 0)) continue; const w = os in W ? W[os] : W[os] = ecrasement(c, os, temps, new T.Matrix4()); if (w) g.os[i].matrixWorld.premultiply(w); }
+}
 /** les cheveux d'un corps couché tombent vers le sol au lieu de rester droits */
 function meche(g, D, n, p) { g.bout(n, p); const i = D.NO[n], e = D.os.findIndex((_, k) => D.par[k] === i), t = v1.copy(e >= 0 ? D.J[e] : D.J[i]).sub(e >= 0 ? D.J[i] : D.J[D.par[i]]).normalize(), w = v2.copy(t).applyQuaternion(g.Q[p]), A = g.P[n], h = A.y - appui(A.x, A.y + .1, A.z), b = v3.set(w.x * .5, h > .12 ? -1 : -.02, w.z * .5).normalize(); g.Q[n].setFromUnitVectors(w, b).multiply(g.Q[p]); }
 export function dessinerCorps(c, dt) {
-  if (c.lie) return; /* encore attaché : c'est le corps qui le dessine */ const q = PRIS.get(c) || louer(c), g = q.g, F = fiche(c.va); q.t = image; completer(c); if (c.x2) suivreBras(c); ranger(q, c.M, c.s); habiller(g.C, c); chairs(F, c, c.M); if (c.x2?.cou) chairs(fiche('bras2'), c.x2, c.x2.M); const e = c.M[c.r >= 0 ? c.r : 0].elements, x = e[12], y = e[13], z = e[14];
+  if (c.lie) return; /* encore attaché : c'est le corps qui le dessine */ const q = PRIS.get(c) || louer(c), g = q.g, F = fiche(c.va); q.t = image; completer(c); if (c.x2) suivreBras(c); ranger(q, c.M, c.s); ecraserPeau(g, F, c); habiller(g.C, c); chairs(F, c, deformer(c, temps)); if (c.x2?.cou) chairs(fiche('bras2'), c.x2, c.x2.M); const e = c.M[c.r >= 0 ? c.r : 0].elements, x = e[12], y = e[13], z = e[14];
   if (g.ecl) { g.U.uYe.value = g.lum.value = Math.max(0, .5 - c.t * .25); g.eclairer(v1.set(x, y + .35, z).clone(), P.zone, dt, null); } else { const n = NIVEAUX[P.zone]; g.eclairer(n ? cl.copy(n.lumiere(x, z)).multiplyScalar(.2) : cl.setScalar(0)); } if (c.t < 5 && Math.random() < dt * 4) goutter(v2.set(x, y, z).clone(), 2, null, .5);
 }
 /** où sont ses deux autres bras : ce que dit leur pantin tant qu'ils tiennent, le moignon sinon */

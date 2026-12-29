@@ -2,21 +2,21 @@
 import * as T from './lib/three.module.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), C = c => new T.Color(c), M4 = () => new T.Matrix4(), PI = Math.PI;
 /* poil, poil2 : pelage et zones claires ; ras : sous cette hauteur, pas de poil (il passerait à travers la tenue) ; motif : 1 poitrail et épaules, 2 mousse, 3 combinaison, 4 squelette qui luit, 5 bras droit mécanique ; peau : visage et mains ; long : longueur du pelage */
-/* hab : personnage peint, avec ses vêtements et ses images (mod/h_…) ; les couleurs servent en attendant qu'il soit chargé. haut : ce qu'il porte sur la tête relève couronne et accessoires. ep : l'épreuve qui le donne dans la version Store ; prix : en euros ; fin : silhouette plus fine (1 pour les autres) */
+/* hab : personnage peint, avec ses vêtements et ses images (mod/h_…) ; les couleurs servent en attendant qu'il soit chargé. haut : ce qu'il porte sur la tête relève couronne et accessoires. ep : l'épreuve qui le donne dans la version Store ; prix : en euros ; fin : silhouette plus fine (1 pour les autres) ; bras : bras encore moins musclés, le buste ne change pas */
 export const SKINS = [
   { id: 'classique', n: 'Classique', t: 'Le singe du début', poil2: 0xc79a62, motif: 6, peau: 0xe6c596, main: 0x4b443d, long: 1.15 },
   { id: 'onsen', n: 'Onsen', t: 'Macaque des neiges', poil: 0xd9d2c4, poil2: 0xe9e3d6, motif: 1, peau: 0xd68a7e, main: 0x5d5652, long: 1.8, ras: .985 },
   { id: 'givre', n: 'Givre', t: 'Yéti des cimes', poil: 0xe7e8e5, poil2: 0x6eabc9, motif: 7, peau: 0x4f8fb6, long: 2.1, ep: 'increvable' },
   { id: 'requin', hab: 'requin', n: 'Requin des abysses', t: 'Remonté du fond', poil: 0x3c5468, poil2: 0x9fb0bc, motif: 1, peau: 0x4c6274, main: 0x33536f, long: .2, haut: .045, prix: .99, ep: 'anguille' },
   { id: 'dj', hab: 'dj', n: 'DJ Electro', t: 'Le son à fond', poil: 0x1f5468, poil2: 0x6a2cb4, motif: 1, peau: 0xcda680, main: 0x6a4d9c, long: 1.7, haut: .012, prix: .99, ep: 'survivant' },
-  { id: 'chat', hab: 'chat', fin: .88, n: 'Singe de rue', t: 'Street Monkey', poil: 0xece6e6, poil2: 0xe79ab2, motif: 1, peau: 0xd9b09a, main: 0x2a282c, long: 1.7, haut: .014, prix: .99, ep: 'agile' },
+  { id: 'chat', hab: 'chat', fin: .88, bras: .80, n: 'Singe de rue', t: 'Street Monkey', poil: 0xece6e6, poil2: 0xe79ab2, motif: 1, peau: 0xd9b09a, main: 0x2a282c, long: 1.7, haut: .014, prix: .99, ep: 'agile' },
   { id: 'graffiti', hab: 'graffiti', n: 'Graffiti Urban', t: 'Il signe les murs', poil: 0x5f4731, poil2: 0x3d5268, motif: 1, peau: 0xc79d76, main: 0x2b2c30, long: 1.25, haut: .014, prix: 1.99 },
   { id: 'baroudeur', hab: 'baroudeur', n: 'Baroudeur', t: 'Explorateur tactique', poil: 0x7a5232, poil2: 0x6f6a45, motif: 1, peau: 0xcfa27a, main: 0xc08f6a, long: 1.1, haut: .008, prix: 1.99 },
   { id: 'gummy', hab: 'gummy', n: 'Gummy Candy', t: 'Tout en sucre', poil: 0xf084b4, poil2: 0x6fb8f0, motif: 2, peau: 0x58a8e8, main: 0x6fb8f0, long: .2, prix: 1.99 },
   { id: 'basket', hab: 'basket', n: 'Champion', t: 'Le numéro 01', poil: 0x7a4a2a, poil2: 0xc3161c, motif: 1, peau: 0xcfa27a, main: 0x6d4a34, long: 1.05, haut: .014, prix: 1.99 },
   { id: 'kpop', hab: 'kpop', fin: .88, n: 'DJ K-Pop', t: 'Neon Pop', poil: 0xd85aae, poil2: 0x3fb8c0, motif: 2, peau: 0xd3a086, main: 0xcf9f92, long: 1.7, haut: .02, prix: 1.99 },
   { id: 'rebelle', hab: 'rebelle', fin: .88, n: 'Agent rebelle', t: 'Pink Ops', poil: 0x2a262b, poil2: 0xc9708f, motif: 2, peau: 0xcf9d86, main: 0xc98f78, long: 1.2, haut: .008, prix: 1.99 },
-  { id: 'etoile', hab: 'etoile', fin: .88, n: 'DJ Étoile', t: 'Starlight DJ', poil: 0x8d70cf, poil2: 0x48bdb2, motif: 1, peau: 0xcf9f8c, main: 0xcf96bb, long: 1.7, haut: .02, prix: 1.99 },
+  { id: 'etoile', hab: 'etoile', fin: .88, bras: .80, n: 'DJ Étoile', t: 'Starlight DJ', poil: 0x8d70cf, poil2: 0x48bdb2, motif: 1, peau: 0xcf9f8c, main: 0xcf96bb, long: 1.7, haut: .02, prix: 1.99 },
   { id: 'meca', hab: 'meca', n: 'Méca-Cyber', t: 'Tout en néons', poil: 0x1d1a26, poil2: 0x8466bd, motif: 1, peau: 0xcda079, main: 0x8a68c4, long: .75, prix: 2.99 },
   { id: 'lave', hab: 'lave', n: 'Monstre de lave', t: 'Il ne refroidit jamais', poil: 0x2a2624, poil2: 0xc2480e, motif: 2, peau: 0x3a3634, main: 0x322e2b, long: .2, prix: 2.99 },
   { id: 'raider', hab: 'raider', n: 'Raider toxique', t: 'Ne rien respirer', poil: 0xd9b01c, poil2: 0x2a2b2d, motif: 1, peau: 0x2f3032, main: 0x232426, long: .3, haut: .014, prix: 2.99 },
@@ -31,7 +31,7 @@ export const SKINS = [
   { id: 'm_recousu', hab: 'm_recousu', mon: 'recousu', ech: 1.2, n: 'FERROX', t: 'Il électrocute', poil: 0x9a8270, poil2: 0x6b5a48, motif: 1, peau: 0x9a8270, main: 0x9a8270, long: .2 }
 ];
 /** silhouette d'un skin : [largeur du torse, épaisseur du torse, bras, mains] ; tout à 1 sauf pour les plus fins */
-const PLEIN = [1, 1, 1, 1], FINS = {}; export const silhouette = k => { const f = SKINS[k]?.fin; return f ? FINS[f] ||= [f, 1 - (1 - f) * .7, 1 - (1 - f) * 1.15, 1 - (1 - f) * .6] : PLEIN; };
+const PLEIN = [1, 1, 1, 1], FINS = {}; export const silhouette = k => { const s = SKINS[k], f = s?.fin; return f ? FINS[k] ||= [f, 1 - (1 - f) * .7, (1 - (1 - f) * 1.15) * (s.bras || 1), 1 - (1 - f) * .6] : PLEIN; };
 /** combien de skins à porter ; après, ce sont les monstres */
 export const NSK = SKINS.findIndex(s => s.mon), indexSkin = id => Math.max(0, SKINS.findIndex(s => s.id === id)), singeDe = mon => mon ? SKINS.findIndex(s => s.mon === mon) : -1;
 /** numéros d'avant la 10.7 : le skin choisi est retrouvé, ceux qui n'existent plus redeviennent le classique */

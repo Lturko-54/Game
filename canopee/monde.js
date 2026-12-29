@@ -297,6 +297,8 @@ export function construire(scene) {
   // montants du piège à rondins
   [-4.6, 4.6].forEach(x => { const z = -21, y = sol(x, z); corde(V(x, y - .3, z), V(x * .96, y + 5.4, z), .2, '#5f452f', 0, 3); cyl(x, z, .22, y - 1, y + 5.3); }); corde(V(-4.6, sol(-4.6, -21) + 5.3, -21), V(4.6, sol(4.6, -21) + 5.3, -21), .15, '#6b4c33', 0, 3);
 
+  for (const [x, z] of [[-1.6, -26.6], [1.6, -15.4]]) cyl(x, z, .13, sol(x, z) - 1, sol(-4.6, -21) + 4.1); cyl(-4.58, -20.45, .2, sol(-4.6, -21) - 1, sol(-4.6, -21) + 1.3);
+
   /* falaise de la cascade */
   for (let i = 0; i < 18; i++) { const y = -1.2 + (i % 6) * 2.1, z = 3 + (Math.floor(i / 6) - 1) * 3.4; placer('roc' + (1 + i % 4), 42.6 + (i % 6) * .5 + (Math.floor(i / 6) === 1 ? .7 : 0), y, z + entre(-.4, .4), i * 1.9, 2.3 + entre(0, .5), entre(-.4, .4), entre(-.4, .4)); } boite(42.5, 5, 3, 1.6, 7, 4.8);
 
