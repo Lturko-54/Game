@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.41 : les zombies à terre se traînent avec les mains (29 décembre 2026)
+
+Retour de Fatih. Un zombie à terre n'avance plus que quand une main posée tire son corps ; les épaules vont vers cette main et le bassin suit avec du retard, au lieu de pivoter sur place. Il tourne plus lentement. Sans bras, il n'avance plus et ne tourne plus.
+
+Testé au simulateur : demarrage, canopee, arme, decoupe, et un essai de deux zombies à terre. Pas essayé sur Quest.
+
 ## 10.40 : la sandbox chargée dès le démarrage (29 décembre 2026)
 
 Demande de Fatih : saccades dans le couloir de la sandbox. La sandbox et les cartes du mur se construisaient pendant qu'on marchait ; elles se chargent maintenant derrière l'écran de chargement, avec les reflets de la planque et de la sandbox. Le chargement du début est plus long (environ 3 s avant, 13 s après sur la machine d'essai sans carte graphique).
