@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.19 : Contagion sans chronomètre, comme Gorilla Tag (29 décembre 2026)
+
+Demande de Fatih : se rapprocher le plus possible de Gorilla Tag. Lecture retenue : les manches de Contagion. Plus de chronomètre, de paliers ni de boutons : la manche finit quand tout le monde est infecté, puis la suivante part après 5 secondes. Le sonar, le bonus du dernier survivant et La Chasse ne changent pas. Le succès « Survivant » va au dernier infecté.
+
+Fichiers : `chasse.js`, `succes.js`. `PROTO` passe à 111. Essais : `demarrage`, `incarne`, et une manche de Contagion à trois joueurs au simulateur. Pas essayé sur un vrai Quest.
+
 ## 10.18 : le mail de contact sur le mur d'information (29 décembre 2026)
 
 Demande de Fatih : afficher red4lifegames@gmail.com (RED4LIFE Games), onglets Nouveautés et Règles.
