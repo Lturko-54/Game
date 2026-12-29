@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.46 : la table d'opération refaite (29 décembre 2026)
+
+Demande de Fatih. Table plus large (1,16 m au lieu de 0,80), plus longue (2,70 m au lieu de 2,26) et plus basse de 14 cm. Le corps est posé bras et jambes sur la table et y reste. Un bras tiré par-dessus le bord retombe, le reste ne bouge pas ; bras tendu, si on tire encore, le corps glisse ; pris par le tronc, il se déplace. Le bouton SANGLES devient FIXER LE CORPS : fixé là où il est couché, on peut tirer, arracher et couper. Un morceau coupé n'est plus retenu par la sangle de l'épaule ou de la hanche.
+
+Fichiers : `bloc.js`, `blocvue.js`, `mouv.js`, `niveau.js`, `monde.js`, `chair.js`, `zombis.js`, `passage.js`, `tests/bloc.py`. Essais au simulateur : `demarrage`, `decoupe`, `physique`, `bloc`, `casquebloc`, `canopee`, et les quatre monstres en image. Un ami qui arrive en cours voit le corps à sa place de départ s'il a été déplacé sans être fixé. Pas essayé sur Quest.
+
 ## 10.45 : la sandbox et la salle de vote ne font qu'une carte (29 décembre 2026)
 
 Demande de Fatih : saccades toujours là et sandbox pas chargée au milieu du couloir. Cause mesurée au simulateur : la sandbox n'était dessinée, donc envoyée à la carte graphique, qu'en approchant de la porte. Elle part maintenant tout entière au chargement et reste dessinée avec la salle de vote. Coût : depuis la salle de vote, environ deux fois plus de triangles à dessiner (jusqu'à 273 000). Essais : `demarrage`, `cartes`, `bac`, `bloc`, `portes`, `foule`, `salon`, `retard`, `canopee`. Fluidité non mesurée sur Quest.
