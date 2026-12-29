@@ -65,6 +65,10 @@ N1=normalize(N0+Ta*f*1.6*pr);Ve=normalize(cameraPosition-P);Ts=normalize(Tl+N1*(
 vec3 al=mix(vec3(.0060,.0056,.0072),vec3(.036,.027,.024),r1*r1)*uTeinte;al=mix(al,vec3(.055,.0055,.0045),step(.88,h1(sd*3.1+floor(x*.22)))*smoothstep(.30,.85,v)*.85);D=uAmb*(.42+.40*N1.y+.10*N1.y*N1.y)*oD;S=uAmb*.030*oD*(1.-abs(dot(Tl,Ve)));
 for(int i=0;i<${NL};i++)brin(uL[i],uC[i]);
 for(int i=0;i<2;i++){if(uTp[i].w<=0.)continue;vec3 d=uTp[i].xyz-P;float k=dot(d,d),q=sqrt(k);d/=q;float c=dot(-d,uTd[i].xyz),s=smoothstep(uTd[i].w,1.,c);brin(d,vec3(1.,.93,.80)*uTp[i].w*(s*s*(.55+.45*smoothstep(.955,.985,c))+.02)*.82/(1.+k*.18));}
+
+#ifdef DOUX
+S*=.20;
+#endif
 gl_FragColor=vec4((al*D+S)*uK,a);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
