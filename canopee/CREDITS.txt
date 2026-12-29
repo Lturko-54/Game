@@ -6,6 +6,7 @@ Os, muscles, cerveau et organes : BodyParts3D, © The Database Center for Life S
 Mouvements : 100STYLE Dataset, Ian Mason et al. (CC BY 4.0, https://www.ianxmason.com/100style/), adaptés au squelette du jeu ; CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), créée avec le financement NSF EIA-0196217, adaptés au squelette du jeu.
 Voix synthétiques Piper : SIWIS (CC BY 4.0) et UPMC Pierre (CC BY-SA 4.0), modifiées par effets.
 Scénario, code, DARKMONKEY le gorille aveugle, planque, Backroom, collège, boutons et plaques, fusil à pompe, hélicoptère, laboratoire, arène et temple : créés pour ce jeu.
+Sons de tir (pistolet, fusil à pompe, carabine) : fabriqués pour ce jeu (outils/sons_tir.py).
 Écritures au mur : polices Rock Salt, Permanent Marker et Special Elite (Apache 2.0), Reenie Beanie, Covered By Your Grace et Oswald (SIL OFL), Google Fonts.
 Sons : enregistrements publiés en CC0 sur freesound.org, coupés et mis à niveau :
 220401 Fluorescent light buzz, high pitched, VideoNTG (freesound 717561)
