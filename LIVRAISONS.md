@@ -2,6 +2,14 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.59 : évanouissement, cage dégagée, écran au poignet (29 décembre 2026)
+
+Demandes de Fatih.
+- Au gaz : les paupières tombent, le singe gémit et s'écroule. La vue bascule au clavier ; au casque la tête n'est pas bougée (mal au cœur), seul le noir se ferme.
+- Le zombie qui attendait devant les cages est retiré.
+- Poignet gauche : un bouton allume un écran avec MENU et BOUTIQUE (touche V au clavier). La boutique se tient au poignet et se rouvre pendant les chapitres à pied.
+- Essayé au simulateur, pas sur Quest ; son non écouté.
+
 ## 10.58 : capture au gaz, porte du fond, images des chapitres (29 décembre 2026)
 
 Demandes de Fatih sur le début de l'histoire.
