@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.39 : DARKMONKEY a ses yeux blancs d'aveugle (29 décembre 2026)
+
+Fiche HM-400. Deux yeux blancs opaques dans les orbites, visibles un peu dans le noir. Portrait d'affiche refait. Pas de boucles d'oreilles sur le monstre joué. Capacité inchangée.
+
+Fichiers : `tetes.js`, `mod/portraits.webp`. `PROTO` inchangé. Essais : rendus avant et après au simulateur, `vestiaire`, `incarne`. Pas vu sur un vrai Quest.
+
 ## 10.38 : la boutique de fin de chapitre (29 décembre 2026)
 
 Demandes de Fatih.
