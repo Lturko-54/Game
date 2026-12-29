@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.25 : les objets importants de l'histoire flottent (29 décembre 2026)
+
+Demande de Fatih : plus de socle sous la machette. Elle flotte, pointe en haut, tourne sur elle-même avec une légère oscillation dans un halo doux. Même effet pour les objets d'histoire à prendre : extincteur, coupe-boulons et trousse (chapitre 4), clé et pierre jaune (chapitre 5), pierre bleue (chapitre 7), pièces de radio (oscillation). Les fusibles flottaient déjà. Les caisses d'armes ne changent pas.
+
+Fichiers : `flotte.js` (nouveau), `jeu.js`, `chasse.js`, `chap8.js`, `chap10.js`. Essais : `demarrage`, `canopee`, `casquecanopee`, `chap8`, `chap10`, `chap12`, `corrections`. Pas essayé sur un vrai Quest.
+
 ## 10.24 : le tableau du joueur (29 décembre 2026)
 
 Demande de Fatih : un élément utile sur le mur vide près de la sandbox. Défi du jour et série, chapitre en cours, succès le plus proche, meilleure vague de Survie par carte, prochain accessoire. Lecture seule, avec les données déjà gardées sur l'appareil.
