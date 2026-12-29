@@ -47,11 +47,18 @@ const motT = o => NOMS[o.b] || o.b === 'morvan' ? `faire venir ${NOMS[o.b] || 'M
 const vide = () => ({ jeu: Z0, niveau: Z0, monstre: null, ago: {}, e: 'jeu', t: 0, m: [], vies: Object.fromEntries(Array.from({ length: 32 }, (_, i) => [i, 99])), sc: {}, ban: [], obj: [], pris: 0, besoin: 0, ouvert: 0, dehors: [], r: 1 });
 /** on arrive à la planque : la salle d'à côté se prépare pendant qu'on est au mur de vote ; le rideau du couloir se lève quand elle est prête */
 /** au démarrage, derrière l'écran de chargement : la sandbox est construite et envoyée à la carte graphique, pour ne plus rien charger pendant qu'on marche dans le couloir */
-export async function preparerBac() { await chargerNiveau(Z0, S); await chargerNav(Z0); await chargerLieu(Z0); await preparerObjets(); await batir(); await prechauffer(Z0, Rendu, cam, S); }
+export async function preparerBac() { await chargerNiveau(Z0, S); await chargerNav(Z0); await chargerLieu(Z0); await preparerObjets(); await batir(); await prechauffer(Z0, Rendu, cam, S); envoyer(); }
+/** dessine une fois toute la planque dans une image minuscule : formes, textures et programmes partent sur la carte graphique d'un coup, pas au premier regard dans le couloir */
+function envoyer() {
+  const vus = [], cible = new T.WebGLRenderTarget(16, 16), x = Rendu.xr.enabled, av = Rendu.getRenderTarget();
+  for (const g of [NIVEAUX.planque?.groupe, NIVEAUX.bac?.groupe, NIVEAUX.bloc?.groupe, gB]) g?.traverse(o => { vus.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+  try { Rendu.xr.enabled = false; Rendu.setRenderTarget(cible); Rendu.render(S, cam); } catch (e) { console.error(e); }
+  Rendu.setRenderTarget(av); Rendu.xr.enabled = x; for (const [o, v, f] of vus) { o.visible = v; o.frustumCulled = f; } cible.dispose();
+}
 export async function ouvrirBac() {
   const c = ++tour, la = () => c === tour && G.ph === 'planque'; quitter(); G.ch = null; Object.assign(BA, { pret: 0, rate: 0, calme: 0, ami: 1, lune: 0, imm: 0, vect: 0, vite: 0, pg: {}, mo: null, dg: { t: 0, d: 0, m: 0, p: {} } }); att = null; G.grav = 0;
   try { await chargerNiveau(Z0, S); await chargerNav(Z0); await chargerLieu(Z0); await preparerObjets(); await batir(); } catch (e) { console.error(e); if (la()) { BA.rate = 1; message('La sandbox n\'a pas pu être chargée. Recharge la page pour réessayer.', 6); } return; }
-  if (!la()) return; await prechauffer(Z0, Rendu, cam, S, 1); if (!la()) return; try { await Promise.race([Rendu.compileAsync(gB, cam, S), new Promise(f => setTimeout(f, 3500))]); } catch (e) { } if (!la()) return; pts = NIVEAUX[Z0].pts; G.lieu = Z0; G.cuv = {}; G.mod = ''; G.ch = vide(); ouvrirLieuS(Z0); poserMunitions(-7.4 + DX, pts.departs[0][1] + .9, 20); G.ch.obj = pts.objets.map(o => [...o]); G.ch.r++; sync(); BA.pret = 1; /* un invité demande où en est la salle : ce qui s'est passé pendant le chargement */ ouvrirBloc(); if (!N.hote) hote({ k: 'resync' });
+  if (!la()) return; await prechauffer(Z0, Rendu, cam, S, 1); if (!la()) return; try { await Promise.race([Rendu.compileAsync(gB, cam, S), new Promise(f => setTimeout(f, 3500))]); } catch (e) { } if (!la()) return; pts = NIVEAUX[Z0].pts; G.lieu = Z0; G.cuv = {}; G.mod = ''; G.ch = vide(); ouvrirLieuS(Z0); poserMunitions(-7.4 + DX, pts.departs[0][1] + .9, 20); G.ch.obj = pts.objets.map(o => [...o]); G.ch.r++; sync(); try { await ouvrirBloc(); } catch (e) { console.error(e); } if (!la()) return; envoyer(); BA.pret = 1; /* un invité demande où en est la salle : ce qui s'est passé pendant le chargement */ if (!N.hote) hote({ k: 'resync' });
 }
 /** l'état de la salle, reçu en arrivant dans un groupe */
 export function recevoirBac(p) { if (p?.lb) recevoirBloc(p.lb); if (!p || !bacPret()) return; if (p.e) recevoirEtat(p.e); if (p.mo) reprendre(p.mo); }
@@ -277,7 +284,7 @@ function panier() { const [x, y, z] = pts.panier; for (const o of chNoirs.LEU) {
 export function majBac(dt) {
   if (!enBac() || !BA.pret) return; if (N.hote) { majAppel(); majChamps(dt); const z = BA.mo?.z; if (z && !z.fini) { const j = z.va === 'traqueuse' ? 0 : jambes(z); hoteBot(dt, { calme: BA.calme, dt: j ? j > 1 ? .42 : .58 : 1, mordre: sansBras(z) ? rien : 0 /* plus de mains : il te fonce dessus, mais ne peut plus rien te faire */ }); } majCompteurs(dt); }
   for (const z of ZJ.values()) z.all = allureZ(z);
-  const ici = dedans(), vu = voitBac(); if (ici) { if (P.tenu || P.mortCh) BR.v = Math.max(0, BR.v - dt * 1.1); moiJoue(dt); bouger(dt); } else BR.v = Math.max(0, BR.v - dt); objets(dt); pieges(dt); panier(); majBalance(dt); majBoutons(dt); if (vu) { ecrirePupitre(); ecrireBanc(bancs, BA); ecrireCube(dt); ecrireVitesse(dt); } majCoup(dt); if (!ici) return;
+  const ici = dedans(), vu = voitBac(); if (ici) { if (P.tenu || P.mortCh) BR.v = Math.max(0, BR.v - dt * 1.1); moiJoue(dt); bouger(dt); } else BR.v = Math.max(0, BR.v - dt); objets(dt); pieges(dt); panier(); majBalance(dt); majBoutons(dt); if (vu && (ici || P.tete.p.x < -6)) { ecrirePupitre(); ecrireBanc(bancs, BA); ecrireCube(dt); ecrireVitesse(dt); } majCoup(dt); if (!ici) return;
   const M = BA.mo; objectifSet(G.depart > 0 ? `Départ dans ${Math.ceil(G.depart)}` : P.mortCh || P.terre ? 'Tu reviens dans un instant' : M && !M.z.fini ? `${NOMS[M.k]} : ${Math.round(M.pv / M.pvm * 100)} % de vie${dernier() ? ` (−${mille(dernier())})` : ''}` : G.barre ? 'Morvan est là' : texteParcours() || (compteZ() ? `${compteZ()} zombie${compteZ() > 1 ? 's' : ''} dans la sandbox` : 'Sandbox : choisis sur le pupitre'));
 }
 /** la peau du monstre, après son mouvement ; le choc des coups le fait pencher */

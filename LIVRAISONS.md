@@ -2,6 +2,10 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.45 : la sandbox et la salle de vote ne font qu'une carte (29 décembre 2026)
+
+Demande de Fatih : saccades toujours là et sandbox pas chargée au milieu du couloir. Cause mesurée au simulateur : la sandbox n'était dessinée, donc envoyée à la carte graphique, qu'en approchant de la porte. Elle part maintenant tout entière au chargement et reste dessinée avec la salle de vote. Coût : depuis la salle de vote, environ deux fois plus de triangles à dessiner (jusqu'à 273 000). Essais : `demarrage`, `cartes`, `bac`, `bloc`, `portes`, `foule`, `salon`, `retard`, `canopee`. Fluidité non mesurée sur Quest.
+
 ## 10.44 : les quatre monstres jouables refaits d'après les planches (29 décembre 2026)
 
 Demande de Fatih : coller aux planches HM-400 de GPT. DARKMONKEY : vraies mèches de poils au lieu des points, crâne arrondi, yeux voilés, cicatrices, pas de boucles d'oreilles. MORDÉLIA : robe de toile en lambeaux, peau veinée, mains rougies, cheveux noirs mats, bras secondaires lents et souples. SKINLESS : fibres des muscles, os ternis, tête avancée. FERROX : éclats du col retirés, cou cousu et col de toile, tête avancée, peau tachée, cuir, cœur violet lumineux. Portraits des affiches refaits. Pouvoirs, commandes et monstres des autres modes inchangés.
