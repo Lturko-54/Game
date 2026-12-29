@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.56 : un skin ne se charge plus qu'après « Valider » (29 décembre 2026)
+
+Retour de Fatih sur PC : les skins se chargeaient au survol et ralentissaient le jeu. Viser une carte ne fait plus que l'agrandir ; cliquer la sélectionne (cadre turquoise, portrait et prix à droite) ; « Valider » charge le singe en 3D, puis Essayer et Acheter apparaissent.
+
+Fichiers : `vestiaire.js`, `tests/incarne.py`. `PROTO` inchangé. Essais : `demarrage`, `vestiaire`, `bureau`. Fluidité non mesurée.
+
 ## 10.55 — Les quatre monstres d'après les planches de Fatih
 
 - Matières tirées des quatre planches (`mod/planches.webp`, 7 tuiles) et posées sur les corps et sur les têtes d'origine : toile, peau veinée, muscle, os, peau cousue, cuir, peau de gorille.

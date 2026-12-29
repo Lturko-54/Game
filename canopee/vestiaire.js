@@ -15,7 +15,7 @@ const NC_ = 7, NR = 3, LP = 4.60, HP = 2.20, YP = 1.48, PASX = LP / NC_, PASY = 
 const LM = 2.40, HM = 1.48, YM = 1.96, BX = (875 - 587) / E, BL = 470 / E, Bl = 130 / E, MON = ['gorille', 'ecorche', 'traqueuse', 'recousu'];
 /** la place de chaque skin : six sur la première rangée (la septième attend le prochain), puis sept et sept */
 const place = i => i < 6 ? i : i + 1, skinDe = p => p < 6 ? p : p === 6 ? -1 : p - 1;
-let im = null, pan = null, pam = null, dbl = null, vuM = 0, surT = null, vit = null, vitM = null, vitI = -1, chgT = -9, voir = null; const CA = {};
+let im = null, pan = null, pam = null, dbl = null, vuM = 0, surT = null, vit = null, vitM = null, vitI = -1, chgT = -9, voir = null, sel = null; const CA = {};
 const mot = (c, t, x, y, px, col, max, al = 'center', po = OS, gr = 700) => { c.textAlign = al; c.fillStyle = col; c.font = `${gr} ${px}px ${po}`; c.fillText(t, x, y, max); };
 const planche = async () => { const f = 'mod/portraits.webp', r = await fetch(new URL(f, import.meta.url).href + h(f)); if (!r.ok) throw new Error(f); return createImageBitmap(await r.blob()); };
 const teinte = s => { const k = { h: 0, s: 0, l: 0 }, a = new T.Color(s.poil2 ?? 0x7a4a2a).getHSL(k), b = new T.Color(s.poil ?? 0x7a4a2a), q = {}; b.getHSL(q); const u = a.s > q.s * .8 ? a : q; return [`hsl(${u.h * 360 | 0} ${Math.min(62, 16 + u.s * 60) | 0}% 46%)`, `hsl(${u.h * 360 | 0} ${Math.min(50, 12 + u.s * 46) | 0}% 13%)`]; };
@@ -48,14 +48,14 @@ function carteSkin(c, p, X, Y) {
   c.restore(); c.lineWidth = 7; c.strokeStyle = s ? '#c8942e' : '#6d5a38'; c.beginPath(); c.roundRect(x + 2, y + 2, w - 4, l - 4, 11); c.stroke();
 }
 /** la fiche à droite, derrière le double : le dernier skin visé */
-function vitrine(c, w, h, i, sur) {
+function vitrine(c, w, h, i, sur, attente) {
   const s = SKINS[i] || SKINS[0], q = rarete(s), porte = i === (OPT.skin || 0), bouton = (y, t, fond, trait, encre, vise) => { c.fillStyle = fond; c.beginPath(); c.roundRect(640, y, 470, 130, 20); c.fill(); c.lineWidth = vise ? 12 : 6; c.strokeStyle = vise ? '#ffffff' : trait; c.stroke(); mot(c, t, 875, y + 86, 60, encre, 430); };
   c.clearRect(0, 0, w, h); metal(c, w, h);
   c.fillStyle = '#17130f'; c.beginPath(); c.roundRect(48, 80, w - 96, 130, 18); c.fill(); c.lineWidth = 4; c.strokeStyle = '#8b6b3d'; c.stroke(); mot(c, s.n.toUpperCase(), 80, 172, 76, '#fff3da', w - 500, 'left');
   c.fillStyle = q.or ? '#ffc21f' : q.c; c.beginPath(); c.roundRect(w - 390, 98, 320, 96, 18); c.fill(); mot(c, prixDe(s), w - 230, 168, 66, '#1a1204', 290);
   halo(c, 310, 450, 290); portrait(c, i, 70, 225, 480, 528);
-  bouton(300, porte ? '✓ PORTÉ' : 'ESSAYER', '#0c2622', '#39e6c8', '#eafffb', sur?.k === 'essayer');
-  if (s.prix) bouton(470, 'ACHETER', '#e9a813', '#ffdf7a', '#211600', sur?.k === 'acheter'); else mot(c, s.ep ? 'Survie : vague 10' : 'Offert à tous', 875, 550, 42, '#e8dcc2', 450, 'center', SY, 600);
+  bouton(300, attente ? 'VALIDER' : porte ? '✓ PORTÉ' : 'ESSAYER', '#0c2622', '#39e6c8', '#eafffb', sur?.k === 'essayer');
+  if (attente) mot(c, 'pour le voir en 3D', 875, 505, 40, '#e8dcc2', 450, 'center', SY, 600); else if (s.prix) bouton(470, 'ACHETER', '#e9a813', '#ffdf7a', '#211600', sur?.k === 'acheter'); else mot(c, s.ep ? 'Survie : vague 10' : 'Offert à tous', 875, 550, 42, '#e8dcc2', 450, 'center', SY, 600);
   mot(c, q.n, 875, 665, 36, q.c, 450, 'center', OS, 600);
 }
 /** la carte visée se soulève un peu, dans un halo turquoise */
@@ -75,7 +75,7 @@ export const montrerChoixMonstre = v => { if (!choixM) return; choixM.visible = 
 const toile = (L, l) => { const c = document.createElement('canvas'); c.width = Math.round(L * E); c.height = Math.round(l * E); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return { x: c.getContext('2d'), t, w: c.width, h: c.height }; };
 const plan = (q, L, l, x, y, z, mur, ordre) => { const m = new T.Mesh(new T.PlaneGeometry(L, l), new T.MeshBasicMaterial({ map: q.t, transparent: true, toneMapped: false, fog: false })); m.position.set(x, y, z); m.renderOrder = ordre; mur.add(m); return m; };
 /** les cadres qui se posent sur une carte : celle qu'on porte, celle qu'on vise. Rien n'est redessiné quand on se promène dessus */
-function cadre(L, l, porte, mur, texte) { const b = .035, q = toile(L + 2 * b, l + 2 * b), c = q.x; c.lineWidth = porte ? 15 : 7; c.strokeStyle = porte ? '#ffb43a' : '#fff3da'; c.beginPath(); c.roundRect(9, 9, q.w - 18, q.h - 18, 18); c.stroke(); if (porte && texte) { c.fillStyle = '#ffb43a'; c.beginPath(); c.roundRect(9, 9, 118, 44, [18, 0, 18, 0]); c.fill(); mot(c, texte, 66, 42, 28, '#2a1403', 104); } const m = plan(q, L + 2 * b, l + 2 * b, 0, 0, .014, mur, porte ? 4 : 5); m.visible = false; return m; }
+function cadre(L, l, porte, mur, texte, teinte) { const b = .035, q = toile(L + 2 * b, l + 2 * b), c = q.x; c.lineWidth = porte || teinte ? 15 : 7; c.strokeStyle = teinte || (porte ? '#ffb43a' : '#fff3da'); c.beginPath(); c.roundRect(9, 9, q.w - 18, q.h - 18, 18); c.stroke(); if (porte && texte) { c.fillStyle = '#ffb43a'; c.beginPath(); c.roundRect(9, 9, 118, 44, [18, 0, 18, 0]); c.fill(); mot(c, texte, 66, 42, 28, '#2a1403', 104); } const m = plan(q, L + 2 * b, l + 2 * b, 0, 0, .014, mur, porte ? 4 : 5); m.visible = false; return m; }
 /** le vrai portrait d'un skin, pour l'écran du groupe ; une silhouette tant qu'il n'est pas chargé */
 export function portraitSkin(c, i, x, y, w, l) { if (im) { halo(c, x + w / 2, y + l * .45, w * .6); portrait(c, SKINS[i] ? i : 0, x, y, w, l); } else { c.fillStyle = '#5a5148'; c.beginPath(); c.arc(x + w / 2, y + l * .36, w * .19, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + w / 2, y + l * .86, w * .36, l * .30, 0, Math.PI, 0); c.fill(); } }
 /** le portrait du monstre joué, pour les cartes de La Chasse */
@@ -89,7 +89,7 @@ export async function batirVestiaire({ ouvrirMur, bouton, zone }) {
   { const f = toile(LP + .5, 2.78), c = f.x; metal(c, f.w, f.h); lanterne(c, 58, f.h * .34); lanterne(c, f.w - 58, f.h * .34); plan(f, LP + .5, 2.78, 0, 1.69, .001, pan, 2); }
   { const q = toile(LP, HP); for (let p = 0; p < NC_ * NR; p++) carteSkin(q.x, p); plan(q, LP, HP, 0, YP, .006, pan, 3); }
   const ti = bouton('titre', 0, 0, 2.77, 4.3, .30, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#17130f'; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, 14); c.fill(); c.lineWidth = 4; c.strokeStyle = '#8b6b3d'; c.stroke(); mot(c, 'TON SINGE', w * .24, 55, 44, '#fff3da', w * .42); c.fillStyle = '#8b6b3d'; c.fillRect(w * .48, 16, 3, h - 32); mot(c, (SKINS[OPT.skin] || SKINS[0]).n, w * .74, 55, 44, '#fff3da', w * .44); }); ti.m.position.z = .008; ti.m.renderOrder = 4;
-  for (let i = 0; i < NSK; i++) { const p = place(i); zone('skin', i, (p % NC_ + .5) * PASX - LP / 2, YP + HP / 2 - ((p / NC_ | 0) + .5) * PASY, CL, CH); } CA.skin = cadre(CL, CH, 1, pan, ''); CA.surS = cadre(CL, CH, 0, pan);
+  for (let i = 0; i < NSK; i++) { const p = place(i); zone('skin', i, (p % NC_ + .5) * PASX - LP / 2, YP + HP / 2 - ((p / NC_ | 0) + .5) * PASY, CL, CH); } CA.skin = cadre(CL, CH, 1, pan, ''); CA.surS = cadre(CL, CH, 0, pan); CA.sel = cadre(CL, CH, 0, pan, '', '#39f0d0');
   pam = ouvrirMur(PX, EZ, Math.PI / 2); vit = toile(LM + .24, HM + .26); vitM = plan(vit, LM + .24, HM + .26, 0, YM, .004, pam, 3); vitI = '';
   zone('essayer', 0, BX, YM + (387 - 365) / E, BL, Bl); zone('acheter', 0, BX, YM + (387 - 535) / E, BL, Bl);
   const ql = toile(CL + .17, CH + .17); lp = { q: ql, m: plan(ql, CL + .17, CH + .17, 0, 0, .02, pan, 8) }; lp.m.visible = false;
@@ -97,19 +97,20 @@ export async function batirVestiaire({ ouvrirMur, bouton, zone }) {
 }
 /** un clic sur le vestiaire ; vrai si c'était pour lui */
 export function presserVestiaire(b) {
-  if (b.k === 'skin') { voir = b.v; vuM = 0; const s = SKINS[b.v]; if (!s.prix && !s.ep) { OPT.skin = b.v; memoriser(); } message(`${s.n} : ${s.t}`, 2.5); return true; }
+  if (b.k === 'skin') { sel = b.v; return true; }
+  if (b.k === 'essayer' && sel !== null && sel !== (voir ?? OPT.skin ?? 0)) { voir = sel; vuM = 0; message(`${SKINS[sel].n} : ${SKINS[sel].t}`, 2.5); return true; }
   if (b.k === 'essayer') { OPT.skin = voir ?? OPT.skin ?? 0; vuM = 0; memoriser(); message(`${SKINS[OPT.skin].n} : porté`, 2.5); return true; }
   if (b.k === 'acheter') { message('La boutique ouvrira plus tard. Aucun paiement pour le moment.', 3.5); return true; }
   if (b.k === 'mon') { OPT.mon = b.v; vuM = temps + 25; memoriser(); message(`${SKINS[singeDe(b.v)].n}. ${POUVOIR[b.v].t}`, 3.5); Son.jouer(CRI(b.v), V(EX, 1, EZ)); return true; } return b.k === 'vitrine';
 }
 /** sur : le bouton visé, ou rien */
 export function majVestiaire(sur) {
-  if (!pan) return; const poser = (m, b) => { m.visible = !!b; if (b) m.position.set(b.x, b.y, m.position.z); }, bt = (k, v) => BZ.find(b => b.k === k && b.v === v); poser(CA.skin, bt('skin', OPT.skin || 0)); poser(CA.mon, bt('mon', OPT.mon)); poser(CA.surS, sur?.k === 'skin' ? sur : null); poser(CA.surM, sur?.k === 'mon' ? sur : null); loupe(sur); if (sur?.k === 'skin') { voir = sur.v; vuM = 0; } const vi = voir ?? OPT.skin ?? 0, cle = [vi, OPT.skin || 0, sur?.k === 'essayer' || sur?.k === 'acheter' ? sur.k : ''].join(); if (cle !== vitI) { vitI = cle; vitrine(vit.x, vit.w, vit.h, vi, sur); vit.t.needsUpdate = true; } const ach = bt('acheter', 0); if (ach) ach.m.visible = !!SKINS[vi].prix;
+  if (!pan) return; const poser = (m, b) => { m.visible = !!b; if (b) m.position.set(b.x, b.y, m.position.z); }, bt = (k, v) => BZ.find(b => b.k === k && b.v === v); poser(CA.skin, bt('skin', OPT.skin || 0)); poser(CA.mon, bt('mon', OPT.mon)); poser(CA.surS, sur?.k === 'skin' ? sur : null); poser(CA.surM, sur?.k === 'mon' ? sur : null); loupe(sur); poser(CA.sel, sel === null ? null : bt('skin', sel)); const charge = voir ?? OPT.skin ?? 0, vi = sel ?? charge, att = vi !== charge, cle = [vi, att, OPT.skin || 0, sur?.k === 'essayer' || sur?.k === 'acheter' ? sur.k : ''].join(); if (cle !== vitI) { vitI = cle; vitrine(vit.x, vit.w, vit.h, vi, sur, att); vit.t.needsUpdate = true; } const ach = bt('acheter', 0); if (ach) ach.m.visible = !att && !!SKINS[vi].prix;
 }
 export const BZ = [];
 /** le double tourne sur l'estrade : ton singe, ou le monstre que tu viens de choisir ; il salue de temps en temps */
 export function dessinerVestiaire(horde, dt) {
-  if (!dbl) return; if (P.zone !== 'planque' || G.ph !== 'planque' || !voitVote()) { vuM = 0; voir = null; return dbl.ranger(); }
+  if (!dbl) return; if (P.zone !== 'planque' || G.ph !== 'planque' || !voitVote()) { vuM = 0; voir = sel = null; return dbl.ranger(); }
   const mo = vuM > temps, k = mo ? singeDe(OPT.mon) : voir ?? OPT.skin ?? 0, e = SKINS[k].ech || 1; if (k !== surT) { surT = k; chgT = temps; dbl.pit = undefined; } dbl.skin = k; dbl.ech = e; dbl.solY = EY; dbl.vip = !mo && OPT.vip; dbl.acc = mo ? '' : OPT.acc;
   const d = temps - chgT, tour = d < .9 ? (1 - d / .9) ** 2 : 0, saut = d < .6 ? Math.sin(d / .6 * Math.PI) * .12 : 0;
   const a = -Math.PI / 2 + .55 * Math.sin(temps * .45) + tour * Math.PI * 2, q = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), a), c = Math.cos(a), s = Math.sin(a);
