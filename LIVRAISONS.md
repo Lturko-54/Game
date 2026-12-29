@@ -2,7 +2,7 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
-## 10.37 : histoire corrigée, voix refaites, couloir de sortie (29 décembre 2026)
+## 10.38 : histoire corrigée, voix refaites, couloir de sortie (29 décembre 2026)
 
 Demandes de Fatih sur l'histoire.
 - Incohérences des chapitres corrigées, avec un peu d'humour ; six nouvelles répliques au chapitre 1.
@@ -11,6 +11,12 @@ Demandes de Fatih sur l'histoire.
 - Pendant le chapitre 1, les panneaux de la planque sont rangés et les écrans éteints.
 - Après la dernière porte du laboratoire : un couloir sombre jusqu'à une lumière verte, puis la jungle.
 - Portails de la planque et anneau ouvert : rester une seconde devant déclenche un son propre à chaque portail, puis on y entre.
+
+## 10.37 : FERROX, tête replacée (29 décembre 2026)
+
+Fiche HM-400. La tête de FERROX est avancée et redressée au-dessus du buste, le cou suit et sa nuque est moins sombre. Même crâne, même taille, capacité inchangée. Son portrait d'affiche est refait. Les autres monstres ne changent pas.
+
+Fichiers : `tetes.js`, `mod/portraits.webp`. `PROTO` inchangé. Essais : rendus avant et après au simulateur, `vestiaire`, `incarne`. Pas vu sur un vrai Quest.
 
 ## 10.36 : vestiaire façon boutique et tableaux habillés (29 décembre 2026)
 
