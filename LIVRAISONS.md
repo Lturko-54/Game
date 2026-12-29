@@ -2,7 +2,7 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
-## 10.35 : histoire corrigée, voix refaites, couloir de sortie (29 décembre 2026)
+## 10.37 : histoire corrigée, voix refaites, couloir de sortie (29 décembre 2026)
 
 Demandes de Fatih sur l'histoire.
 - Incohérences des chapitres corrigées, avec un peu d'humour ; six nouvelles répliques au chapitre 1.
@@ -11,6 +11,21 @@ Demandes de Fatih sur l'histoire.
 - Pendant le chapitre 1, les panneaux de la planque sont rangés et les écrans éteints.
 - Après la dernière porte du laboratoire : un couloir sombre jusqu'à une lumière verte, puis la jungle.
 - Portails de la planque et anneau ouvert : rester une seconde devant déclenche un son propre à chaque portail, puis on y entre.
+
+## 10.36 : vestiaire façon boutique et tableaux habillés (29 décembre 2026)
+
+Demande de Fatih. Le mur « Ton monstre » disparaît : on choisit son monstre sous le mur d'information, onglet « Monstres », avec le dossier. Cartes des skins colorées selon le prix (vert 0,99 €, bleu 1,99 €, or 2,99 €), carte visée agrandie, vitrine avec le prix derrière le singe de démonstration, qui salue, se frappe le torse et montre ses bras. Cadres biseautés sur les panneaux. Aucun paiement, tout reste portable. Affiches des skins : après les images de GPT.
+
+Fichiers : `cadres.js` (nouveau), `vestiaire.js`, `planque.js`, `infos.js`, `tableau.js`, `index.html`. `PROTO` inchangé. Essais : `demarrage`, `vestiaire`, `bureau`, images au faux casque. Pas essayé sur un vrai Quest.
+
+## 10.35 : les trois pièces de la radio (29 décembre 2026)
+
+Retours de Fatih sur la canopée.
+- Les trois pièces sont reconnaissables : pile, antenne, combiné (`pieceradio.js`, nouveau). Une fois rapportées, on les voit montées sur le poste en haut du temple.
+- La première n'est plus dans la cabane : elle est sur la plateforme, à découvert. La troisième n'est plus dans le mur du temple : elle flotte devant le gardien de gauche.
+- La cabane des plateformes est un abri ouvert (cloison au fond, deux poteaux devant).
+
+Testé au simulateur : demarrage, canopee, canopee2, casquecanopee, corrections, captures. Pas essayé sur Quest.
 
 ## 10.34 : nouvelles images des monstres sur les affiches (29 décembre 2026)
 
