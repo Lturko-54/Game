@@ -2,6 +2,15 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.35 : les trois pièces de la radio (29 décembre 2026)
+
+Retours de Fatih sur la canopée.
+- Les trois pièces sont reconnaissables : pile, antenne, combiné (`pieceradio.js`, nouveau). Une fois rapportées, on les voit montées sur le poste en haut du temple.
+- La première n'est plus dans la cabane : elle est sur la plateforme, à découvert. La troisième n'est plus dans le mur du temple : elle flotte devant le gardien de gauche.
+- La cabane des plateformes est un abri ouvert (cloison au fond, deux poteaux devant).
+
+Testé au simulateur : demarrage, canopee, canopee2, casquecanopee, corrections, captures. Pas essayé sur Quest.
+
 ## 10.34 : nouvelles images des monstres sur les affiches (29 décembre 2026)
 
 Demande de Fatih : les images des monstres des affiches étaient moches. Les quatre portraits (dossier des monstres, mur de vote, choix du monstre) sont refaits à partir des modèles du jeu : pose menaçante, gueule ouverte, lumière d'affiche, contours nets. Les portraits des skins ne changent pas.
