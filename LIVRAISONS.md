@@ -2,11 +2,18 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.22 : des singes IA pour essayer seul (29 décembre 2026, provisoire)
+
+Demande de Fatih : des singes IA pour tester avec un seul casque, à retirer plus tard. Menu Options, onglet Joueurs, « Singes IA (essai) » : 0 à 3. Ils se choisissent à la planque, puis on lance La Chasse ou Contagion comme à plusieurs. Ils fuient, se font attraper, et en monstre ils poursuivent, attrapent et achèvent après 2,5 secondes. Ils disparaissent dès qu'un vrai joueur est avec nous.
+
+Fichiers : `bots.js` (nouveau), `jeu.js`, `chasse.js`, `incarne.js`. `PROTO` inchangé. Pour les retirer : voir l'en-tête de `bots.js`. Essais : `demarrage`, `incarne`, et au simulateur avec un seul joueur (Contagion sur deux cartes, une IA tuée en La Chasse). Pas essayé sur un vrai Quest, et la liane et la décharge sur les IA ne sont pas essayées.
+
 ## 10.21 : trois améliorations visuelles (29 décembre 2026)
 
 Demande de Fatih, après l'audit visuel : contre-jour sur le feuillage (`monde.js`), variation de teinte sur les grandes surfaces unies des cartes (`niveau.js`), reflets cuits à partir de chaque carte pour le métal, les armes et le sang (`reflets.js`, nouveau, appelé par `jeu.js`). Les reflets sont pris une fois par carte et par partie, à la première image : un court à-coup est possible à cet instant.
 
 `PROTO` inchangé. Essais : `demarrage`, `cartes`, captures avant et après au simulateur. Pas essayé sur un vrai Quest, fluidité non mesurée.
+
 
 ## 10.20 : la machette au centre, plus de lames dans les murs (29 décembre 2026)
 
@@ -15,6 +22,7 @@ Demande de Fatih (liste des 49 améliorations, chapitre 1). À la planque, le ch
 Autre demande de Fatih : plus aucune arme ne se plante dans un mur (machette, katana, hache, pied-de-biche), trop de défauts selon la surface. Les lames se plantent toujours dans les corps.
 
 Fichiers : `jeu.js`, `ancrage.js`, `index.html`, `version.js`, `tests/`. `PROTO` passe à 112. Essais : `demarrage`, `canopee`, `canopee2`, `casquecanopee`, `corrections`, `physique`, `arme`, `decoupe`. Pas essayé sur un vrai Quest.
+
 
 ## 10.19 : Contagion sans chronomètre, comme Gorilla Tag (29 décembre 2026)
 
