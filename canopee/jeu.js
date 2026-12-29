@@ -3,7 +3,9 @@ import { PIECES_RADIO } from './pieceradio.js';
 import { noterSur, revenirSur, aPied } from './surs.js';
 import { majAmbiance } from './ambiance.js';
 import { impact } from './impact.js';
-import { majReflets } from './reflets.js';
+import { majReflets, avancerReflets } from './reflets.js';
+import { CUITS } from './chasse.js';
+import { chargerNav } from './nav.js';
 import { majVitrine } from './vitrine.js';
 import { tirDecor, lameDecor, majDecor, interDecor, msgDecor } from './ballons.js';
 import { chargerTete, poserTete, debutTetes, finTetes } from './tetes.js';
@@ -52,7 +54,7 @@ import { faireHelico } from './helico.js';
 import { majPassage, changerDeCote, oublierPassage, voitZone } from './passage.js';
 import { batirPustules, majPustules } from './pustule.js';
 import { majBalance, balancePres, accrocher, decrocher as lacherBalance, suspendre, mainPendue, balanceClavier } from './balance.js';
-import { clePoignet, poignetBac, ouvrirBac, recevoirBac, quitterBac, majBac, dessinerBac, interBac, msgBac, etatBac, boumBac, amisBac, essaiBac } from './bac.js';
+import { clePoignet, poignetBac, ouvrirBac, preparerBac, recevoirBac, quitterBac, majBac, dessinerBac, interBac, msgBac, etatBac, boumBac, amisBac, essaiBac } from './bac.js';
 import { majBloc, dessinerBloc, interBloc, msgBloc, saisirBloc, essaiBloc } from './bloc.js';
 import { debut as debutB, fin as finB } from './blesse.js';
 import * as Son from './son.js';
@@ -847,7 +849,9 @@ let proT = 0; function majEcran(dt) { if (R.xr.isPresenting || tactile) { $('pau
 /* ================= démarrage et menu ================= */
 export async function charger(suivre) {
   suivi.cb = suivre; horde = new Horde(); horde.tetes = { charger: chargerTete, poser: (s, k) => poserTete(S, s, k, temps, P.zone, .016) }; horde.tranche = trancheSinge; const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; 
-  await Promise.all([horde.charger(S), chargerZombis(), chargerArmes(), preparer()]); couleurSang(); suivre?.(1); await new Promise(f => setTimeout(f, 30)); monde = construire(S); labo = construireLabo(S); arene = construireArene(S, monde); await new Promise(f => setTimeout(f, 10)); creerArmes(); for (const o of armes) { o.sa = { value: 0 }; const f = m => { if (m.material && !m.material.sale) { m.material.sale = 1; salir(m.material, o.sa, chair.br, AX, SALE[o.a]); } }; o.m.traverse(f); } await batirChambre(); await batirJeu(); batirLabo(); batirFioles(); await Promise.all([chargerNiveau('planque', S), chargerGorille()]); await batirPlanque(); moi = new Singe(0, true); allerZone('salon'); taille(); try { R.compile(S, cam); } catch (e) { } R.setAnimationLoop(boucle);
+  await Promise.all([horde.charger(S), chargerZombis(), chargerArmes(), preparer()]); couleurSang(); suivre?.(1); await new Promise(f => setTimeout(f, 30)); monde = construire(S); labo = construireLabo(S); arene = construireArene(S, monde); await new Promise(f => setTimeout(f, 10)); creerArmes(); for (const o of armes) { o.sa = { value: 0 }; const f = m => { if (m.material && !m.material.sale) { m.material.sale = 1; salir(m.material, o.sa, chair.br, AX, SALE[o.a]); } }; o.m.traverse(f); } await batirChambre(); await batirJeu(); batirLabo(); batirFioles(); await Promise.all([chargerNiveau('planque', S), chargerGorille()]); await batirPlanque(); moi = new Singe(0, true); allerZone('salon'); taille();
+  /* la sandbox et les cartes du mur se chargent tout de suite : rien ne se construit plus pendant qu'on joue */ suivre?.(1); try { await preparerBac(); } catch (e) { console.error(e); } for (const n of CUITS) { try { await chargerNiveau(n, S); await chargerNav(n); } catch (e) { console.error(e); } } for (const n of ['planque', 'bac']) avancerReflets(R, S, NIVEAUX[n]);
+  try { R.compile(S, cam); } catch (e) { } R.setAnimationLoop(boucle);
 }
 export function pret() { viderCorps(); viderMorceaux(); moi = new Singe(N.moi, true); couleurSang(); G.diff = OPT.diff; choix().d = OPT.diff; G.ph = 'attente'; if (N.hote) entrer('planque'); else { allerZone('planque'); G.ph = 'planque'; hote({ k: 'resync' }); ouvrirBac(); } }
 /** réalité mixte : seulement seul, et seulement quand on choisit de jouer chez soi ; le reste tourne en VR pure, plus fluide */

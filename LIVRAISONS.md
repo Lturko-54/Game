@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.36 : la sandbox chargée dès le démarrage (29 décembre 2026)
+
+Demande de Fatih : saccades dans le couloir de la sandbox. La sandbox et les cartes du mur se construisaient pendant qu'on marchait ; elles se chargent maintenant derrière l'écran de chargement, avec les reflets de la planque et de la sandbox. Le chargement du début est plus long (environ 3 s avant, 13 s après sur la machine d'essai sans carte graphique).
+
+Fichiers : `jeu.js`, `bac.js`, `reflets.js`. `PROTO` inchangé. Essais : `demarrage`, `cartes`, `bloc`, `canopee`, `chap9`. Fluidité non mesurée, à juger au casque.
+
 ## 10.35 : les trois pièces de la radio (29 décembre 2026)
 
 Retours de Fatih sur la canopée.

@@ -25,6 +25,11 @@ function cuire(R, S, groupe, ou) {
   return env;
 }
 
+/** la photo prise d'avance, au chargement : plus d'à-coup à la première arrivée sur la carte */
+export function avancerReflets(R, S, niveau) {
+  if (!niveau || faits.has(niveau)) return; const p = niveau.pts?.departs?.[0] || [0, 0, 0], v = niveau.groupe.visible; niveau.groupe.visible = true;
+  try { faits.set(niveau, cuire(R, S, niveau.groupe, new T.Vector3(p[0], p[1] + 1.5, p[2]))); } catch (x) { console.warn('reflets', x); } niveau.groupe.visible = v;
+}
 /** à appeler à chaque image : la carte visible reçoit ses reflets, les autres lieux gardent la pièce générique */
 export function majReflets(R, S, niveau, ou) {
   if (!niveau?.groupe.visible) { if (mis) { S.environment = piece; mis = null; } return; }

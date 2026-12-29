@@ -46,6 +46,8 @@ const motT = o => NOMS[o.b] || o.b === 'morvan' ? `faire venir ${NOMS[o.b] || 'M
 /* ================= entrer, sortir ================= */
 const vide = () => ({ jeu: Z0, niveau: Z0, monstre: null, ago: {}, e: 'jeu', t: 0, m: [], vies: Object.fromEntries(Array.from({ length: 32 }, (_, i) => [i, 99])), sc: {}, ban: [], obj: [], pris: 0, besoin: 0, ouvert: 0, dehors: [], r: 1 });
 /** on arrive à la planque : la salle d'à côté se prépare pendant qu'on est au mur de vote ; le rideau du couloir se lève quand elle est prête */
+/** au démarrage, derrière l'écran de chargement : la sandbox est construite et envoyée à la carte graphique, pour ne plus rien charger pendant qu'on marche dans le couloir */
+export async function preparerBac() { await chargerNiveau(Z0, S); await chargerNav(Z0); await chargerLieu(Z0); await preparerObjets(); await batir(); await prechauffer(Z0, Rendu, cam, S); }
 export async function ouvrirBac() {
   const c = ++tour, la = () => c === tour && G.ph === 'planque'; quitter(); G.ch = null; Object.assign(BA, { pret: 0, rate: 0, calme: 0, ami: 1, lune: 0, imm: 0, vect: 0, vite: 0, pg: {}, mo: null, dg: { t: 0, d: 0, m: 0, p: {} } }); att = null; G.grav = 0;
   try { await chargerNiveau(Z0, S); await chargerNav(Z0); await chargerLieu(Z0); await preparerObjets(); await batir(); } catch (e) { console.error(e); if (la()) { BA.rate = 1; message('La sandbox n\'a pas pu être chargée. Recharge la page pour réessayer.', 6); } return; }
