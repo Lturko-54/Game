@@ -13,7 +13,7 @@ export function disjoncteur(g, p, sens) {
   pose(new T.Mesh(new T.PlaneGeometry(.36, .135), new T.MeshStandardMaterial({ map: danger(), roughness: .6 })), 0, .33, .046);
   for (const x of [-.11, .11]) { pose(plaque(.08, .11, .03, .015, noir), x, -.27, .04); pose(plaque(.08, .09, .03, .015, noir), x, .17, .04); for (const d of [-.017, .017]) pose(plaque(.012, .07, .05, .004, cuivre), x + d, .17, .07); cyl(.022, .09, acier, x, -.27, .1, 0, Math.PI / 2); }
   /* gaine qui monte au plafond */
-  cyl(.028, .9, noir, .14, .9, 0); cyl(.04, .06, acier, .14, .47, 0);
+  cyl(.028, 1.9, noir, .14, 1.4, 0); cyl(.04, .06, acier, .14, .47, 0);
   const lev = new T.Group(); lev.position.set(0, -.27, .11); lev.rotation.order = 'XYZ'; fond.add(lev);
   for (const x of [-.11, .11]) { const l = plaque(.022, .46, .012, .008, cuivre); l.position.set(x, .23, -.006); lev.add(l); const b = new T.Mesh(new T.CylinderGeometry(.03, .03, .05, 14), acier); b.rotation.z = Math.PI / 2; b.position.set(x, 0, 0); lev.add(b); }
   const barre = new T.Mesh(new T.CylinderGeometry(.022, .022, .3, 14), noir); barre.rotation.z = Math.PI / 2; barre.position.y = .45; lev.add(barre);

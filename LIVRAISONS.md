@@ -2,6 +2,17 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.60 : le laboratoire deux fois plus grand (29 décembre 2026)
+
+Demande de Fatih : le laboratoire du chapitre 2, déjà agrandi, restait trop petit.
+
+- Toutes les salles agrandies : environ 1 480 m² au lieu de 655, plafond de 3,70 m au lieu de 3,10 m. Deux salles nouvelles, la chambre froide (entre la morgue et l'observation) et la réserve (entre le générateur et les archives) : on peut maintenant faire le tour des deux côtés sans repasser par le couloir.
+- Énigmes, coffres, plan au mur, panneaux, sas à gaz, couloir de sortie et zombies replacés. Cinq cuves au lieu de trois ; la jaune est toujours celle du fusible. Quatre piliers ronds dans le hall, tuyaux au plafond, tables d'autopsie arrondies, socles de cuves ronds, cages vides.
+- Corrigé : des zombies s'arrêtaient à 70 cm d'une porte et n'en bougeaient plus (`zombis.js`).
+- Le décor est coupé salle par salle et on ne dessine que ce qu'on peut voir (`visibles` dans `labo.js`) : 35 000 à 190 000 triangles selon la salle, contre 137 000 à 167 000 avant.
+
+Fichiers : `labo.js`, `gaz.js`, `disjoncteur.js`, `limites.js`, `nav.js`, `zombis.js`, `jeu.js`. `PROTO` inchangé. Essais au simulateur : chapitre rejoué de la cage à la jungle, chaque salle atteinte à pied, un zombie par salle rejoint le joueur (quatre positions), `demarrage`, `cartes`, `chapitres`, `corrections`, `canopee`, `canopee2`, `casquecanopee`. Pas essayé sur un vrai Quest, fluidité non mesurée.
+
 ## 10.59 : évanouissement, cage dégagée, écran au poignet (29 décembre 2026)
 
 Demandes de Fatih.
