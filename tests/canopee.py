@@ -31,8 +31,8 @@ def chapitres(L):
 
 
 def ouvrir_caisse(j):
-    verifie(j.js("() => JEU.P.sac.size === 0 && !JEU.H.some(h => h.objet) && !!JEU.P.malle"), f"les mains doivent être vides : {j.js('() => [[...JEU.P.sac], JEU.H.map(h => h.objet?.a)]')}")
-    j.js("() => { versCaisse(); sim(3); touche('e'); }"); avancer([j], 24); verifie(j.js("() => JEU.P.sac.has('machette') && JEU.P.sac.has('pistolet') && !JEU.P.malle && JEU.H.some(h => h.objet?.a === 'machette')"), f"caisse ouverte : {j.js('() => [[...JEU.P.sac], JEU.H.map(h => h.objet?.a), JEU.COF[0].et]')}")
+    """plus de caisse au camp : on arrive avec ses armes"""
+    verifie(j.js("() => JEU.P.sac.has('machette') && JEU.P.sac.has('pistolet') && !JEU.P.malle && JEU.H.some(h => h.objet?.a === 'machette')"), f"les armes gardées : {j.js('() => [[...JEU.P.sac], JEU.H.map(h => h.objet?.a), !!JEU.P.malle]')}")
 
 
 def prendre_machette(j):
@@ -62,11 +62,11 @@ def canopee(L):
 
 def canopee2(L):
     """à deux, puis un troisième arrive en plein combat : même monstre, même vie, chacun sa caisse"""
-    L.neuf(); g = L.groupe(2); a, b = g; [q.js(OUTILS) for q in g]; a.js("() => { JEU.phase('j1', { dir: 1 }); }"); jusque(g, "() => JEU.G.ph === 'j1' && JEU.P.zone === 'jungle'", 200, 'la canopée'); avancer(g, 8); ouvrir_caisse(a); verifie(b.js("() => JEU.P.sac.size") == 0, "la caisse d'un ami ne m'arme pas"); ouvrir_caisse(b); d = b.js("() => [...JEU.autres.values()].map(q => Math.hypot(q.tete.p.x - JEU.P.tete.p.x, q.tete.p.z - JEU.P.tete.p.z))"); [q.js("() => { JEU.P.protege = 1e9; }") for q in g]
+    L.neuf(); g = L.groupe(2); a, b = g; [q.js(OUTILS) for q in g]; a.js("() => { JEU.phase('j1', { dir: 1 }); }"); jusque(g, "() => JEU.G.ph === 'j1' && JEU.P.zone === 'jungle'", 200, 'la canopée'); avancer(g, 8); ouvrir_caisse(a); ouvrir_caisse(b); d = b.js("() => [...JEU.autres.values()].map(q => Math.hypot(q.tete.p.x - JEU.P.tete.p.x, q.tete.p.z - JEU.P.tete.p.z))"); [q.js("() => { JEU.P.protege = 1e9; }") for q in g]
     b.js("() => { JEU.teleporter(-8, 1, -1.5); JEU.hote({ k: 'piece', i: 0 }); }"); a.js("() => { JEU.teleporter(3, 7, 0); }"); jusque(g, "() => RE.e === 2 && !!RE.z", 300, 'il est là chez les deux'); jusque([a, b], "() => { const n = JEU.S.children.length; return RE.z.M && RE.z.x !== 0; }", 160, 'son corps chez les deux')
     for _ in range(4): b.js("() => { taper(3); }"); avancer(g, 3)
     avancer(g, 10); pa, pb = a.js("() => RE.pv"), b.js("() => RE.pv"); verifie(abs(pa - pb) < .6 and pa < a.js("() => RE.pvm"), f'même vie chez les deux : {pa}, {pb}'); verifie(len(a.js("() => RE.z.pl.map(p => p.length)")) == len(b.js("() => RE.z.pl.map(p => p.length)")), 'mêmes plaies')
-    c = L.arrivant(); c.js("() => document.getElementById('ec').click()"); c.arreter(); c.js(OUTILS); g.append(c); jusque(g, "() => JEU.G.ph === 'j1' && JEU.P.zone === 'jungle'", 300, 'le troisième dans la canopée'); jusque(g, "() => RE.e >= 2 && !!RE.z || RE.e === 4", 260, 'il voit le monstre'); avancer(g, 6); verifie(c.js("() => RE.e") == a.js("() => RE.e"), 'même étape'); verifie(c.js("() => JEU.P.sac.size === 0 && !!JEU.P.malle"), 'le nouveau a sa caisse'); c.js("() => { JEU.P.protege = 1e9; }")
+    c = L.arrivant(); c.js("() => document.getElementById('ec').click()"); c.arreter(); c.js(OUTILS); g.append(c); jusque(g, "() => JEU.G.ph === 'j1' && JEU.P.zone === 'jungle'", 300, 'le troisième dans la canopée'); jusque(g, "() => RE.e >= 2 && !!RE.z || RE.e === 4", 260, 'il voit le monstre'); avancer(g, 6); verifie(c.js("() => RE.e") == a.js("() => RE.e"), 'même étape'); verifie(c.js("() => JEU.P.sac.has('machette') && !JEU.P.malle"), 'le nouveau arrive armé'); c.js("() => { JEU.P.protege = 1e9; }")
     n = 0
     while a.js("() => RE.e") == 2 and n < 120: c.js("() => { taper(4); }"); avancer(g, 2); n += 1
     jusque(g, "() => RE.e === 4 && !JEU.G.ch", 260, 'parti chez les trois'); c.js("() => { JEU.hote({ k: 'piece', i: 1 }); }"); jusque(g, "() => JEU.G.ph === 'j2'", 160, 'au temple, tous les trois')
@@ -75,12 +75,12 @@ def canopee2(L):
 
 
 def casquecanopee(L):
-    """au casque : la caisse s'ouvre au grip, le monstre attrape, on secoue les bras, il s'enfuit ; à bord de l'hélico"""
+    """au casque : armes en main, le monstre attrape, on secoue les bras, il s'enfuit ; à bord de l'hélico"""
     L.neuf(); j = L.joueur(); j.casque(); j.js(OUTILS); j.js("() => { JEU.phase('j1', { dir: 1 }); }")
     for _ in range(160):
         if j.js("() => JEU.G.ph === 'j1' && JEU.P.zone === 'jungle'"): break
         j.js("() => pasx(3)"); j.page.wait_for_timeout(120)
-    j.js("() => { pasx(20); versCaisse(); pasx(6); }"); verifie(j.js("() => JEU.P.sac.size") == 0, 'mains vides'); j.js("() => { const c = JEU.COF[0]; for (let i = 0; i < 30; i++) { mainA(1, c.p); X.g[1] = i > 8 && i < 20 ? 1 : 0; pasx(1); } }"); j.js("() => pasx(20)"); r = j.js("() => [[...JEU.P.sac], JEU.H.map(h => h.objet?.a || null)]"); verifie('machette' in r[0] and r[1][0] == 'pistolet' and r[1][1] == 'machette', f'au grip : {r}')
+    j.js("() => pasx(20)"); r = j.js("() => [[...JEU.P.sac], JEU.H.map(h => h.objet?.a || null)]"); verifie(r[1][0] == 'pistolet' and r[1][1] == 'machette', f'armes en main à l\'arrivée : {r}')
     j.js("() => { JEU.teleporter(-9, .6, -1.5); JEU.hote({ k: 'piece', i: 0 }); }")
     for _ in range(260):
         if j.js("() => RE.e === 2"): break
@@ -95,4 +95,4 @@ def casquecanopee(L):
     for _ in range(300):
         if j.js("() => RE.e === 4"): break
         j.js("() => pasx(4)")
-    verifie(j.js("() => RE.e === 4 && !JEU.P.tenu"), f"état : {j.js('() => [RE.e, !!JEU.P.tenu]')}"); verifie(not j.erreurs, f'erreurs : {j.erreurs[:3]}'); return f'caisse au grip, attrapé puis lâché, il fuit après {n} coups'
+    verifie(j.js("() => RE.e === 4 && !JEU.P.tenu"), f"état : {j.js('() => [RE.e, !!JEU.P.tenu]')}"); verifie(not j.erreurs, f'erreurs : {j.erreurs[:3]}'); return f'armes en main, attrapé puis lâché, il fuit après {n} coups'

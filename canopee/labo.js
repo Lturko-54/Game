@@ -1,10 +1,12 @@
 // Hard Monkey — le laboratoire : huit salles, quatre énigmes
+import { creerGaz, majGaz } from './gaz.js';
+import { disjoncteur, animerLevier } from './disjoncteur.js';
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { combler } from './limites.js';
 import { N, hote } from './reseau.js';
 import { atelier, boite, cyl, aller, lieu, TEX, bruit } from './monde.js';
-import { creerZ, vivants, CORPS, eventrer, moignon, crier, D } from './zombis.js';
+import { creerZ, vivants, CORPS, eventrer, moignon, crier, D, emettreZ } from './zombis.js';
 import { poserTache, gicler, tachesFixes } from './sang.js';
 import { P, G, H, S, ZJ, OPT, autres, labo, temps, nb, joueurs, emettre, message, dire, choc, vibrer, dessin, hemi, teleporter, enMain, objectifSet, eclabousse, fumee, tr_, tous, allerZone, gagner, Rendu, panneau, relever } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 1000) / 1000, HH = 3.1;
@@ -74,7 +76,8 @@ export function batirLabo() {
   LG.lect = ecrit(256, 256, () => { }); add(new T.BoxGeometry(.5, .5, .08), std('#2a3330'), LECT.x, LECT.y, LECT.z - .06); add(new T.PlaneGeometry(.44, .44), mb(LG.lect.t), LECT.x, LECT.y, LECT.z - .015);
   LG.aff = ecrit(384, 128, () => { }); add(new T.BoxGeometry(.5, .78, .08), std('#2a3330'), CLAV.x, CLAV.y, CLAV.z - .06); add(new T.PlaneGeometry(.42, .14), mb(LG.aff.t), CLAV.x, CLAV.y + .28, CLAV.z - .015); LG.touches = '123456789 0'.split('').map((c, i) => { if (c === ' ') return null; const p = V(CLAV.x + (i % 3 - 1) * .13, CLAV.y + .13 - (i / 3 | 0) * .125, CLAV.z), q = ecrit(64, 64, x => { x.fillStyle = '#dfe8e4'; x.beginPath(); x.roundRect(2, 2, 60, 60, 10); x.fill(); x.fillStyle = '#10201a'; x.font = '700 46px system-ui'; x.textAlign = 'center'; x.fillText(c, 32, 49); }); const m = add(new T.BoxGeometry(.105, .1, .03), [0, 1, 2, 3, 5].map(() => std('#889')).concat() && std('#9aa5a0'), p.x, p.y, p.z - .012); const f = add(new T.PlaneGeometry(.098, .094), mb(q.t), p.x, p.y, p.z + .0045); return { c, p, m, f }; }).filter(Boolean);
   LG.ecr = ECR.map((p, i) => { const q = ecrit(256, 192, () => { }), ry = i === 1 ? Math.PI / 2 : 0; const c = add(new T.BoxGeometry(1.1, .85, .1), std('#1a2220'), p.x, p.y, p.z, ry), e = add(new T.PlaneGeometry(1.02, .77), mb(q.t), p.x + (i === 1 ? .06 : 0), p.y, p.z + (i === 1 ? 0 : .06), ry); return q; });
-  LG.lev = LEV.map((p, i) => { add(new T.BoxGeometry(.12, .4, .26), std('#d9a520'), p.x, p.y, p.z); const l = new T.Group(); l.position.copy(p); l.position.x += i ? -.09 : .09; l.add(new T.Mesh(new T.CylinderGeometry(.016, .016, .3, 10).translate(0, .15, 0), std('#aab', { metalness: .9 })), new T.Mesh(new T.SphereGeometry(.04, 14, 10).translate(0, .31, 0), std('#d8281c', { emissive: '#5a0a04' }))); l.rotation.x = .7; g.add(l); return l; });
+  LG.lev = LEV.map((p, i) => disjoncteur(g, p, i ? -1 : 1));
+  creerGaz(g); signe('DÉCONTAMINATION · AGENT ARGENT', -2.72, 2.35, -30, Math.PI / 2, '#dfe8ee', 1.9);
   LG.halo = [0, 1].map(() => { const h = new T.Sprite(new T.SpriteMaterial({ map: TEX.halo, color: '#4dff9a', transparent: true, depthWrite: false, depthTest: false, blending: T.AdditiveBlending })); h.scale.setScalar(.5); h.renderOrder = 31; h.visible = false; S.add(h); return h; }); initLabo();
 }
 /* ================= état ================= */
@@ -141,11 +144,13 @@ export function msgLabo(m, de) {
     case 'lmain2': L.main = 1; if (ici) { Son.jouer('gagne'); message('Empreinte du docteur Keller acceptée', 3); gicler(LECT, 14, V(0, 0, 1), 1.5); } redessiner(); return true;
     case 'lsas': L.g2 = 1; LABO.g.p2.p.off = true; if (ici) { Son.jouer('porte', V(0, 1, -28)); dire('l_levier', 1); } redessiner(); return true;
     case 'lev': if (N.hote && L.g2 && !L.fin && !L.decon) { emettre({ k: 'lev2', i: m.i }); if (temps - L.lev[1 - m.i] < (nb() > 1 ? 4 : 9)) emettre({ k: 'ldecon' }); } return true;
-    case 'lev2': L.lev[m.i] = temps; if (ici) { Son.jouer('levier', LEV[m.i]); if (!L.decon) message(nb() > 1 ? 'Levier baissé ! L\'autre, vite !' : 'Cours baisser l\'autre levier !', 2.5); } return true;
-    case 'ldecon': L.decon = 1; L.deb = temps; if (ici) { dire('l_decon', 1); Son.jouer('alarme'); } if (N.hote) { P.zoneH = 'labo'; const n = Math.round((5 + 2 * nb()) * D().nb); for (let i = 0; i < n; i++) setTimeout(() => G.ph === 'labo' && !G.lab.fin && creerZ(i % 3 === 1 ? 'coureur' : 'marcheur', al(-3.5, 3.5), 0, al(-23, -20.8), Math.PI, ZJ, { zone: 'labo' }), i * 1500); } return true;
+    case 'lev2': L.lev[m.i] = temps; if (ici) { Son.jouer('disjoncteur', LEV[m.i]); if (!L.decon) message(nb() > 1 ? 'Levier baissé ! L\'autre, vite !' : 'Cours baisser l\'autre levier !', 2.5); } return true;
+    case 'ldecon': L.decon = 1; L.deb = temps; if (ici) { dire('l_decon', 1); Son.jouer('alarme'); } if (N.hote) { P.zoneH = 'labo'; const n = Math.round((5 + 2 * nb()) * D().nb); for (let i = 0; i < n; i++) setTimeout(() => G.ph === 'labo' && !G.lab.fin && creerZ(i % 3 === 1 ? 'coureur' : 'marcheur', al(-3.5, 3.5), 0, al(-23, -20.8), Math.PI, ZJ, { zone: 'labo' }), i * 1500); setTimeout(() => { if (G.ph !== 'labo' || G.lab.fin) return; const l = CORPS.filter(releve).slice(-4).map(c => { const e = c.M[0].elements; return [+e[12].toFixed(2), +e[14].toFixed(2), c.va]; }); if (l.length) emettre({ k: 'lrel', l }); }, 3000); } return true;
+    case 'lrel': /* le gaz relève les morts restés entiers */ for (const [x, z, va] of m.l) { const i = CORPS.findIndex(c => releve(c) && Math.hypot(c.M[0].elements[12] - x, c.M[0].elements[14] - z) < .8); if (i >= 0) CORPS.splice(i, 1); if (N.hote) { const q = creerZ('marcheur', x, 0, z, al(0, 6), ZJ, { zone: 'labo', va }); Object.assign(q, { et: 'l', t: 0, lt: 2.4, leve: 'levD', terre: 1 }); emettreZ(q, { k: 'lv', id: q.id, n: q.leve, lt: q.lt }); crier(q, 'rale'); } } return true;
     case 'lfin': L.fin = 1; L.decon = 0; LABO.g.p3.p.off = true; if (ici) { Son.jouer('porte', V(0, 1, -36)); dire('l_sortie', 1); gagner(400); } return true;
   } return false;
 }
+const releve = c => c.zone === 'labo' && c.r < 0 && !c.cou && c.type !== 'bras' && !c.pris && !c.lie && !c.garde;
 function ouvrir2() { if (G.lab.main && G.lab.codeOk && !G.lab.g2) emettre({ k: 'lsas' }); }
 /* ================= à chaque image ================= */
 let sonT = 0;
@@ -164,7 +169,7 @@ export function majLabo(dt) {
   /* clavier au doigt */
   /* au casque : c'est le bout de l'index qui tape ; la touche qu'il va enfoncer s'allume */
   if (L.cour && !L.codeOk && xr) { let sur = null; for (const h of H) { const f = V(h.i ? -.032 : .032, .045, -.096).applyQuaternion(h.q).add(h.ext), z = f.z - CLAV.z, b = z < .14 && z > -.2 ? LG.touches.reduce((a, q) => { const d = Math.hypot(q.p.x - f.x, q.p.y - f.y); return d < a.d ? { d, q } : a; }, { d: .068 }).q : null; if (b) sur = b; if (b && z < .015) { if (!h.tape) { h.tape = 1; presser(b); vibrer(h, .5, 40); } } else if (z > .035 || !b) h.tape = 0; } survoler(sur); }
-  LG.lev.forEach((m, i) => { const b = temps - L.lev[i] < (nb() > 1 ? 4 : 9) || L.decon || L.fin; m.rotation.x += ((b ? 2.3 : .7) - m.rotation.x) * Math.min(1, dt * 9); });
+  LG.lev.forEach((m, i) => { const b = temps - L.lev[i] < (nb() > 1 ? 4 : 9) || L.decon || L.fin; animerLevier(m, b, dt); }); majGaz(dt, !!L.decon);
   if (L.decon) { if (Math.random() < dt * 16) fumee(V((Math.random() < .5 ? -1 : 1) * 2.4, 2.3, Math.random() < .5 ? -30 : -34), 1, '#dfe8d0', .3, 2.2, 1.8, 1, .35); if (N.hote && temps - L.deb > 20) emettre({ k: 'lfin' }); }
   /* récits */
   const journal = (k, v, tx) => { if (!P.logs.has(k)) { P.logs.add(k); if (OPT.voix) Son.parler(v); message(tx || 'Journal de Morvan', 5); } }; if (L.cages[N.moi % 4] <= 0 && sc !== 'A') journal('A', 'j1m'); if (sc === 'C') { journal('C', 'j2m'); if (L.fus[1] === 'cuve') journal('C2', 'l_cuve', TX.cuve); } if (sc === 'D') journal('D', 'j3m'); if (sc === 'F' && L.fus[2] === 'corps') journal('F', 'l_radio', TX.radio); if (sc === 'H' && !L.cour) journal('H', 'l_pose', TX.pose);

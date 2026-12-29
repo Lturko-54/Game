@@ -2,6 +2,15 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.33 : disjoncteurs, gaz argenté, armes gardées à la canopée (29 décembre 2026)
+
+Retours de Fatih sur le laboratoire et la canopée.
+- Les deux leviers sont devenus des disjoncteurs muraux à abaisser, avec grincement et choc.
+- La décontamination lâche un gaz argenté (panneau « agent argent ») ; 3 secondes après, les cadavres restés entiers se relèvent. La vague de zombies d'avant reste.
+- À la sortie du laboratoire on garde la machette et on a le pistolet en main : plus de caisse d'armes au camp.
+
+Testé au simulateur : demarrage, canopee, casquecanopee, corrections, canopee2, plus un essai du cadavre relevé. Pas essayé sur Quest ; le son n'a pas été écouté.
+
 ## 10.32 : la porte du tunnel et les débris de la jungle (29 décembre 2026)
 
 Demandes de Fatih : la sortie du laboratoire dans la jungle n'était pas dessinée, et de la terre flottait en l'air. La porte est refaite (`porte.js`, nouveau) : arche en pierres taillées, passage voûté, porte blindée à deux battants avec volant et lampe en cage. Même place et même collision. La plaque de racines scannée, à deux endroits de la jungle, est remplacée par une souche.
