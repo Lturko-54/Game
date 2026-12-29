@@ -91,6 +91,10 @@ def casquecanopee(L):
         if j.js("() => !!JEU.P.tenu"): tenu = 1; break
         if j.js("() => JEU.G.t") > 200: break
     verifie(tenu, f"il n'attrape pas : {j.js('() => [CB.et, RE.e]')}"); n = 0
+    # secouer la tête ne sert à rien, avec ou sans bras ; sans bras, ce sont les gâchettes
+    r = j.js("""() => { const P = JEU.P, L = P.tenu, t = [...X.t], r = [], tete = n => { L.eff = .3; for (let i = 0; i < n; i++) { X.t = [t[0] + .12 * Math.sin(i * .6), t[1], t[2]]; JEU.P.hp = 100; pasx(1); } X.t = t; return +(L.eff - .3).toFixed(3); };
+      r.push(tete(50)); P.perdu |= 3; r.push(tete(50)); L.eff = .1; for (let i = 0; i < 6; i++) { X.d = [1, 1]; pasx(3); X.d = [0, 0]; pasx(3); } r.push(+(L.eff - .1).toFixed(3), P.tenu === L); P.perdu &= ~3; L.eff = 0; return r; }""")
+    verifie(r[0] <= 0 and r[1] <= 0, f'la tête compte encore : {r}'); verifie(r[2] > .15 and r[3], f'les gâchettes ne libèrent pas sans bras : {r}')
     while j.js("() => RE.e") == 2 and n < 90: j.js("() => { taper(3); pasx(4); }"); n += 1
     for _ in range(300):
         if j.js("() => RE.e === 4"): break

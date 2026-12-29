@@ -2,6 +2,11 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.61 : on ne secoue plus jamais la tête pour se libérer (29 décembre 2026)
+
+Demande de Fatih : au casque, ne jamais faire secouer la tête. Le mouvement de la tête comptait quand un monstre tenait un joueur sans bras ; il est retiré. On se libère en secouant les bras, comme avant ; sans aucun bras, en serrant les gâchettes ou les poignées à répétition. Avant, sans bras, rien ne marchait contre les Abyssés, les mannequins, le mur et les Ratés (chapitres 7 à 11) : les gâchettes y marchent aussi. Au clavier, rien ne change (Espace). Fichiers : `lutte.js` (nouveau), `chasse.js`, `chap7.js` à `chap11.js`. `PROTO` inchangé.
+Essais au casque simulé : `casquecanopee` (la tête secouée ne fait plus rien, avec ou sans bras ; les gâchettes libèrent sans bras), `casque8` à `casque11`, `chap8`, `chap10`, `canopee`, `incarne`, `demarrage`. Pas essayé : l'Abyssé du chapitre 7 au casque, ni un vrai Quest.
+
 ## 10.60 : le laboratoire deux fois plus grand (29 décembre 2026)
 
 Demande de Fatih : le laboratoire du chapitre 2, déjà agrandi, restait trop petit.

@@ -1,5 +1,6 @@
 // Hard Monkey — chapitre 7, « Numéro quatre » : l'épave en feu, Léa coincée, trois objets à ramener sans bruit, et DARKMONKEY à piéger
 // L'hôte arbitre (hote), chacun dessine et agit (maj) ; l'état commun est G.ch.rc, envoyé avec celui de la chasse.
+import { lutte, motLutte } from './lutte.js';
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { N, hote as versHote } from './reseau.js';
@@ -113,7 +114,7 @@ export function msg(m, de) {
     case 'rcol': if (N.hote && r.et === 5 && r.col && pres(de, tn.set(...r.col), 3.4)) { r.et = 6; HO.pris = de; HO.fin = temps + 8.5; X.etat(); emettre({ k: 'rev', e: 'pris', a: de }); dire('fin', { vite: 1, dans: .5 }); } return true;
     case 'rsec': if (N.hote && !(r.sec >> m.i & 1)) { r.sec |= 1 << m.i; X.etat(); emettre({ k: 'rsec2', i: m.i, a: de }); } return true;
     case 'rsec2': trouver(m); return true;
-    case 'rag': if (m.e === 'eveil') { const a = aby.l[m.i]; if (A) { message('Quelque chose a bougé au fond…', 2); vibrer(H[0], .4, 200); vibrer(H[1], .4, 200); } if (P.tete.p.distanceTo(a.p) < 8) Son.jouer('plainte', a.p); } else if (A && !P.noye) { P.noye = { i: m.i, t: temps, eff: 0 }; Son.jouer('mal'); H.forEach(h => { vibrer(h, 1, 500); h.prise = null; }); choc(.4); message(xr() ? 'UN ABYSSÉ TE TIENT : SECOUE LES BRAS !' : 'UN ABYSSÉ TE TIENT : MARTÈLE ESPACE !', 2.4); } return true;
+    case 'rag': if (m.e === 'eveil') { const a = aby.l[m.i]; if (A) { message('Quelque chose a bougé au fond…', 2); vibrer(H[0], .4, 200); vibrer(H[1], .4, 200); } if (P.tete.p.distanceTo(a.p) < 8) Son.jouer('plainte', a.p); } else if (A && !P.noye) { P.noye = { i: m.i, t: temps, eff: 0 }; Son.jouer('mal'); H.forEach(h => { vibrer(h, 1, 500); h.prise = null; }); choc(.4); message(xr() ? `UN ABYSSÉ TE TIENT : ${motLutte(H, P.perdu)} !` : 'UN ABYSSÉ TE TIENT : MARTÈLE ESPACE !', 2.4); } return true;
     case 'rab': if (!N.hote) aby.recevoir(m.l); return true;
     case 'raglib': if (N.hote) aby.libere(de); return true;
     case 'rnoy': if (N.hote) { aby.libere(de); X.finir(de, 8); } return true;
@@ -181,7 +182,7 @@ function gestes(dt) {
   /* trop fort, trop près d'elle */ if ((P.voix || 0) > .40 && P.tete.p.distanceTo(E.lea.p) < 9) { FA.br += dt; if (FA.br > .3 && temps > (FA.brT || 0)) { FA.brT = temps + 10; FA.br = 0; versHote({ k: 'rfort' }); } } else FA.br = Math.max(0, FA.br - dt);
 }
 /** tenu sous l'eau : on se débat ; rend vrai tant que ça dure */
-export function noyade(dt, clav) { const n = P.noye; if (!n) return false; if (!enRecit() || P.mortCh || P.tenu || !P.nage && temps - n.t > 1.4) { P.noye = null; versHote({ k: 'raglib' }); return false; } let s = 0; if (xr()) { for (const h of H) if (!(P.perdu & 1 << h.i)) s += clamp((h.vl || 0) - .9, 0, 3); n.eff += Math.min(s, 3) * dt * .42; } else if (clav && !n.esp) { n.eff += .17; Son.jouer('nage', P.tete.p); } n.esp = clav; n.eff = Math.max(0, n.eff - dt * .06); P.air -= dt * 1.6; P.vel.y += (-1.5 - P.vel.y) * Math.min(1, dt * 3); if (Math.random() < dt * 7) H.forEach(h => vibrer(h, .5, 50)); if (X.msgOK()) { const k = Math.min(12, n.eff * 12 | 0); message(`UN ABYSSÉ TE TIENT · ${xr() ? 'SECOUE LES BRAS' : 'ESPACE'} ${'█'.repeat(k)}${'░'.repeat(12 - k)}`, .4); } if (n.eff >= 1) { P.noye = null; versHote({ k: 'raglib' }); P.vel.set(0, 3.2, 0); message('Libéré ! Remonte !', 2); Son.jouer('soin'); return false; } return true; }
+export function noyade(dt, clav) { const n = P.noye; if (!n) return false; if (!enRecit() || P.mortCh || P.tenu || !P.nage && temps - n.t > 1.4) { P.noye = null; versHote({ k: 'raglib' }); return false; } if (xr()) { const q = lutte(H, P.perdu, .9, 3); n.eff += Math.min(q.s, 3) * dt * .42 + q.coup * .17; } else if (clav && !n.esp) { n.eff += .17; Son.jouer('nage', P.tete.p); } n.esp = clav; n.eff = Math.max(0, n.eff - dt * .06); P.air -= dt * 1.6; P.vel.y += (-1.5 - P.vel.y) * Math.min(1, dt * 3); if (Math.random() < dt * 7) H.forEach(h => vibrer(h, .5, 50)); if (X.msgOK()) { const k = Math.min(12, n.eff * 12 | 0); message(`UN ABYSSÉ TE TIENT · ${xr() ? motLutte(H, P.perdu) : 'ESPACE'} ${'█'.repeat(k)}${'░'.repeat(12 - k)}`, .4); } if (n.eff >= 1) { P.noye = null; versHote({ k: 'raglib' }); P.vel.set(0, 3.2, 0); message('Libéré ! Remonte !', 2); Son.jouer('soin'); return false; } return true; }
 export const noye = () => versHote({ k: 'rnoy' });
 /* ================= à chaque image ================= */
 export function maj(dt) {

@@ -1,6 +1,7 @@
 // Hard Monkey — chapitre 10, « La main de Keller » : le grand laboratoire, trois générateurs à couper, LES RATÉS dans le noir, FERROX qui devient un aimant, et les deux câbles de son dos
 // L'hôte arbitre (hote), chacun dessine et agit (maj) ; l'état commun est G.ch.rc, envoyé avec celui de la chasse.
 import { flotter } from './flotte.js';
+import { lutte, motLutte } from './lutte.js';
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { N, hote as versHote } from './reseau.js';
@@ -174,7 +175,7 @@ const lacherTout = () => { FA.lev = FA.ch = FA.cab = null; P.charge = 0; if (FA.
 function evenementRate(m) {
   const f = rates?.l[m.i]; if (!f || !la()) return; const p = f.vp.clone().add(V(0, .3, 0)); switch (m.e) {
     case 'sort': Son.jouer('chute', p); setTimeout(() => Son.jouer('ratcri', p, .7), 700); break; case 'saute': Son.jouer('ratcri', p); break; case 'fuit': if (Math.random() < .6) Son.jouer('ratcri', p, .6); break;
-    case 'tient': Son.jouer('ratcri', p, 1.1); if (m.a === N.moi) { choc(.4); H.forEach(h => vibrer(h, .9, 350)); Son.jouer('mal'); message(xr() ? 'IL S\'ACCROCHE : SECOUE LES BRAS !' : 'IL S\'ACCROCHE : MARTÈLE ESPACE !', 2.4); } break;
+    case 'tient': Son.jouer('ratcri', p, 1.1); if (m.a === N.moi) { choc(.4); H.forEach(h => vibrer(h, .9, 350)); Son.jouer('mal'); message(xr() ? `IL S\'ACCROCHE : ${motLutte(H, P.perdu)} !` : 'IL S\'ACCROCHE : MARTÈLE ESPACE !', 2.4); } break;
     case 'decroche': Son.jouer('ratcri', p); if (m.a === N.moi) message('La lampe l\'a fait fuir', 2); break; case 'sonne': Son.jouer('coup', p); Son.jouer('ratcri', p, .9); break; case 'mort': Son.jouer('coup', p); Son.jouer('ratcri', p, .7); Son.jouer('arc', p); eclabousse(p, 26, '#7a0c0c', 2.6); break;
   }
 }
@@ -246,7 +247,7 @@ function voiturer(dt, r) {
 }
 /** ceux qui s'accrochent à moi : ils pèsent, ils électrisent ; on se secoue, ou on les frappe */
 function meute(dt, r) {
-  const l = moiVif() || P.fixe ? rates.sur(N.moi) : []; FA.sur = l; P.charge = l.length; if (l.length) { FA.elT = (FA.elT ?? 1.2) - dt; if (FA.elT < 0) { FA.elT = al(1.1, 2.1); Son.jouer('gresil', P.tete.p); choc(.16); H.forEach(h => vibrer(h, .8, 130)); } let s = 0; if (xr()) { for (const h of H) if (!(P.perdu & 1 << h.i)) s += clamp((h.vl || 0) - 1.1, 0, 3); FA.eff += Math.min(s, 3) * dt * .32; } else if (clavier.Space && !FA.esp) FA.eff += .17; FA.esp = clavier.Space; FA.eff = Math.max(0, FA.eff - dt * .05); if (X.msgOK()) message(`${l.length > 1 ? 'ILS SONT ' + l.length + ' SUR TOI' : 'IL EST SUR TOI'} · ${xr() ? 'SECOUE LES BRAS' : 'ESPACE'} ${'█'.repeat(Math.min(10, FA.eff * 10 | 0))}${'░'.repeat(10 - Math.min(10, FA.eff * 10 | 0))}`, .4); if (FA.eff >= 1) { FA.eff = 0; td.set(al(-1, 1), 0, al(-1, 1)).normalize(); versHote({ k: 'r10o', d: [rd(td.x), 0, rd(td.z)] }); Son.jouer('coup', P.tete.p); } } else FA.eff = 0;
+  const l = moiVif() || P.fixe ? rates.sur(N.moi) : []; FA.sur = l; P.charge = l.length; if (l.length) { FA.elT = (FA.elT ?? 1.2) - dt; if (FA.elT < 0) { FA.elT = al(1.1, 2.1); Son.jouer('gresil', P.tete.p); choc(.16); H.forEach(h => vibrer(h, .8, 130)); } if (xr()) { const q = lutte(H, P.perdu, 1.1, 3); FA.eff += Math.min(q.s, 3) * dt * .32 + q.coup * .17; } else if (clavier.Space && !FA.esp) FA.eff += .17; FA.esp = clavier.Space; FA.eff = Math.max(0, FA.eff - dt * .05); if (X.msgOK()) message(`${l.length > 1 ? 'ILS SONT ' + l.length + ' SUR TOI' : 'IL EST SUR TOI'} · ${xr() ? motLutte(H, P.perdu) : 'ESPACE'} ${'█'.repeat(Math.min(10, FA.eff * 10 | 0))}${'░'.repeat(10 - Math.min(10, FA.eff * 10 | 0))}`, .4); if (FA.eff >= 1) { FA.eff = 0; td.set(al(-1, 1), 0, al(-1, 1)).normalize(); versHote({ k: 'r10o', d: [rd(td.x), 0, rd(td.z)] }); Son.jouer('coup', P.tete.p); } } else FA.eff = 0;
   /* un coup de poing */ if (xr() && temps > FA.hT && moiVif()) for (const h of H) if ((h.vl || 0) > 2.4) for (const f of rates.l) if (['m', 'guette', 'saute', 'fuit'].includes(f.et) && tn.copy(f.vp).add(td.set(0, .30, 0)).distanceTo(h.ext) < .30) { frappe(f, h.vl); break; }
   /* leurs petits bruits, dans le noir */ if ((FA.chT = (FA.chT ?? 2) - dt) < 0) { FA.chT = al(1.2, 3.4); const q = rates.l.filter(f => !['dort', 'mort'].includes(f.et) && f.d < 14); if (q.length) Son.jouer('chit', q[Math.random() * q.length | 0].vp.clone()); }
 }
