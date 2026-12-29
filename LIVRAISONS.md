@@ -2,6 +2,17 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.62 : les cuves du laboratoire s'ouvrent, le fusible s'arrache du corps (29 décembre 2026)
+
+Demandes de Fatih, chapitre 2.
+
+- Un Raté (les petits monstres du niveau de FERROX) dort dans chacune des cinq cuves. Il se tourne vers toi et cogne au verre quand tu t'approches. Très fragile : un seul coup, une balle ou une grenade le tue. Il mord et retombe, il ne s'accroche pas.
+- Le fusible jaune est couché tout au fond de sa cuve, sous son Raté. Deux coups cassent le verre ; les quatre autres cuves se fendent et éclatent l'une après l'autre, les lumières vacillent, et il faut les tuer. Les anciens zombies de ces cuves sont retirés.
+- Le corps qui a avalé le fusible bleu : les coups ouvrent le ventre, le bout dépasse, on l'attrape et on tire. La peau se tend, les fibres s'étirent, claquent une à une ; si on lâche, il rentre. Le corps ne quitte pas sa table. Sans casque : E, et la main tire toute seule. Les deux autres corps se réveillent toujours si on les ouvre.
+- Laboratoire plus sombre, moins de néons, coupures brèves (pas de vacillement avec le réglage « calme »).
+
+Fichiers : `cuvees.js`, `extraire.js` (nouveaux), `labo.js`, `cuves.js`, `jeu.js`, `mod/nav_labo.bin`, `mod/sol_labo.bin`, `tests/laboratoire.py` (nouveau). `PROTO` 114 : tous les joueurs d'un groupe doivent avoir cette version. Essais au simulateur : `laboratoire`, `casquelabo`, `labo2` (nouveaux), `demarrage`, `corrections`, `chapitres`, `canopee`, `casquecanopee`, `chap10`, `versions`. Pas essayé sur un vrai Quest, fluidité non mesurée, sons non écoutés.
+
 ## 10.61 : on ne secoue plus jamais la tête pour se libérer (29 décembre 2026)
 
 Demande de Fatih : au casque, ne jamais faire secouer la tête. Le mouvement de la tête comptait quand un monstre tenait un joueur sans bras ; il est retiré. On se libère en secouant les bras, comme avant ; sans aucun bras, en serrant les gâchettes ou les poignées à répétition. Avant, sans bras, rien ne marchait contre les Abyssés, les mannequins, le mur et les Ratés (chapitres 7 à 11) : les gâchettes y marchent aussi. Au clavier, rien ne change (Espace). Fichiers : `lutte.js` (nouveau), `chasse.js`, `chap7.js` à `chap11.js`. `PROTO` inchangé.

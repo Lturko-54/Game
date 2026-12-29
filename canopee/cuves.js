@@ -1,10 +1,16 @@
 // Hard Monkey — les cuves du laboratoire : liquide qui luit, bulles, et ce qui flotte dedans
 import * as T from './lib/three.module.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
-export function poserCuves(G, l, temps, k) {
-  const vives = l.filter(c => c[3]), U = { uTe: temps, uK: k }, g = new T.CylinderGeometry(.5, .5, 1.94, 30, 1, true).translate(0, 1.42, 0);
+/** le verre et son liquide : la forme et la matière, pour des maillages instanciés */
+export function liquide(temps, k) {
+  const U = { uTe: temps, uK: k }, g = new T.CylinderGeometry(.5, .5, 1.94, 30, 1, true).translate(0, 1.42, 0);
   const vs = 'varying vec3 P,N,L;varying vec2 u;varying float s;void main(){vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);P=w.xyz;L=position;N=normalize(mat3(instanceMatrix)*normal);u=uv;s=fract(instanceMatrix[3][0]*.37+instanceMatrix[3][2]*.71);gl_Position=projectionMatrix*viewMatrix*w;}';
   const liq = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.FrontSide, uniforms: U, vertexShader: vs, fragmentShader: 'uniform float uTe,uK;varying vec3 P,N,L;varying vec2 u;varying float s;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}void main(){vec3 V=normalize(cameraPosition-P);float f=1.-abs(dot(normalize(N),V));float b=0.;for(int i=0;i<3;i++){float e=9.+float(i)*7.;vec2 q=vec2(u.x*e*2.,L.y*e*.55-uTe*(.55+.25*float(i))-s*9.);vec2 c=floor(q),r=fract(q)-.5;float k=h(c+s*31.);if(k>.86)b+=smoothstep(.17,.05,length(r+vec2(sin(uTe*3.+k*40.)*.15,0.)))*.5;}float v=smoothstep(.45,1.2,L.y)*(1.-smoothstep(1.7,2.42,L.y));vec3 c=vec3(.05,.95,.36)*(.20+.55*v+.9*pow(f,2.2))+vec3(.5,1.,.7)*b+vec3(.6,1.,.8)*pow(f,7.)*.8;gl_FragColor=vec4(c*uK*.8,.42+.5*pow(f,1.6)+b*.3);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+  return { g, liq };
+}
+export function poserCuves(G, l, temps, k) {
+  const vives = l.filter(c => c[3]);
+  const { g, liq } = liquide(temps, k);
   const m = new T.InstancedMesh(g, liq, vives.length);
   const M = new T.Matrix4();
   vives.forEach(([x, z, k], i) => { m.setMatrixAt(i, M.makeTranslation(x, 0, z)); });
