@@ -2,6 +2,16 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.63 : de vrais fusibles au laboratoire (29 décembre 2026)
+
+Demande de Fatih, d'après sa photo d'une cartouche.
+
+- Les trois fusibles du chapitre 2 sont des cartouches de porcelaine usée : embouts en métal sertis et rayés, calibre imprimé, crasse. La couleur (rouge, jaune, bleu, plus sourds) reste en bandes à chaque bout.
+- Ils ne brillent plus : seule une très faible lueur aide à repérer un fusible libre dans le noir.
+- Tableau électrique : trois porte-fusibles à pinces avec un petit voyant remplacent les ronds lumineux ; les fusibles s'y logent debout.
+
+Fichiers : `fusible.js` (nouveau), `labo.js`. Rien de changé entre joueurs (`PROTO` 114). Essais au simulateur : `laboratoire`, `casquelabo`, `labo2`, `demarrage`, `corrections`. Pas essayé sur un vrai Quest, fluidité non mesurée.
+
 ## 10.62 : les cuves du laboratoire s'ouvrent, le fusible s'arrache du corps (29 décembre 2026)
 
 Demandes de Fatih, chapitre 2.
