@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.43 : l'image ne vibre plus contre les meubles (29 décembre 2026)
+
+Retour de Fatih. En marchant sans casque (ou en déplacement au stick), l'image vibrait près d'une table ou d'un décor : la hauteur du sol, mesurée à quelques centimètres près, faisait monter et descendre le corps à chaque image. Debout, on ne bouge plus pour un écart de moins de 4,5 cm, et un meuble repousse sur le côté seulement. La locomotion « singe » au casque n'est pas changée.
+
+Testé au simulateur : demarrage, canopee, deplacement, casquecanopee, corrections ; au laboratoire, 17 endroits où l'image vibrait, plus aucun. Pas essayé sur Quest.
+
 ## 10.42 : les caisses devant le choix du monstre retirées (29 décembre 2026)
 
 Demande de Fatih : les deux caisses en bois du coin cachaient le menu des monstres. Retirées du dessin et des collisions, et leur ombre effacée du sol.
