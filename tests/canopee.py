@@ -35,11 +35,15 @@ def ouvrir_caisse(j):
     j.js("() => { versCaisse(); sim(3); touche('e'); }"); avancer([j], 24); verifie(j.js("() => JEU.P.sac.has('machette') && JEU.P.sac.has('pistolet') && !JEU.P.malle && JEU.H.some(h => h.objet?.a === 'machette')"), f"caisse ouverte : {j.js('() => [[...JEU.P.sac], JEU.H.map(h => h.objet?.a), JEU.COF[0].et]')}")
 
 
+def prendre_machette(j):
+    j.js("() => { versCaisse(); sim(3); touche('e'); }"); avancer([j], 24); verifie(j.js("() => JEU.P.sac.size === 1 && JEU.P.sac.has('machette') && JEU.G.arme && JEU.H.some(h => h.objet?.a === 'machette')"), f"machette seule : {j.js('() => [[...JEU.P.sac], JEU.H.map(h => h.objet?.a), JEU.G.arme]')}")
+
+
 def canopee(L):
     """seul, au clavier : de l'arrivée au vol, avec le combat ; puis la suite démarre au chapitre 4"""
     L.neuf(); j = L.joueur(); j.seul(); jusque([j], "() => JEU.G.ph === 'planque' && JEU.P.zone === 'planque'", quoi='la planque'); j.js(OUTILS)
     # chapitre 1 et 2 : les mains vides aussi
-    j.js("() => { JEU.phase('salon1'); }"); jusque([j], "() => JEU.G.ph === 'salon1'", quoi='chapitre 1'); avancer([j], 6); ouvrir_caisse(j); jusque([j], "() => JEU.ZS.size + JEU.ZJ.size > 0", 200, 'le premier zombie, une fois armé')
+    j.js("() => { JEU.phase('salon1'); }"); jusque([j], "() => JEU.G.ph === 'salon1'", quoi='chapitre 1'); avancer([j], 6); avancer([j], 60); verifie(j.js("() => JEU.ZS.size + JEU.ZJ.size === 0 && !JEU.G.arme"), 'aucun zombie avant la machette'); prendre_machette(j); jusque([j], "() => JEU.ZS.size + JEU.ZJ.size > 0", 200, 'le premier zombie, une fois armé')
     j.js("() => { HI.terminer(1, 1, 300); JEU.phase('labo', { dir: 1 }); }"); jusque([j], "() => JEU.P.zone === 'labo'", quoi='le laboratoire'); avancer([j], 6); ouvrir_caisse(j)
     # la canopée : le camp, la caisse, une pièce, et il arrive
     j.js("() => { HI.terminer(2, 1, 300); JEU.P.sac.add('pompe'); JEU.phase('j1'); }"); jusque([j], "() => JEU.P.zone === 'jungle'", quoi='la canopée'); avancer([j], 8); x = j.js("() => JEU.P.tete.p.x"); verifie(x < -37, f'on arrive au camp : x = {x:.1f}'); verifie(j.js("() => HI.prochainDe(HI.bits())") == 3, 'chapitre 3 en cours'); ouvrir_caisse(j); verifie(j.js("() => JEU.P.sac.has('pompe')"), 'le fusil acheté avant est resté derrière')
