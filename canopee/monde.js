@@ -5,6 +5,7 @@ import { tex, objet } from './charge.js';
 import { Singe, VARIANTES } from './persos.js';
 import { lueurs, airForet, semence, sort } from './foret.js';
 import { batirCamp } from './camp.js';
+import { batirPorte } from './porte.js';
 
 let graine = 11;
 /** repart d'un hasard connu ; rend l'ancien : une carte construite plus tard est la même chez tout le monde */ export const graineA = n => { const a = graine; graine = n; return a; };
@@ -284,9 +285,9 @@ export function construire(scene) {
   // rochers scannés, souches, racines, troncs couchés
   const libre = (x, z, m = 2.8) => Math.hypot(x - ETANG.x, z - ETANG.z) > 7.5 && Math.hypot(x, z) > 5.5 && !A.some(o => Math.hypot(x - o[0], z - o[1]) < m) && !(Math.abs(x) < 9.5 && z < -24 && z > -48) && !(Math.abs(x) < 2.2 && z < 0) && !(x < 0 && Math.abs(z) < 2.4);
   for (let i = 0, t = 0; i < 24 && t < 300; t++) { const a = entre(0, 6.28), d = entre(8, 45), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!libre(x, z)) continue; const s = entre(.35, 1.05); placer('roc' + (1 + i % 4), x, sol(x, z) + .22 * s, z, entre(0, 6), s); cyl(x, z, s * .85, -3, sol(x, z) + s * .62); i++; }
-  for (let i = 0, t = 0; i < 9 && t < 200; t++) { const a = entre(0, 6.28), d = entre(9, 40), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!libre(x, z)) continue; if (i < 4) { placer('souche', x, sol(x, z) + .1, z, a * 7, 1.25); cyl(x, z, .62, -3, sol(x, z) + .5); } else if (i < 7) { placer('tronc', x, sol(x, z) + .06, z, a * 5, 1.5); } else { placer('racines', x, sol(x, z) - .1, z, a * 3, 1.1); cyl(x, z, .95, -3, sol(x, z) + 1.1); } i++; }
+  for (let i = 0, t = 0; i < 9 && t < 200; t++) { const a = entre(0, 6.28), d = entre(9, 40), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!libre(x, z)) continue; if (i < 4) { placer('souche', x, sol(x, z) + .1, z, a * 7, 1.25); cyl(x, z, .62, -3, sol(x, z) + .5); } else if (i < 7) { placer('tronc', x, sol(x, z) + .06, z, a * 5, 1.5); } else { /* la plaque de racines scannée laissait des éclats en l'air : une souche à sa place */ placer('souche', x, sol(x, z) + .1, z, a * 3, 1.35); cyl(x, z, .66, -3, sol(x, z) + .5); } i++; }
   /* entrée du laboratoire */
-  { const x = -45, y = sol(-43, 0); [-2.4, 2.4].forEach(z => mur('beton', 3, 4.4, 1.3, x, y + 2, z)); mur('beton', 3.2, 1.1, 6.2, x, y + 4.4, 0); mur('rouille', .3, 4, 3.6, x - .8, y + 2, 0); boite(x, y + 2, 0, 1.4, 3, 3.1); lampe(x + 1.8, y + 4, 0, '#ff2a1c', 1.7, 11, false); lampe(x + 1.6, y + 1, 0, '#46ff9a', .7, 7, false); for (let k = 0; k < 9; k++) bloc('beton', .05, .5, .32, k % 2 ? '#e0b62c' : '#1c1c18', x + 1.63, y + 4.4, (k - 4) * .65, 0, .5, 0, 0); }
+  { const x = -45, y = sol(-43, 0); batirPorte({ mettre, peindre, lampe }, x, y); boite(x, y + 2, 0, 1.4, 3, 3.1); }
 
   /* feu de camp et tables */
   for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; placer('roc' + (1 + i % 4), Math.cos(a) * .78, sol(0, 0) + .05, Math.sin(a) * .78, i * 2, .17); } for (let i = 0; i < 5; i++) { const a = i * 1.26; corde(V(Math.cos(a) * .55, .05, Math.sin(a) * .55), V(-Math.cos(a) * .06, .5, -Math.sin(a) * .06), .07, '#2e2018', 0, 2); }
