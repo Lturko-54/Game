@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.27 : plus de détail dans le Backroom (29 décembre 2026)
+
+Demande de Fatih : commencer la refonte par le Backroom, avec Sonnet. Sur la carte `couloirs` seulement : plinthes, corniches, prises, interrupteurs, grilles, feuilles au sol et câbles pendants (`details.js`, nouveau), joints et taches du faux plafond, coulures et salissures sur les murs, grain plus fin de près, grain sur les objets (`niveau.js`). La forme des objets et les monstres ne changent pas.
+
+`PROTO` inchangé. Essais : `demarrage`, `cartes`, `chap9`, `casque9`, captures avant et après au simulateur. Pas essayé sur un vrai Quest : la carte passe d'environ 128 000 à 230 000 triangles.
+
 ## 10.26 : les objets importants de l'histoire flottent (29 décembre 2026)
 
 Demande de Fatih : plus de socle sous la machette. Elle flotte, pointe en haut, tourne sur elle-même avec une légère oscillation dans un halo doux. Même effet pour les objets d'histoire à prendre : extincteur, coupe-boulons et trousse (chapitre 4), clé et pierre jaune (chapitre 5), pierre bleue (chapitre 7), pièces de radio (oscillation). Les fusibles flottaient déjà. Les caisses d'armes ne changent pas.
