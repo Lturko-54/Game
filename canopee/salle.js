@@ -17,10 +17,23 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), al = (a, b) => a + (b
 export const dansSalle = x => x < PORTE.x;
 const PA = { e: 0, k: 0, t: 0, der: 0 }; const REC = {}; /* meilleurs temps du groupe : id -> secondes */
 const lireRecord = () => { try { return +localStorage.hmParcours2 || 0; } catch (e) { return 0; } };
+/** le rideau du fond du couloir, peint en porte blindée : tôles rivetées, renforts, voyant rouge, bande de danger */
+function porteBlindee() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 640; const q = c.getContext('2d');
+  const g = q.createLinearGradient(0, 0, 512, 640); g.addColorStop(0, '#565b58'); g.addColorStop(.5, '#3a3f3d'); g.addColorStop(1, '#252927'); q.fillStyle = g; q.fillRect(0, 0, 512, 640);
+  for (let i = 0; i < 2600; i++) { q.fillStyle = Math.random() < .5 ? 'rgba(120,70,35,.16)' : 'rgba(0,0,0,.14)'; const r = 1 + Math.random() * 5; q.fillRect(Math.random() * 512, 640 - Math.random() ** 2 * 640, r, r * 2.2); }
+  const rivet = (x, y) => { q.fillStyle = '#171a19'; q.beginPath(); q.arc(x + 2, y + 2, 7, 0, 7); q.fill(); q.fillStyle = '#8b928e'; q.beginPath(); q.arc(x, y, 6, 0, 7); q.fill(); };
+  for (const y of [20, 210, 410]) { q.fillStyle = '#2c312f'; q.fillRect(0, y - 16, 512, 34); q.fillStyle = 'rgba(255,255,255,.14)'; q.fillRect(0, y - 16, 512, 3); for (let x = 24; x < 512; x += 58) rivet(x, y); }
+  for (const x of [16, 256, 496]) { q.fillStyle = 'rgba(10,12,11,.75)'; q.fillRect(x - 3, 0, 6, 640); for (let y = 60; y < 560; y += 64) { rivet(x - 14, y); if (x < 490) rivet(x + 14, y); } }
+  q.fillStyle = '#c9a227'; q.fillRect(0, 560, 512, 60); q.fillStyle = '#1b1a16'; for (let x = -60; x < 512; x += 80) { q.beginPath(); q.moveTo(x, 620); q.lineTo(x + 40, 620); q.lineTo(x + 100, 560); q.lineTo(x + 60, 560); q.fill(); }
+  q.fillStyle = '#14100e'; q.fillRect(150, 280, 212, 74); q.fillStyle = '#d9d2c0'; q.font = '700 34px system-ui,sans-serif'; q.textAlign = 'center'; q.fillText('ZONE FERMÉE', 256, 329);
+  const l = q.createRadialGradient(256, 130, 2, 256, 130, 46); l.addColorStop(0, '#fff0e8'); l.addColorStop(.25, '#ff4a2a'); l.addColorStop(1, 'rgba(255,40,20,0)'); q.fillStyle = l; q.fillRect(200, 74, 112, 112);
+  return c;
+}
 /** à la planque : le rideau du couloir et la porte battante. L'aile elle-même arrive avec la sandbox */
 export function batirSalle(o) {
   outils = o; PA.der = lireRecord(); batirPortes(S).catch(e => console.error(e));
-  { const [x, h, z, l] = NIVEAUX.planque.pts.rideau, av = lieu.v; aller('planque'); const p = boite(x, h / 2, z, .06, h / 2 + .02, l + .03, 0, { off: 0 }); aller(av); const c = document.createElement('canvas'); c.width = 16; c.height = 256; const q = c.getContext('2d'); for (let i = 0; i < 32; i++) { const g = q.createLinearGradient(0, i * 8, 0, i * 8 + 8); g.addColorStop(0, '#6d7274'); g.addColorStop(.5, '#4a4e50'); g.addColorStop(1, '#23272a'); q.fillStyle = g; q.fillRect(0, i * 8, 16, 8); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.BoxGeometry(.05, h, l * 2), new T.MeshStandardMaterial({ map: t, metalness: .55, roughness: .55 })); m.position.set(x, h * .5, z); S.add(m); rideau = { p, m, h, k: 0 }; }
+  { const [x, h, z, l] = NIVEAUX.planque.pts.rideau, av = lieu.v; aller('planque'); const p = boite(x, h / 2, z, .06, h / 2 + .02, l + .03, 0, { off: 0 }); aller(av); const c = porteBlindee(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.BoxGeometry(.05, h, l * 2), new T.MeshStandardMaterial({ map: t, metalness: .55, roughness: .55 })); m.position.set(x, h * .5, z); S.add(m); rideau = { p, m, h, k: 0 }; }
 }
 export function batirAile(q_) {
   if (pts || !outils) return; pts = q_; const { ouvrirMur, bouton, cadre } = outils, gr = GA = new T.Group(); S.add(GA);

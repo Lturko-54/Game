@@ -3,7 +3,7 @@
   "intro": "C'est Léa, à la radio. Le sérum de Morvan vous a rendus intelligents. Son équipe, il l'a tuée. Et elle a très faim. Vous, vous êtes juste poilus.",
   "tunnel1": "Tu entends ça ? Ne t'approche pas trop. Ce tunnel descend au labo de Morvan. C'est de là qu'ils remontent.",
   "tunnel2": "Il faut sortir d'ici. Suis le passage, jusqu'à la lumière verte. Morvan gardait tout au labo : c'est là qu'on saura ce qu'il vous a fait.",
-  "labo": "C'était un sas de capture. Évidemment. Frappe le cadenas de ta cage.",
+  "labo": "Réveille-toi ! Ils vous ont ramassés endormis, comme des colis. Frappe le cadenas de ta cage.",
   "jungle": "Ta petite radio n'émet pas assez pour que je te repère. Il m'en faut une vraie, en trois morceaux : un dans les arbres, un au fond de l'étang, un au pied du temple. Rien n'est jamais dans le même tiroir.",
   "gvient": "Attends. Tu entends ? Plus un oiseau. C'est lui. L'aveugle. Même tes pensées, tu les fais moins fort.",
   "vol": "Je vous tiens. Au fait, le corps de Morvan n'est plus au temple. Accrochez-vous, on s'en va.",
@@ -14,7 +14,9 @@
   "gaz1": "Ce gaz sent le métal. C'est de l'argent en poudre. Son sérum !",
   "gaz2": "Vous, ça vous chatouille. Eux, ça les réveille. Reculez !",
   "gaz3": "Morvan a mis son sérum dans le désinfectant. Évidemment. Il ne jette jamais rien.",
-  "couloir": "Ce couloir remonte à la surface. Les gardes l'empruntaient. Enfin… avant."
+  "couloir": "Ce couloir remonte à la surface. Les gardes l'empruntaient. Enfin… avant.",
+  "cap1": "Attends… ce sifflement. Ça vient du fond, derrière le rideau. Ne respirez pas !",
+  "cap2": "Du gaz. Morvan savait qu'on viendrait ici. Restez avec moi… restez…"
  },
  "morvan": {
   "j1m": "Journal de Morvan. Jour douze. Je râpe la pierre d'argent pour mon sérum. Le cobaye numéro quatre a ouvert sa cage tout seul. Il m'a souri. Je crois qu'il a compris.",
