@@ -2,11 +2,17 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
-## 10.31 : la porte du tunnel et les débris de la jungle (29 décembre 2026)
+## 10.32 : la porte du tunnel et les débris de la jungle (29 décembre 2026)
 
 Demandes de Fatih : la sortie du laboratoire dans la jungle n'était pas dessinée, et de la terre flottait en l'air. La porte est refaite (`porte.js`, nouveau) : arche en pierres taillées, passage voûté, porte blindée à deux battants avec volant et lampe en cage. Même place et même collision. La plaque de racines scannée, à deux endroits de la jungle, est remplacée par une souche.
 
 `PROTO` inchangé. Essais : `demarrage`, `cartes`, `canopee`, `arme`, `deplacement`, captures au simulateur. Pas essayé sur un vrai Quest.
+
+## 10.31 : chaque monstre n'a que sa compétence (29 décembre 2026)
+
+Demande de Fatih : quand on joue un monstre, il garde sa propre compétence, quels que soient la carte et le mode. Le sonar commun de La Chasse (toutes les 45 secondes) et de Contagion (toutes les 42 secondes) est retiré. Restent : écholocalisation de DARKMONKEY, liane de SKINLESS, vitesse de MORDÉLIA, décharge de FERROX.
+
+Fichier : `chasse.js`. `PROTO` inchangé. Essais : `demarrage`, `incarne`. Pas essayé sur un vrai Quest.
 
 ## 10.30 : néons plus discrets, modes hors Histoire plus clairs (29 décembre 2026)
 

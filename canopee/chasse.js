@@ -93,10 +93,10 @@ function arbitre(dt) {
   }
   if (C.e === 'fin' && C.t < 0) { if (C.jeu !== 'chabot' && L.length > 1 && C.r < (C.jeu === 'monstre' && L.length < 3 ? 4 : L.length)) manche(); else phase('planque'); }
 }
-/** l'hôte : sonar annoncé trois secondes avant ; un casque posé ne protège pas, et chacun marque des points au fil des secondes */
+/** l'hôte : un casque posé ne protège pas, et chacun marque des points au fil des secondes. Pas de sonar commun : chaque monstre n'a que sa compétence */
 function traquer(vifs) {
-  const C = G.ch, e = HC.duree - C.t, k = Math.floor(e / HC.sonar), r = HC.sonar - e % HC.sonar; for (const i of vifs) C.fuite[i] = Math.round(e);
-  if (r < 3 && C.t > 6 && C.sn < k * 2 + 1) { C.sn = k * 2 + 1; emettre({ k: 'cson', n: 0 }); } if (k > 0 && C.sn < k * 2) { C.sn = k * 2; emettre({ k: 'cson', n: 1 }); }
+  const C = G.ch, e = HC.duree - C.t; for (const i of vifs) C.fuite[i] = Math.round(e);
+ 
   for (const k in C.vies) { const i = +k; if (C.vies[k] > 0 && !C.m.includes(i) && autres.get(i)?.absent) { C.vies[k] = 0; etat(); emettre({ k: 'cabs', a: i }); } }
 }
 /** points de la manche : 100 par prise et 150 si tout le monde y passe ; une seconde tenue vaut un point, 100 de plus pour les survivants, 50 pour le dernier debout */
@@ -292,7 +292,7 @@ export function moiJoue(dt) {
   if (P.vue) { P.lampe = 0; P.perdu = 0; } else { mesBruits(dt); if (enBot()) montrerDoigt(dt); } for (const a of autres.values()) if (a.perdu && !a.terre && !a.absent && memeLieu(a.zone) && !estMonstre(a.id) && (a.sgT = (a.sgT || 0) - dt) < 0) { a.sgT = .5; const t = a.tete.p; poserTache(V(t.x, appui(t.x, t.y - .2, t.z), t.z), V(0, 1, 0), .18, 0); goutter(a.s.ep ? a.s.plaie([3, 4, 0, 1].find(k => a.perdu & BIT[k]) ?? 2).p : t, 5, null, .6); } if (P.perdu && !mien && (P.sgT = (P.sgT || 0) - dt) < 0) { P.sgT = .55; const t = P.tete.p; poserTache(V(t.x, appui(t.x, t.y - .2, t.z), t.z), V(0, 1, 0), .16, 0); if (Math.random() < .3) bruit(t, 3, 'sang'); }
   if (C.e === 'jeu' && !mien && !P.dehors) { C.ban.forEach((b, i) => { const g = BANM[i]; if (b[3] || !g) return; const q = tn.set(b[0], b[1], b[2]); let k = 0, f = 4; if (P.tete.p.distanceTo(q) < 2.8) { for (const h of H) { if (P.perdu & 1 << h.i) continue; const e = pression(b, h.ext); if (e > k) { k = e; f = 2.6 + Math.max(0, h.v.length() - .3) * 2.2; if (e > g.but + .12) vibrer(h, .25 + e * .5, 18); } } if (b[4] !== MUR && P.sol && Math.hypot(P.tete.p.x - b[0], P.tete.p.z - b[2]) < .36 && Math.abs(pieds() - b[1]) < .25) k = 1; } g.but = k; g.tk = k > .93 ? (g.tk || 0) + dt : 0; if (g.tk > (b[4] === MUR ? 0 : .12) && temps > (P.bT || 0)) { P.bT = temps + .35; H.forEach(h => pression(b, h.ext) > .5 && vibrer(h, 1, 90)); hote({ k: 'cban', i, f }); } }); if (C.ouvert && sortieM && P.tete.p.distanceTo(tn.copy(sortieM.position).setY(P.tete.p.y)) < 1.35 && Math.abs(P.tete.p.y - sortieM.position.y) < 3 && temps > (P.dT || 0)) { P.dT = temps + 1; hote({ k: 'cdeh' }); } }
   if (mien) { if (temps < (G.gele || 0)) { const p = ptsDe(C.niveau).monstre[0]; if (Math.hypot(P.tete.p.x - p[0], P.tete.p.z - p[2]) > 1.6) placer(p); objectifSet(`Tu es ${nomForme(N.moi)}. Départ dans ${Math.ceil(G.gele - temps)} s`); } else { majPouvoir(); if (!(G.etourdi > temps)) chasser(dt); } }
-  if (N.hote && C.jeu === 'contagion' && C.e === 'jeu' && (SON.p -= dt) < 0) { SON.p = 42; emettre({ k: 'csonar' }); } if (C.jeu === 'monstre') moiTraque(dt, mien);
+  if (C.jeu === 'monstre') moiTraque(dt, mien);
   /* lampe de poche : les niveaux sombres */
   if (NIVEAUX[C.niveau] && P.zone === C.niveau) { const f = tn.set(0, -.06, -1).applyQuaternion(P.tete.q); lampePoche(0, P.tete.p, f, P.lampe ? 3.1 : 0); let b = null, d = 1e9; for (const a of autres.values()) if (a.lampe && memeLieu(a.zone) && !a.absent) { const e = a.tete.p.distanceTo(P.tete.p); if (e < d) { d = e; b = a; } } if (b) lampePoche(1, b.tete.p, f.set(0, -.06, -1).applyQuaternion(b.tete.q), 3.1); else lampePoche(1, P.tete.p, f, 0); }
 }
