@@ -15,7 +15,7 @@ from appareil import veille, gardien
 from incarne import vestiaire, incarne, casqueincarne, bureau
 from corrections import pause, corrections
 from decor import stand, ballons, impacts
-from canopee import chapitres, canopee, canopee2, casquecanopee
+from canopee import chapitres, canopee, canopee2, casquecanopee, treuil, casquetreuil
 from histoire import chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11, chap12, casque12, renfort
 
 EN_LIGNE = 'https://lturko-54.github.io/Game/canopee/index.html'
@@ -298,7 +298,7 @@ def morvan(L):
     avancer(g, 20); r = [q.js(f"() => [!!{B}, JEU.CORPS.length]") for q in g]; verifie(r[0] == r[1] and not r[0][0] and r[0][1] >= 4, f'mort et morceaux : {r}'); sain(*g); return f'cinq pustules, deux bras, ventre, cœur ; {r[0][1]} morceaux chez les deux'
 
 
-TOUS = [demarrage, bureau, cartes, deplacement, arme, fusils, decoupe, piece, rapport, salon, versions, bac, bras2, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, bloc, casquebloc, veille, gardien, chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11, chap12, casque12, renfort, vestiaire, incarne, casqueincarne, pause, corrections, chapitres, canopee, canopee2, casquecanopee, stand, ballons, impacts, quatre]
+TOUS = [demarrage, bureau, cartes, deplacement, arme, fusils, decoupe, piece, rapport, salon, versions, bac, bras2, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, bloc, casquebloc, veille, gardien, chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11, chap12, casque12, renfort, vestiaire, incarne, casqueincarne, pause, corrections, chapitres, canopee, canopee2, casquecanopee, treuil, casquetreuil, stand, ballons, impacts, quatre]
 
 if __name__ == '__main__':
     mots = [a for a in sys.argv[1:] if not a.startswith('--')]; choix = [t for t in TOUS if not mots or t.__name__ in mots]; L, rates = Labo(EN_LIGNE if '--en-ligne' in sys.argv else None), 0
