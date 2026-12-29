@@ -1,4 +1,5 @@
 // Hard Monkey — le mur d'information de la planque : des onglets, des pages courtes qu'on lit au casque.
+import { habiller } from './cadres.js';
 const OS = 'Oswald,"Arial Narrow",system-ui,sans-serif', SY = 'system-ui,sans-serif';
 export const ONGLETS = [['neuf', 'Nouveautés'], ['aide', 'Commandes'], ['regles', 'Règles'], ['monstres', 'Monstres']];
 const PAGES = {
@@ -11,11 +12,11 @@ const PAGES = {
 };
 export const pagesDe = o => o === 'monstres' ? 4 : PAGES[o].length;
 export function ecranInfo(c, w, h, o, k) {
-  const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#17130e'); g.addColorStop(1, '#070605'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.clearRect(0, 0, w, h); habiller(c, 0, 0, w, h);
   const l = PAGES[o], [titre, lignes] = l[k % l.length]; c.textAlign = 'left';
-  c.fillStyle = '#ffcf7a'; c.font = `700 40px ${OS}`; c.fillText(titre, 26, 58, w - 52); c.fillStyle = '#6b4a2a'; c.fillRect(26, 74, w - 52, 3);
-  c.fillStyle = '#f0e2c8'; c.font = `500 25px ${SY}`; lignes.forEach((t, i) => c.fillText(t, 26, 118 + i * 38, w - 52));
-  c.fillStyle = '#a08c78'; c.font = `600 20px ${SY}`; c.textAlign = 'right'; c.fillText(`Page ${k % l.length + 1} / ${l.length} · touche l'écran : suite`, w - 20, h - 18);
+  c.fillStyle = '#ffcf7a'; c.font = `700 40px ${OS}`; c.fillText(titre, 40, 64, w - 80); c.fillStyle = '#8a6436'; c.fillRect(40, 80, w - 80, 3); c.fillRect(40, 86, 90, 3);
+  c.fillStyle = '#f0e2c8'; c.font = `500 25px ${SY}`; lignes.forEach((t, i) => c.fillText(t, 40, 122 + i * 36, w - 80));
+  c.fillStyle = '#a08c78'; c.font = `600 20px ${SY}`; c.textAlign = 'right'; c.fillText(`Page ${k % l.length + 1} / ${l.length} · touche l'écran : suite`, w - 46, h - 28);
 }
 export function ecranOnglet(c, w, h, nom, choisi, sur) {
   c.beginPath(); c.roundRect(3, 3, w - 6, h - 6, 12); c.fillStyle = choisi ? '#5a3312' : '#15110d'; c.fill(); c.lineWidth = sur ? 6 : 4; c.strokeStyle = choisi ? '#ffb43a' : sur ? '#fff3da' : '#6b4a2a'; c.stroke();

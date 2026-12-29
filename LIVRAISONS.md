@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.35 : vestiaire façon boutique et tableaux habillés (29 décembre 2026)
+
+Demande de Fatih. Le mur « Ton monstre » disparaît : on choisit son monstre sous le mur d'information, onglet « Monstres », avec le dossier. Cartes des skins colorées selon le prix (vert 0,99 €, bleu 1,99 €, or 2,99 €), carte visée agrandie, vitrine avec le prix derrière le singe de démonstration, qui salue, se frappe le torse et montre ses bras. Cadres biseautés sur les panneaux. Aucun paiement, tout reste portable. Affiches des skins : après les images de GPT.
+
+Fichiers : `cadres.js` (nouveau), `vestiaire.js`, `planque.js`, `infos.js`, `tableau.js`, `index.html`. `PROTO` inchangé. Essais : `demarrage`, `vestiaire`, `bureau`, images au faux casque. Pas essayé sur un vrai Quest.
+
 ## 10.34 : nouvelles images des monstres sur les affiches (29 décembre 2026)
 
 Demande de Fatih : les images des monstres des affiches étaient moches. Les quatre portraits (dossier des monstres, mur de vote, choix du monstre) sont refaits à partir des modèles du jeu : pose menaçante, gueule ouverte, lumière d'affiche, contours nets. Les portraits des skins ne changent pas.
