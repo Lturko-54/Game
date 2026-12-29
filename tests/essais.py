@@ -180,7 +180,7 @@ def physique(L):
     L.neuf(); j = L.joueur(760, 440); j.casque(); j.attendre_sandbox()
     j.js("() => { JEU.teleporter(-43.2, 17.6, 0, 2.4); pasx(40); JEU.P.protege = 1e9; JEU.bac.BA.calme = 1; }"); j.js((RACINE / 'tests' / 'mains.js').read_text(encoding='utf8'))
     nu, sol = j.js("() => versLeSol(null)"), {k: j.js("k => versLeSol(k)", k) for k in ('katana', 'machette', 'hache', 'masse')}; verifie(nu > .1, f'à main nue, le poing doit porter le corps : {nu}'); verifie(max(sol.values()) < .01, f'une lame vers le sol soulève le joueur : {sol}')
-    lent, m = j.js("() => planterEtMonter(1.2, .4)"), j.js("() => planterEtMonter(3.6, .4)"); verifie(not lent['plante'], 'un simple contact plante la lame'); verifie(m['plante'] and m['etat'] == 'EMBEDDED_WALL' and m['prise'] and m['monte'] > .35 and m['sortie'], f'ancrage au mur : {m}')
+    lent, m = j.js("() => planterEtMonter(1.2, .4)"), j.js("() => planterEtMonter(3.6, .4)"); verifie(not lent['plante'], 'un simple contact plante la lame'); verifie(not m['plante'] and not m['prise'], f'une lame ne doit plus se planter dans un mur : {m}')
     b = j.js("() => arracherBras()"); verifie(b['tenu'] == 8 and b['cou'] == 1 << 8 and b['vivant'] and b['debout'] and b['hp'][1] > b['hp'][0] * .6 and b['enMain'] == 8, f'bras arraché : {b}')
     c, t = j.js("() => ecarteler(2, 9)"), j.js("() => ecarteler(2, 3)"); verifie(c['deux'] and c['cou'] == 1 << 8 and c['mains'] == [-1, 8] and c['k'] >= 1, f'épaule : {c}'); verifie(t['cou'] == 1 << 3 and t['mains'] == [-1, 3], f'cou : {t}'); mou = j.js("() => ecarteler(2, 9, .12)"); verifie(mou['deux'] and not mou['cou'], f'sans vraie traction, rien ne doit céder : {mou}'); sain(j)
     j.fermer(); L.neuf(); g = L.groupe(2); a, i = g; dedans(g)
@@ -189,7 +189,7 @@ def physique(L):
     i.js("n => { const c = JEU.CORPS.find(c => c.ori === n); ZO.detacher(c, 5, JEU.V(1, 0, 0), null, 1); }", n); avancer(g, 14); a.js("n => { const c = JEU.CORPS.find(c => c.ori === n && c.r < 0); ZO.eclaterCrane(c, JEU.V(1, 0, 0)); }", n); avancer(g, 14)
     r = [q.js("() => JEU.CORPS.map(c => c.r + ':' + c.cou).sort().join(' ')") for q in g]; verifie(r[0] == r[1] == '-1:40 5:32', f'ruptures vues différemment : {r}')
     i.js("() => JEU.hote({ k: 'sbb', b: 'imm' })"); avancer(g, 20); i.js("() => { for (const z of JEU.ZJ.values()) JEU.frapperZ(z, 3, 999, JEU.V(1, 0, .3), 1, JEU.moignon(z, 3).p, 'arrache'); }"); avancer(g, 150); r = [q.js("() => [JEU.ZJ.size, [...JEU.ZJ.values()].every(z => z.cou >> 3 & 1)]") for q in g]; verifie(r == [[2, True]] * 2, f'zombies immortels : {r}'); i.js("() => JEU.hote({ k: 'sbb', b: 'neufs' })"); avancer(g, 60); r = [q.js("() => [JEU.ZJ.size, [...JEU.ZJ.values()].some(z => z.cou), JEU.CORPS.length]") for q in g]; verifie(r == [[3, False, 0]] * 2, f'remise à neuf : {r}'); sain(*g)
-    return f"lame vers le sol {max(sol.values()):.2f} m (main nue {nu:.2f}), hissé de {m['monte']:.2f} m, épaule cède à {c['a']:.2f} m, cou à {t['a']:.2f} m"
+    return f"lame vers le sol {max(sol.values()):.2f} m (main nue {nu:.2f}), rien ne se plante dans un mur, épaule cède à {c['a']:.2f} m, cou à {t['a']:.2f} m"
 
 
 def portes(L):

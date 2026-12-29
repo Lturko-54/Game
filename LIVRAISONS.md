@@ -2,11 +2,19 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
-## 10.20 : trois améliorations visuelles (29 décembre 2026)
+## 10.21 : trois améliorations visuelles (29 décembre 2026)
 
 Demande de Fatih, après l'audit visuel : contre-jour sur le feuillage (`monde.js`), variation de teinte sur les grandes surfaces unies des cartes (`niveau.js`), reflets cuits à partir de chaque carte pour le métal, les armes et le sang (`reflets.js`, nouveau, appelé par `jeu.js`). Les reflets sont pris une fois par carte et par partie, à la première image : un court à-coup est possible à cet instant.
 
 `PROTO` inchangé. Essais : `demarrage`, `cartes`, captures avant et après au simulateur. Pas essayé sur un vrai Quest, fluidité non mesurée.
+
+## 10.20 : la machette au centre, plus de lames dans les murs (29 décembre 2026)
+
+Demande de Fatih (liste des 49 améliorations, chapitre 1). À la planque, le chapitre 1 commence dans la salle de vote : plus de caisse ni de pistolet, une seule machette posée au centre. Aucun zombie avant de l'avoir prise ; la prendre lance les dialogues, puis les zombies arrivent. À plusieurs, chacun a la sienne une fois prise, et la première prise lance l'histoire. La version « chez toi » (salon) ne change pas.
+
+Autre demande de Fatih : plus aucune arme ne se plante dans un mur (machette, katana, hache, pied-de-biche), trop de défauts selon la surface. Les lames se plantent toujours dans les corps.
+
+Fichiers : `jeu.js`, `ancrage.js`, `index.html`, `version.js`, `tests/`. `PROTO` passe à 112. Essais : `demarrage`, `canopee`, `canopee2`, `casquecanopee`, `corrections`, `physique`, `arme`, `decoupe`. Pas essayé sur un vrai Quest.
 
 ## 10.19 : Contagion sans chronomètre, comme Gorilla Tag (29 décembre 2026)
 
