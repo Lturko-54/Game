@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.57 : téléphone, les tableaux ne doivent plus revenir vides (29 décembre 2026)
+
+Retour de Fatih (capture) : après avoir quitté l'application puis être revenu, le mur des skins était vide. Cause probable : Android efface les toiles 2D gardées par la puce graphique. Sur téléphone et tablette, elles sont maintenant gardées en mémoire ; rien ne change sur Quest ni sur PC.
+
+Fichiers : `index.html`. `PROTO` inchangé. Essais : `demarrage`, `vestiaire`, et un démarrage avec un navigateur Android simulé. Panne non reproduite au simulateur : à confirmer sur le téléphone.
+
 ## 10.56 : un skin ne se charge plus qu'après « Valider » (29 décembre 2026)
 
 Retour de Fatih sur PC : les skins se chargeaient au survol et ralentissaient le jeu. Viser une carte ne fait plus que l'agrandir ; cliquer la sélectionne (cadre turquoise, portrait et prix à droite) ; « Valider » charge le singe en 3D, puis Essayer et Acheter apparaissent.
