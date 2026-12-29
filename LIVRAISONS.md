@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.42 : les caisses devant le choix du monstre retirées (29 décembre 2026)
+
+Demande de Fatih : les deux caisses en bois du coin cachaient le menu des monstres. Retirées du dessin et des collisions, et leur ombre effacée du sol.
+
+Fichiers : `mod/planque.bin`, `mod/planque_l.webp`. `PROTO` inchangé. Essais : `demarrage`, image au faux casque. Pas essayé sur un vrai Quest.
+
 ## 10.41 : les zombies à terre se traînent avec les mains (29 décembre 2026)
 
 Retour de Fatih. Un zombie à terre n'avance plus que quand une main posée tire son corps ; les épaules vont vers cette main et le bassin suit avec du retard, au lieu de pivoter sur place. Il tourne plus lentement. Sans bras, il n'avance plus et ne tourne plus.
