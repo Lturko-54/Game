@@ -2,7 +2,7 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
-## 10.38 : histoire corrigée, voix refaites, couloir de sortie (29 décembre 2026)
+## 10.39 : histoire corrigée, voix refaites, couloir de sortie (29 décembre 2026)
 
 Demandes de Fatih sur l'histoire.
 - Incohérences des chapitres corrigées, avec un peu d'humour ; six nouvelles répliques au chapitre 1.
@@ -11,6 +11,14 @@ Demandes de Fatih sur l'histoire.
 - Pendant le chapitre 1, les panneaux de la planque sont rangés et les écrans éteints.
 - Après la dernière porte du laboratoire : un couloir sombre jusqu'à une lumière verte, puis la jungle.
 - Portails de la planque et anneau ouvert : rester une seconde devant déclenche un son propre à chaque portail, puis on y entre.
+
+## 10.38 : la boutique de fin de chapitre (29 décembre 2026)
+
+Demandes de Fatih.
+- Quand un chapitre de l'Histoire est fini, une boutique s'ouvre devant chaque joueur (`boutique.js`, nouveau) : les 4 sérums (prix inchangés) et 8 armes au prix de leur force (batte 400, pied-de-biche 600, grenades 900, hache 1200, fusil à pompe 1600, katana 1800, masse 2200, carabine 3000). On touche deux fois pour acheter, puis « Continuer ».
+- Plus de caisses d'armes au laboratoire ni dans la canopée, ni d'étagères de sérums dans ces chapitres. La survie, le chapitre 11 et le jeu dans la pièce ne changent pas.
+
+Testé au simulateur : demarrage, canopee, canopee2, casquecanopee, corrections, un achat. Pas essayé sur Quest. Reprendre un chapitre sauvegardé rend les points et objets d'avant la boutique.
 
 ## 10.37 : FERROX, tête replacée (29 décembre 2026)
 
