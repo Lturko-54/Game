@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.18 : le mail de contact sur le mur d'information (29 décembre 2026)
+
+Demande de Fatih : afficher red4lifegames@gmail.com (RED4LIFE Games), onglets Nouveautés et Règles.
+
+Fichier : `infos.js`. `PROTO` inchangé. Essais : `demarrage`, `bureau`. Pas essayé sur un vrai Quest.
+
 ## 10.17 : le mur d'information de la planque (28 décembre 2026)
 
 Demande de Fatih : remplacer l'écran à droite du bureau par un mur d'information. Quatre onglets : Nouveautés, Commandes, Règles, Monstres (l'ancien dossier). On touche l'écran pour la page suivante. Les retours des joueurs ne sont pas encore faits.

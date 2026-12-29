@@ -2,12 +2,12 @@
 const OS = 'Oswald,"Arial Narrow",system-ui,sans-serif', SY = 'system-ui,sans-serif';
 export const ONGLETS = [['neuf', 'Nouveautés'], ['aide', 'Commandes'], ['regles', 'Règles'], ['monstres', 'Monstres']];
 const PAGES = {
-  neuf: [['Version 10.17', ['Ce mur d\'information remplace le dossier des monstres,', 'qui reste dans l\'onglet « Monstres ».', '', 'Le laser marche sur les trois écrans du bureau.']],
+  neuf: [['Version 10.18', ['Ce mur d\'information remplace le dossier des monstres,', 'qui reste dans l\'onglet « Monstres ».', '', 'Le laser marche sur les trois écrans du bureau.', '', 'Contact (RED4LIFE Games) :', 'red4lifegames@gmail.com']],
     ['Le poste multijoueur', ['Écran de gauche : crée un groupe ou tape un code.', 'Écran du milieu : les joueurs de ton groupe.', 'Écran de droite : les serveurs publics.']]],
   aide: [['Les manettes', ['Grip : grimper, prendre, ouvrir, arracher', 'Gâchette : tirer, choisir', 'B ou X maintenu : la roue des armes (en chasse : la lampe)', 'A : lancer, sauter', 'Y : options et retour à la planque', 'Clic du joystick gauche : ton objectif']],
     ['Se déplacer avec les bras', ['Pose les mains au sol et pousse vers l\'arrière.', 'Lève les mains pour garder ton élan, repose-les pour freiner.', 'Contre un mur : tire main après main pour grimper.', 'Pousse le sol vers le bas pour sauter.']]],
   regles: [['Bien jouer ensemble', ['Respecte les autres joueurs : ni insultes, ni haine,', 'ni harcèlement.', 'Des enfants peuvent t\'entendre.', 'Pas de triche.']],
-    ['Un joueur te gêne ?', ['Coupe sa voix : bouton Y, options, page des joueurs.', 'L\'hôte du groupe peut l\'exclure au même endroit.', 'Tu peux aussi quitter le groupe quand tu veux.']]]
+    ['Un joueur te gêne ?', ['Coupe sa voix : bouton Y, options, page des joueurs.', 'L\'hôte du groupe peut l\'exclure au même endroit.', 'Tu peux aussi quitter le groupe quand tu veux.', 'Pour le signaler : red4lifegames@gmail.com']]]
 };
 export const pagesDe = o => o === 'monstres' ? 4 : PAGES[o].length;
 export function ecranInfo(c, w, h, o, k) {
