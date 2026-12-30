@@ -34,12 +34,22 @@ function ecrire() {
   else { w('TEMPS', 40, 56, '700 32px', '#8a97a2'); w(actif ? Math.ceil(reste) + ' s' : '45 s', 40, 156, '700 96px', actif && reste < 10 ? '#ff5a3a' : '#ffffff'); w('SCORE', 330, 56, '700 32px', '#8a97a2'); w(String(moi), 330, 156, '700 96px', '#ffd23a'); w('RECORD', 610, 56, '700 32px', '#8a97a2'); w(String(E.rec), 610, 156, '700 96px', '#7fd6ff'); w('DERNIER', 860, 56, '700 32px', '#8a97a2'); w(E.der || '-', 860, 140, '700 60px', '#ffffff', 'left', 140); w(l.length > 1 ? l.slice(0, 4).map(([i, v], r) => `${r + 1}. ${+i === N.moi ? 'Toi' : nomDe(+i)} ${v}`).join('    ') : actif ? 'Loin = plus de points. Ne tire pas sur les singes bleus.' : 'Appuie sur DÉPART, sur le comptoir.', 40, 204, '600 28px', '#c9d3da', 'left', 940); } pan.t.needsUpdate = true;
 }
 /** quatre joueurs : un fusil et un pistolet devant chaque couloir ; à droite, le fusil laisse la place au bouton */
-const postes = () => D.co.flatMap((x, c) => D.armes.map(([k, , y, z]) => [k, x + (k === 'carabine' ? c === 3 ? -.72 : -.5 : .45), y, z]));
-/** les modèles posés sur le comptoir sont des copies d'une même forme : on en ajoute aux places qui manquent */
+const postes = () => D.co.flatMap((x, c) => D.armes.map(([k, , y, z]) => [k, x + (k === 'carabine' ? c === 3 ? -.78 : -.45 : .45), y, z]));
+/** les modèles posés sur le comptoir sont des copies d'une même forme : on en ajoute aux places qui manquent, couchées sur le flanc, le canon dans la longueur du comptoir, les organes de visée vers les cibles */
+const COUCHE = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(V(1, 0, 0), V(0, 0, 1), V(0, -1, 0))); /* les modèles ont leur canon suivant x, le haut suivant y */
+/** la boîte d'un modèle tel qu'il est posé : forme b, centre c, taille e, tourné par q (autour du point posé) */
+const posee = (b, c, e, q) => { const r = new T.Box3(), v = V(); for (let i = 0; i < 8; i++) r.expandByPoint(v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(c).multiplyScalar(e).applyQuaternion(q)); return r; };
 let poses = null; function garnir() {
-  const gr = NIVEAUX.bac.groupe; if (poses === gr) return; const l = gr.children.filter(m => D.armes.some(a => a[0] === m.nom)); if (!l.length) return; poses = gr; const faits = new Map();
-  for (const m of l) { const g = m.geometry, [k, ax, , az] = D.armes.find(a => a[0] === m.nom); if (!faits.has(k)) { const P0 = g.attributes.iP, n = g.instanceCount; let i0 = -1, d = 1; for (let i = 0; i < n; i++) { const e = Math.hypot(P0.getX(i) - ax, P0.getZ(i) - az); if (e < d) { d = e; i0 = i; } } if (i0 < 0) continue; const dx = postes().filter(p => p[0] === k).map(p => p[1] - ax), o = {}; for (const q of ['iP', 'iQ', 'iU', 'iC']) { const s = g.attributes[q].array, a = new Float32Array((n + 3) * 4); a.set(s); dx.forEach((v, j) => { const c = j ? n + j - 1 : i0; a.set(s.subarray(i0 * 4, i0 * 4 + 4), c * 4); if (q === 'iP') a[c * 4] += v; }); o[q] = new T.InstancedBufferAttribute(a, 4); } faits.set(k, { o, n: n + 3 }); }
-    const f = faits.get(k); g.dispose(); /* sinon le moteur garde l'ancien nombre de copies */ for (const q in f.o) g.setAttribute(q, f.o[q]); g.instanceCount = f.n; g.boundingSphere.radius += 5; }
+  const gr = NIVEAUX.bac.groupe; if (poses === gr) return; const l = gr.children.filter(m => D.armes.some(a => a[0] === m.nom)); if (!l.length) return; poses = gr;
+  for (const [k, ax, , az] of D.armes) {
+    const ms = l.filter(m => m.nom === k); if (!ms.length) continue; const g0 = ms[0].geometry, P0 = g0.attributes.iP, n = g0.instanceCount; let i0 = -1, d = 1; for (let i = 0; i < n; i++) { const e = Math.hypot(P0.getX(i) - ax, P0.getZ(i) - az); if (e < d) { d = e; i0 = i; } } if (i0 < 0) continue;
+    const boite = new T.Box3(); for (const m of ms) { m.geometry.computeBoundingBox(); boite.union(m.geometry.boundingBox); }
+    const c = ms[0].material.uniforms.uC.value, e = P0.getW(i0), Q = g0.attributes.iQ, avant = posee(boite, c, e, new T.Quaternion(Q.getX(i0), Q.getY(i0), Q.getZ(i0), Q.getW(i0))), apres = posee(boite, c, e, COUCHE), m0 = avant.getCenter(V()), m1 = apres.getCenter(V());
+    /* même endroit du comptoir, le flanc posé sur le plateau */
+    const x = P0.getX(i0) + m0.x - m1.x, y = D.tir[1] + .001 - apres.min.y, /* D.tir : le bouton, posé sur le plateau */ z = P0.getZ(i0) + m0.z - m1.z, dx = postes().filter(p => p[0] === k).map(p => p[1] - ax), o = {};
+    for (const q of ['iP', 'iQ', 'iU', 'iC']) { const s = g0.attributes[q].array, a = new Float32Array((n + 3) * 4); a.set(s); dx.forEach((v, j) => { const t = (j ? n + j - 1 : i0) * 4; a.set(s.subarray(i0 * 4, i0 * 4 + 4), t); if (q === 'iP') { a[t] = x + v; a[t + 1] = y; a[t + 2] = z; } if (q === 'iQ') COUCHE.toArray(a, t); }); o[q] = new T.InstancedBufferAttribute(a, 4); }
+    for (const m of ms) { const g = m.geometry; g.dispose(); /* sinon le moteur garde l'ancien nombre de copies */ for (const q in o) g.setAttribute(q, o[q]); g.instanceCount = n + 3; g.boundingSphere.radius += 5; }
+  }
 }
 const la = () => (P.zone === 'bac' || P.zone === 'planque') && !!NIVEAUX.bac?.groupe.visible && !!NIVEAUX.bac.pts.stand, pres = () => D && P.zone === 'bac' && P.tete.p.z > D.devant - 9 && Math.abs(P.tete.p.x - (D.x0 + D.x1) / 2) < 16;
 export function majStand(dt) {
