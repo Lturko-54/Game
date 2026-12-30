@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.68 : un monstre qui te tient ne te lâche plus tout seul (30 décembre 2026)
+
+- Quand un monstre attrapait le joueur et le traînait, les mains traînées avec le corps passaient pour des coups de poing : il lâchait prise presque aussitôt, une fois sur deux environ dans les essais. Désormais, en casque et tant qu'on est tenu, seul un vrai geste du bras compte comme un coup. Frapper pour se libérer marche toujours, secouer les bras et serrer les gâchettes sans bras aussi.
+
+Essayé dans le simulateur seulement : demarrage, arme, casquecanopee, canopee, incarne, casqueincarne, casque8 et casque10 réussis.
+
 ## 10.67 : du relief sur les murs et les sols, le noir du tunnel en fondu (30 décembre 2026)
 
 Demande de Fatih : « il y a aucun relief sur les textures », « mur, sol, sur tout », et « plus de fondu sur le noir ».
