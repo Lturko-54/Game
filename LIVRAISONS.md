@@ -2,6 +2,18 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.67 : du relief sur les murs et les sols, le noir du tunnel en fondu (30 décembre 2026)
+
+Demande de Fatih : « il y a aucun relief sur les textures », « mur, sol, sur tout », et « plus de fondu sur le noir ».
+
+- Relief en profondeur (canopee/relief.js) sur les murs, sols et plafonds de la planque, de la sandbox, du bloc, des couloirs, de l'école, du complexe, de la maison et du laboratoire, et sur la terre de la jungle et de la clairière. L'œil suit la surface derrière le mur : les joints se creusent, les pierres et les briques ressortent, et jettent une ombre dessous. Technique : parallax occlusion mapping. On creuse au lieu de faire dépasser : le sang, les affiches et les boutons posés sur les murs restent visibles, les collisions ne changent pas.
+- 25 images de creux (canopee/mod/t_*_h.webp, un mégaoctet en tout) faites par outils/hauteurs.py. Il a montré que la plupart des images de relief étaient lues à l'envers en hauteur dans ces cartes : corrigé. Béton, sol en béton, carrelage et murs de l'école n'avaient presque pas de relief : refait.
+- Coût : six ou dix lectures d'image de plus par point à moins de onze mètres, aucun triangle ni dessin de plus. En casque, si la cadence reste sous 80 % pendant huit secondes, le relief s'éteint en douceur ; il revient si le ralentissement venait d'ailleurs.
+- Tunnel du chapitre 1 : le noir s'étale sur quatre mètres de murs, de sol et de plafond, en ondulant, avec des nappes de brouillard de plus en plus légères ; les morts sortent peu à peu de l'ombre.
+- Non couverts : rochers, écorces, tôles et meubles ; damier de l'école (image de relief qui ne lui correspond pas).
+
+Essayé dans le simulateur seulement : demarrage, relief (nouveau), salon, corrections, rondes, laboratoire, casquebloc, canopee, chap8, chapitres, bac réussis. casquecanopee (les gâchettes ne libèrent plus sans bras) et impacts (matière du comptoir du stand) échouent, et échouaient déjà pareil en 10.66. Pas mesuré sur un Quest : c'est le point à surveiller.
+
 ## 10.66 : les armes du stand posées à plat (30 décembre 2026)
 
 Demande de Fatih. Les fusils et pistolets du comptoir sont couchés sur le flanc, dans la longueur du plateau.

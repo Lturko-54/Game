@@ -63,3 +63,20 @@ def rondes(L):
     for i, q in enumerate([*g]):
         if q.erreurs: raise AssertionError(f'erreur chez le joueur {i + 1} : {q.erreurs[:2]}')
     return f'{len(r)} rondes, arrêt le plus long {max(m for m, _, _ in r)} s ; un mort sort du noir chez les deux joueurs, puis la porte se referme'
+
+
+def relief(L):
+    """les murs et les sols ont leurs creux dans chaque carte, sans erreur de la carte graphique ; en casque trop lent, le relief s'éteint, et revient s'il n'y était pour rien ; le noir du tunnel s'étale puis se retire"""
+    L.neuf(); j = L.joueur(400, 240); m = []; j.page.on('console', lambda c: m.append(c.text) if 'THREE.WebGLProgram' in c.text else None); j.seul()
+    j.js("async () => { for (let i = 0; i < 200 && !['couloirs', 'ecole', 'complexe', 'bac'].every(k => JEU.NIVEAUX[k]); i++) await new Promise(f => setTimeout(f, 200)); }")
+    r = j.js("""() => { const s = JEU.S.children.map(o => o.visible), f = {}; for (const k in JEU.NIVEAUX) { JEU.S.children.forEach(o => { if (!o.isLight) o.visible = false; }); const N = JEU.NIVEAUX[k]; N.groupe.visible = true; JEU.R.setRenderTarget(null); JEU.R.render(JEU.S, JEU.cam); f[k] = N.coque.material.filter(q => q.defines?.CREUX && q.uniforms.hau.value?.image).length; }
+      JEU.S.children.forEach((o, i) => o.visible = s[i]); return f; }""")
+    if len(r) < 5 or any(not n for n in r.values()): raise AssertionError(f'pas de relief : {r}')
+    if m: raise AssertionError(f'la carte graphique refuse : {m[0][:300]}')
+    v = j.js("""() => { const l = [], f = JEU.veillerRelief, va = (s, c) => { for (let i = 0; i < s * c; i++) f(1 / c, true, 72); l.push(+JEU.relief.value.toFixed(2)); }; f(0, false); va(20, 72); va(12, 45); va(12, 45); f(0, false); va(12, 45); va(12, 72); va(12, 72); f(0, false); l.push(JEU.relief.value); return l; }""")
+    if v != [1, 0, 1, 0, 0, 0, 1]: raise AssertionError(f'surveillance de la cadence : {v}')
+    j.js("async () => { JEU.phase('salon1', { ens: 1 }); window.NI = await import('./niveau.js'); JEU.P.protege = 1e9; }"); avancer([j], 10); a = j.js("() => NI.NOIR.value.w"); j.js("() => { JEU.hote({ k: 'arme' }); JEU.G.prochain = 1; JEU.teleporter(-3, 12.85, Math.PI / 2); }")
+    jusque([j], "() => NI.NOIR.value.w > 4", 120, 'le noir s étale'); c = j.js("() => { const l = x => { const c = NI.NIVEAUX.planque.lumiere(x, 12.85); return c.r + c.g + c.b; }; return [l(-11.6), l(-9.9), l(-7)]; }")
+    if a or not c[0] < c[1] < c[2]: raise AssertionError(f'fondu : {a} {c}')
+    if j.erreurs: raise AssertionError(j.erreurs[:2])
+    return f'surfaces en relief {r}, lumière vers la porte {[round(q, 3) for q in c]}'
