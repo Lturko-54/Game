@@ -154,7 +154,7 @@ export function msg(m, de) {
 }
 /** l'hôte : une arme, une balle ou un poing a touché une bête du chapitre */
 function frappeH(m, de) {
-  const d = V(...m.d); if (m.y === 'rate') { const f = rates.l[m.i]; if (f && pres(de, tn.copy(f.p), 14)) rates.frapper(f, d, m.f, (e, q, id) => emettre({ k: 'r11m', e, i: q.i, a: id })); }
+  const d = V(...m.d); if (m.y === 'rate') { const f = rates.l[m.i]; if (f && pres(de, tn.copy(f.p), 14)) rates.frapper(f, d, m.f * 1.5, (e, q, id) => emettre({ k: 'r11m', e, i: q.i, a: id })); }
   else if (m.y === 'fige') { const f = figs.l[m.i]; if (f && r.et === 5) { f.co = (f.co || 0) + m.f; figs.tomber(f, Math.atan2(d.x, d.z), (e, q) => emettre({ k: 'r11f', e, i: q.i, a: -1 })); if (f.co >= 3) f.t = -1e9; } }
   else if (m.y === 'main' && HO.main && !HO.touche && temps - HO.main > 1.2) { HO.touche = 1; HO.fin = temps + 5; emettre({ k: 'r11', e: 'aie' }); radio.dire('i6', { vite: 1, dans: 1 }); }
 }

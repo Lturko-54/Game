@@ -90,6 +90,16 @@ def decoupe(L):
     mous = [coup(120) for _ in range(3)]; verifie(not any(c['coupe'] for c in mous), f"un coup mou coupe : {mous}"); sain(j); return f"franc : os {[i for i in range(18) if franc['coupe'] >> i & 1]} ; mou : rien"
 
 
+def crane(L):
+    """à la tête, une lame ne tue plus d'un coup : elle mord, reste parfois prise dans l'os, et il en faut plusieurs ; un bras se tranche toujours d'un coup franc"""
+    j = L.joueur(); j.casque(); j.attendre_sandbox(); r = {}
+    for arme, mini in (('machette', 3), ('hache', 2)):
+        verifie(any(j.js("() => pose(1.0)") for _ in range(4)), 'pas de mannequin')
+        l = j.js("""k => { const V = JEU.V, l = []; let pris = 0; for (let i = 0; i < 30 && !Z.teteM; i++) { const a = Z.pv[3]; const o = JEU.armes().find(o => o.a === k); coup(k, cible(3), V(0, .15, -1), V(0, -1, -.2), 16); if (o.pl) { pris++; o.pl = null; } if (Z.pv[3] < a - .01) l.push(+Z.pv[3].toFixed(2)); } return { l, pris, mort: !!Z.teteM }; }""", arme)
+        r[arme] = l; verifie(l['mort'] and len(l['l']) >= mini, f'{arme} : {l}')
+    sain(j); return r
+
+
 def piece(L):
     """en réalité mixte, une arme lancée ne traverse pas les vrais murs"""
     j = L.joueur(); m = j.casque(piece=True); verifie(m == 'immersive-ar', f'mode {m}')
@@ -300,7 +310,7 @@ def morvan(L):
     avancer(g, 20); r = [q.js(f"() => [!!{B}, JEU.CORPS.length]") for q in g]; verifie(r[0] == r[1] and not r[0][0] and r[0][1] >= 4, f'mort et morceaux : {r}'); sain(*g); return f'cinq pustules, deux bras, ventre, cœur ; {r[0][1]} morceaux chez les deux'
 
 
-TOUS = [demarrage, casquelevier, casquechute, relief, terminal, cartesterminal, casqueterminal, bureau, cartes, deplacement, arme, fusils, decoupe, piece, rapport, salon, versions, bac, bras2, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, bloc, casquebloc, veille, gardien, chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11, chap12, casque12, renfort, vestiaire, incarne, casqueincarne, pause, corrections, chapitres, canopee, canopee2, casquecanopee, treuil, casquetreuil, laboratoire, casquelabo, casquelevier, labo2, rondes, stand, ballons, impacts, quatre]
+TOUS = [demarrage, casquelevier, casquechute, relief, terminal, cartesterminal, casqueterminal, bureau, cartes, deplacement, arme, fusils, decoupe, crane, piece, rapport, salon, versions, bac, bras2, physique, balancer, grimpe, rapides, morvan, portes, foule, retard, fond, bloc, casquebloc, veille, gardien, chap8, casque8, chap9, casque9, chap10, casque10, chap11, casque11, mixte11, chap12, casque12, renfort, vestiaire, incarne, casqueincarne, pause, corrections, chapitres, canopee, canopee2, casquecanopee, treuil, casquetreuil, laboratoire, casquelabo, casquelevier, labo2, rondes, stand, ballons, impacts, quatre]
 
 if __name__ == '__main__':
     mots = [a for a in sys.argv[1:] if not a.startswith('--')]; choix = [t for t in TOUS if not mots or t.__name__ in mots]; L, rates = Labo(EN_LIGNE if '--en-ligne' in sys.argv else None), 0

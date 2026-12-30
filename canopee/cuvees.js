@@ -1,13 +1,14 @@
-// Hard Monkey — chapitre 2 : ce qui dort dans les cuves du laboratoire. Les mêmes petits Ratés que chez FERROX, mais tout juste nés : un seul coup les tue
+// Hard Monkey — chapitre 2 : ce qui dort dans les cuves du laboratoire. Les mêmes petits Ratés que chez FERROX, mais tout juste nés. Il faut deux coups de lame ou trois coups de poing ; une lame leur coupe un bras, un pied, puis la tête
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
-import { Rates } from './rates.js';
+import { Rates, membre } from './rates.js';
+import { ARMES } from './persos.js';
 import { liquide } from './cuves.js';
 import { chargerNav, chargerSol } from './nav.js';
 import { D } from './zombis.js';
 import { N, hote } from './reseau.js';
 import { P, G, H, S, autres, temps, OPT, CROC, Rendu, emettre, blesser, eclabousse, fumee, choc, vibrer, message, gagner } from './jeu.js';
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rd = x => Math.round(x * 100) / 100, al = (a, b) => a + (b - a) * Math.random(), VIFS = new Set(['m', 'guette', 'saute', 'fuit', 'sort']), xr = () => Rendu.xr.isPresenting;
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rd = x => Math.round(x * 100) / 100, al = (a, b) => a + (b - a) * Math.random(), VIFS = new Set(['m', 'guette', 'saute', 'fuit', 'sort', 'sonne']), xr = () => Rendu.xr.isPresenting;
 /** le fusible repose sur le socle, tout en bas */
 export const FOND = .456;
 const uTe = { value: 0 }, uK = { value: 1 }; let R_ = null, pret = false, LC = null, V_ = null, suite = 0, tape = 2, chuch = 3; export const peur = { t: 0 };
@@ -29,16 +30,16 @@ export function instable(ici) { suite = 1.7; if (!ici) return; peur.t = 7; align
 export function msg(m, de) {
   switch (m.k) {
     case 'lratg': if (!N.hote) R_?.recevoir(m.l); return true;
-    case 'lratf': if (N.hote) { const f = R_?.l[m.i]; if (f && VIFS.has(f.et)) { if (f.et === 'sort') f.et = 'm'; f.par = de; R_.frapper(f, V(...m.d), 2, (e, q, id) => emettre({ k: 'lratm', e, i: q.i, a: id, par: de })); } } return true;
+    case 'lratf': if (N.hote) { const f = R_?.l[m.i]; if (f && VIFS.has(f.et)) { if (f.et === 'sort') f.et = 'm'; f.par = de; R_.frapper(f, V(...m.d), m.f ?? 1.5, (e, q, id) => emettre({ k: 'lratm', e, i: q.i, a: id, par: de }), m.o ?? -1, m.n | 0); } } return true;
     case 'lratm': { const f = R_?.l[m.i]; if (!f || P.zone !== 'labo') return true; const p = V(f.vp.x, Math.max(0, f.vp.y) + .3, f.vp.z); if (m.e === 'mort') { Son.jouer('coup', p); Son.jouer('ratcri', p, .7); eclabousse(p, 34, '#7a0c0c', 3.4); if (m.par === N.moi) gagner(30); } else if (m.e === 'tient') { Son.jouer('chit', p); if (m.a === N.moi) { choc(.3); H.forEach(h => vibrer(h, .9, 160)); } } else if (m.e === 'sort' || m.e === 'saute') Son.jouer('ratcri', p); else if (m.e === 'fuit') Son.jouer('chit', p); return true; }
   } return false;
 }
-const a0 = V(), b0 = V(); function touche(i, d) { hote({ k: 'lratf', i, d: [rd(d.x), rd(d.y), rd(d.z)] }); }
+const a0 = V(), b0 = V(); function touche(i, d, f, o, n) { hote({ k: 'lratf', i, d: [rd(d.x), rd(d.y), rd(d.z)], f, o, n }); }
 /** une balle : de o, dans la direction d, sur L mètres au plus */
-function balle(o, d, L) { let b = null, m = L; if (R_) for (const f of R_.l) if (VIFS.has(f.et)) { a0.set(f.vp.x, f.vp.y + .27, f.vp.z).sub(o); const u = a0.dot(d); if (u < 0 || u > m || a0.addScaledVector(d, -u).length() > .3) continue; m = u; b = f; } if (!b) return null; touche(b.i, d); return { pt: o.clone().addScaledVector(d, m) }; }
+function balle(o, d, L) { let b = null, m = L; if (R_) for (const f of R_.l) if (VIFS.has(f.et)) { a0.set(f.vp.x, f.vp.y + .27, f.vp.z).sub(o); const u = a0.dot(d); if (u < 0 || u > m || a0.addScaledVector(d, -u).length() > .3) continue; m = u; b = f; } if (!b) return null; const pt = o.clone().addScaledVector(d, m); touche(b.i, d, 1.5, membre(b, pt), 0); return { pt }; }
 /** le bout d'une lame ou d'un poing passe en p ; sans casque, le coup va à celui qu'on regarde */
-function lame(p, h) { if (!R_ || temps < (h.tR || 0)) return false; const av = V(0, 0, -1).applyQuaternion(P.tete.q); for (const f of R_.l) if (VIFS.has(f.et)) { a0.set(f.vp.x, f.vp.y + .27, f.vp.z); if (xr() ? a0.distanceTo(p) > .36 : (b0.subVectors(a0, P.tete.p), b0.length() > 2.1 || Math.hypot(b0.x, b0.z) > .5 && b0.setY(0).normalize().dot(a0.set(av.x, 0, av.z).normalize()) < .7)) continue; h.tR = temps + .3; touche(f.i, av); Son.jouer('choc', p.clone()); vibrer(h, 1, 90); return true; } return false; }
-function boum(p) { if (N.hote && R_) for (const f of R_.l) if (VIFS.has(f.et) && f.p.distanceTo(p) < 4.2) msg({ k: 'lratf', i: f.i, d: [f.p.x - p.x, 0, f.p.z - p.z] }, N.moi); }
+function lame(p, h) { if (!R_ || temps < (h.tR || 0)) return false; const av = V(0, 0, -1).applyQuaternion(P.tete.q); for (const f of R_.l) if (VIFS.has(f.et)) { a0.set(f.vp.x, f.vp.y + .27, f.vp.z); if (xr() ? a0.distanceTo(p) > .36 : (b0.subVectors(a0, P.tete.p), b0.length() > 2.1 || Math.hypot(b0.x, b0.z) > .5 && b0.setY(0).normalize().dot(a0.set(av.x, 0, av.z).normalize()) < .7)) continue; h.tR = temps + .3; const A = h.objet?.k === 'arme' && ARMES[h.objet.a], net = A?.lame && !A.contond ? 1 : 0; touche(f.i, av, A ? 1.5 : 1, membre(f, xr() ? p : null), net); Son.jouer(net ? 'coupe' : 'choc', p.clone()); vibrer(h, 1, 90); return true; } return false; }
+function boum(p) { if (N.hote && R_) for (const f of R_.l) if (VIFS.has(f.et) && f.p.distanceTo(p) < 4.2) msg({ k: 'lratf', i: f.i, d: [f.p.x - p.x, 0, f.p.z - p.z], f: 3, o: 1 + Math.random() * 4 | 0, n: 1 }, N.moi); }
 export function maj(dt, sc, lum) {
   uTe.value = temps; uK.value = .75 + .35 * lum; peur.t = Math.max(0, peur.t - dt); if (!pret) return; const L = G.lab, t = P.tete.p, vif = R_.vivants();
   if (N.hote && L.cuve <= 0 && !L.libre) { const i = RESTE.find(i => !cassee(i)); if (i !== undefined && (suite -= dt) < 0) { suite = al(.55, 1); emettre({ k: 'lcass', i }); } }

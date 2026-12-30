@@ -2,6 +2,16 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.71 : zombis et Ratés plus durs à achever, démembrement léger (30 décembre 2026)
+
+Demandes de Fatih (points 16 et 18 des retours casque du 30 décembre).
+
+- Zombis : plus de mort en un seul coup à la tête à l'arme blanche. En Normal, trois coups de machette ou deux de hache ; un de plus dans les modes durs. La lame peut rester bloquée dans le crâne, il faut la retirer. La carabine tue toujours d'une balle dans la tête.
+- Petits monstres des cuves et du niveau de FERROX : deux coups de lame ou trois coups de poing. Une lame leur coupe un bras ou un pied, la tête part au dernier coup. Le morceau vole, retombe et reste au sol ; il court moins vite sans pied et ne s'accroche plus sans bras.
+- Corrigé : à plusieurs, un petit monstre sorti de sa cuve loin d'un invité pouvait rester invisible chez lui.
+
+Fichiers : `zombis.js`, `coups.js`, `rates.js`, `cuvees.js`, `chap10.js`, `chap11.js`. `PROTO` 116. Essayé dans le simulateur seulement : demarrage, crane, decoupe, bac, bras2, foule, chap10, casque10, chap11, casque11, canopee, laboratoire, casquelabo, labo2, rondes, quatre. `quatre` avait d'abord échoué au chargement de la page, machine surchargée, puis réussi seul. Pas essayé sur un vrai Quest, sons non écoutés.
+
 ## 10.70 : leviers à prendre en main, monstre de l'hélico qui se débat (30 décembre 2026)
 
 Demandes de Fatih (points 2 et 7 des retours casque du 30 décembre).

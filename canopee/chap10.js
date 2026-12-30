@@ -10,7 +10,7 @@ import { boite, aller, lieu, rayon, appui, distance, normale } from './monde.js'
 import { nav, chargerSol, murer, Route, caseDe, centre, hasardPres } from './nav.js';
 import { matDecor, eclairer, serie, B as bx, C as cy, tuyau, uni, doux, toile, photo, vivant, feu } from './decor.js';
 import { Radio, Secrets } from './radio.js';
-import { Rates } from './rates.js';
+import { Rates, membre } from './rates.js';
 import { gemme } from './anneau.js';
 import { briserCuve, remettreCuves, sujets } from './cuves.js';
 import { nettoyer } from './cerveau.js';
@@ -163,7 +163,7 @@ export function msg(m, de) {
     case 'r10p': if (H_ && r.et === 3 && HO.mT > 2.6 && pres(de, B.p, 2.8)) { r.et = 4; r.by = de; HO.mT = 0; X.etat(); emettre({ k: 'r10', e: 'main', a: de }); radio.dire('p2', { vite: 1, dans: .7 }); } return true;
     case 'r10s': if (H_ && r.et === 5 && pres(de, SORTIE, 3)) { r.et = 6; r.by = r.by < 0 ? de : r.by; HO.fin = temps + 5; X.absent(); B.traque = null; X.etat(); emettre({ k: 'r10', e: 'fin', a: de }); radio.dire('f1', { vite: 1, dans: .8 }); } return true;
     case 'r10o': if (H_) rates.libere(m.a ?? de, V(...m.d), (e, f, id) => emettre({ k: 'r10m', e, i: f.i, a: id })); return true;
-    case 'r10h': if (H_) { const f = rates.l[m.i]; if (f && pres(de, tn.set(f.p.x, f.p.y + .4, f.p.z), 2.4)) rates.frapper(f, V(...m.d), m.f ? 2 : 1, (e, f, id) => emettre({ k: 'r10m', e, i: f.i, a: id })); } return true;
+    case 'r10h': if (H_) { const f = rates.l[m.i]; if (f && pres(de, tn.set(f.p.x, f.p.y + .4, f.p.z), 2.4)) rates.frapper(f, V(...m.d), m.f ? 2 : 1, (e, f, id) => emettre({ k: 'r10m', e, i: f.i, a: id }), m.o ?? -1); } return true;
     case 'rfort': case 'rind': if (H_ && m.k === 'rind' && !radio.occupee) radio.dire(conseil()); return true; case 'rdit': if (H_) repondre(m.t); return true;
   } return false;
 }
@@ -213,7 +213,7 @@ export function inter() {
   for (const f of rates.l) { if (f.et === 'tient' && f.id !== N.moi) { const q = autres.get(f.id); if (q) a(f.vp.clone().add(V(0, .05, 0)), 1.9, .4, 'l\'arracher', h => { td.subVectors(f.vp, q.tete.p); versHote({ k: 'r10o', a: f.id, d: [rd(td.x), 0, rd(td.z)] }); vibrer(h, 1, 160); }); } else if (!xr() && ['m', 'guette', 'saute'].includes(f.et)) { const p = f.vp.clone().add(V(0, .32, 0)); a(p, 1.7, .4, 'frapper', () => frappe(f, 3)); } }
   l.push(...secrets.inter(r.sec)); return l;
 }
-const frappe = (f, v) => { if (temps < FA.hT) return; FA.hT = temps + .28; td.subVectors(f.vp, P.tete.p); versHote({ k: 'r10h', i: f.i, d: [rd(td.x), 0, rd(td.z)], f: v > 5.5 ? 1 : 0 }); choc(.12); H.forEach(h => vibrer(h, .8, 90)); };
+const frappe = (f, v, p) => { if (temps < FA.hT) return; FA.hT = temps + .28; td.subVectors(f.vp, P.tete.p); versHote({ k: 'r10h', i: f.i, d: [rd(td.x), 0, rd(td.z)], f: v > 5.5 ? 1 : 0, o: membre(f, p) }); choc(.12); H.forEach(h => vibrer(h, .8, 90)); };
 /* ================= à chaque image ================= */
 const RP = V(), ou = (id, k) => { const a = id === N.moi ? P.tete : autres.get(id)?.tete; if (!a) return null; if (k < 0) return a.p; const m = id === N.moi ? H[k === 0 ? 1 : 0]?.ext : autres.get(id)?.mains?.[k === 0 ? 1 : 0]?.p; td.set(0, 0, -1).applyQuaternion(a.q).setY(0).normalize(); if (k < 2 && m && m.distanceTo(a.p) < 1.1) return RP.lerpVectors(a.p, m, .74).add(tn.set(0, -.02, 0)); return RP.copy(a.p).addScaledVector(td, k === 2 ? -.26 : .12).add(tn.set(k === 0 ? td.z * -.2 : k === 1 ? td.z * .2 : 0, -.22, 0)); };
 export function maj(dt) {
@@ -249,7 +249,7 @@ function voiturer(dt, r) {
 /** ceux qui s'accrochent à moi : ils pèsent, ils électrisent ; on se secoue, ou on les frappe */
 function meute(dt, r) {
   const l = moiVif() || P.fixe ? rates.sur(N.moi) : []; FA.sur = l; P.charge = l.length; if (l.length) { FA.elT = (FA.elT ?? 1.2) - dt; if (FA.elT < 0) { FA.elT = al(1.1, 2.1); Son.jouer('gresil', P.tete.p); choc(.16); H.forEach(h => vibrer(h, .8, 130)); } if (xr()) { const q = lutte(H, P.perdu, 1.1, 3); FA.eff += Math.min(q.s, 3) * dt * .32 + q.coup * .17; } else if (clavier.Space && !FA.esp) FA.eff += .17; FA.esp = clavier.Space; FA.eff = Math.max(0, FA.eff - dt * .05); if (X.msgOK()) message(`${l.length > 1 ? 'ILS SONT ' + l.length + ' SUR TOI' : 'IL EST SUR TOI'} · ${xr() ? motLutte(H, P.perdu) : 'ESPACE'} ${'█'.repeat(Math.min(10, FA.eff * 10 | 0))}${'░'.repeat(10 - Math.min(10, FA.eff * 10 | 0))}`, .4); if (FA.eff >= 1) { FA.eff = 0; td.set(al(-1, 1), 0, al(-1, 1)).normalize(); versHote({ k: 'r10o', d: [rd(td.x), 0, rd(td.z)] }); Son.jouer('coup', P.tete.p); } } else FA.eff = 0;
-  /* un coup de poing */ if (xr() && temps > FA.hT && moiVif()) for (const h of H) if ((h.vl || 0) > 2.4) for (const f of rates.l) if (['m', 'guette', 'saute', 'fuit'].includes(f.et) && tn.copy(f.vp).add(td.set(0, .30, 0)).distanceTo(h.ext) < .30) { frappe(f, h.vl); break; }
+  /* un coup de poing */ if (xr() && temps > FA.hT && moiVif()) for (const h of H) if ((h.vl || 0) > 2.4) for (const f of rates.l) if (['m', 'guette', 'saute', 'fuit', 'sonne'].includes(f.et) && tn.copy(f.vp).add(td.set(0, .30, 0)).distanceTo(h.ext) < .30) { frappe(f, h.vl, h.ext); break; }
   /* leurs petits bruits, dans le noir */ if ((FA.chT = (FA.chT ?? 2) - dt) < 0) { FA.chT = al(1.2, 3.4); const q = rates.l.filter(f => !['dort', 'mort'].includes(f.et) && f.d < 14); if (q.length) Son.jouer('chit', q[Math.random() * q.length | 0].vp.clone()); }
 }
 function pierreEtCle(r) {

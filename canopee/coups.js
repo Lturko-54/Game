@@ -7,7 +7,7 @@ import { ARMES } from './persos.js';
 import { BITS, PAR } from './chair.js';
 import { segZ, secouer, osVivants } from './mouv.js';
 import { FER, AX, TR, tourne, caler, ranger, prevenir, partir } from './poigne.js';
-import { testerZ, frapperZ, osCorps, CORPS, MORTS, planNet } from './zombis.js';
+import { testerZ, frapperZ, finitCrane, osCorps, CORPS, MORTS, planNet } from './zombis.js';
 import { toucherCorps, frapperCorps, corpsJ } from './corps.js';
 import { gicler, goutter, jet } from './sang.js';
 import { appui } from './monde.js';
@@ -48,9 +48,10 @@ function heurter(h, o, F, C, t, k, dt, xr) {
 }
 /** la lame passe, avec plus ou moins de peine ; sans assez de force, elle reste prise dans l'os */
 function trancher(h, o, F, C, t, vc, M, k, xr) {
-  const z = t.z, os = t.p, En = .5 * M * vc * vc, dir = v.clone().normalize(), pn = V().crossVectors(ax, dir); if (pn.lengthSq() < .05) pn.crossVectors(ax, tr); pn.normalize(); const pl = planNet(z, os, t.pt, pn), K = En * F.tr / (DUR[os] * Math.max(.8, z.s || 1) ** 2) * (pl.p ? .35 + .65 * pl.c : .25), gros = os < 3;
+  const z = t.z, os = t.p, En = .5 * M * vc * vc, dir = v.clone().normalize(), pn = V().crossVectors(ax, dir); if (pn.lengthSq() < .05) pn.crossVectors(ax, tr); pn.normalize(); const pl = planNet(z, os, t.pt, pn), gros = os < 3; let K = En * F.tr / (DUR[os] * Math.max(.8, z.s || 1) ** 2) * (pl.p ? .35 + .65 * pl.c : .25);
+  /* le crâne d'un vivant résiste : tant qu'il n'est pas assez entamé, la lame mord dans l'os et y reste souvent prise */ const dur = !z.mort && !z.decor && z.type !== 'boss' && z.type !== 'bras' && z.pv0 && (os === 3 || os === 4 || os === 17) && !finitCrane(z, ARMES[o.a].y, degats(o) * clamp(vc / 5, .25, 1.9)); if (dur) K = Math.min(K, .6);
   frapperZ(z, os, degats(o) * clamp(vc / 5, .25, 1.9), dir, h.i, t.pt, ARMES[o.a].y, 1, { kf: K, pl: pl.p, im: M * vc, fe: { n: pl.n, r: clamp(.045 + .05 * K, .05, gros ? .15 : .1), p: clamp(.38 + .5 * K, .35, .97), o: F.co > .8 ? .26 : .17 } }); gicler(t.pt, 12 + En * .5 | 0, dir, 2.8); Son.jouer('coupe', t.pt); if (K > .5 && os !== 1) Son.jouer('os', t.pt); salirArme(h, .14); vibrer2(h, o, .45 + En / 70, 45 + Math.min(80, En));
-  const fin = [5, 6, 7, 8, 9, 10, 13, 16].includes(os); if (xr && K < 1 && F.co && z.type !== 'bras' && Math.random() < F.co * (1 - .4 * K) * (fin ? .25 : 1)) { reculer(o, C, k); return planter(h, o, t, 0, M, vc, K); }
+  const fin = [5, 6, 7, 8, 9, 10, 13, 16].includes(os); if (xr && K < 1 && F.co && z.type !== 'bras' && Math.random() < (dur ? .35 + .4 * F.co : F.co * (1 - .4 * K) * (fin ? .25 : 1))) { reculer(o, C, k); return planter(h, o, t, 0, M, vc, K); }
   const perte = K >= 1 ? clamp(.3 / Math.sqrt(K), .1, .3) : .68; o.v.multiplyScalar(1 - perte); o.w.multiplyScalar(1 - perte); o.frein = temps + (K >= 1 ? .05 : .13); C.ig.set(z, .27); K >= 1 ? traverse(C, z, os) : C.ig.os?.delete(z);
 }
 /** coup de masse, de batte, ou du plat de la lame : ça rebondit */
