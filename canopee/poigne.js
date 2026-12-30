@@ -7,6 +7,8 @@ import { ARMES, INCL } from './persos.js';
 import { coupsVol, tirerPlante, brocher, degager, laisserPlante, lierFantome, suivreFantome } from './coups.js';
 import { essayerMur, tenirMur, laisserMur, quitterMur } from './ancrage.js';
 import { gicler } from './sang.js';
+import { mainLevier } from './levier.js';
+import { mainManivelle } from './treuil.js';
 import { N, diffuser } from './reseau.js';
 import { H, P, S, OPT, temps, Rendu, vibrer, eclabousse, listeArmes, volArme, message, goutterDe } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, rd = x => Math.round(x * 1000) / 1000, xr = () => Rendu.xr.isPresenting;
@@ -117,6 +119,7 @@ export function majPoigne(dt) {
 const F1 = o => fer(o).a1;
 /** où dessiner la main : sur le manche, là où l'arme est vraiment */
 export function visu(h) {
+  if (h.objet?.k === 'levier') return mainLevier(h); if (h.treuil) return mainManivelle(h);
   const b = h.objet, o = b?.k === 'arme' ? b : b?.k === 'appui' ? b.o : null; if (!o || o.et !== 'main' || !o.x) return { p: h.ext, q: h.q }; const p = h.vp ||= V(), q = h.vq ||= new T.Quaternion(); if (o === b) { p.copy(o.x); q.copy(o.q).multiply(q1.copy(o.g.q).invert()); return { p, q }; }
   p.copy(o.g2.b).applyQuaternion(o.q).add(o.p); if (fer(o).fusil) { v1.set(0, 0, -1).applyQuaternion(o.q); v2.set(0, 0, -1).applyQuaternion(h.q); } else { v1.copy(AX).applyQuaternion(o.q); v2.copy(AX).applyQuaternion(h.q); if (v1.dot(v2) < 0) v1.negate(); } q.copy(h.q).premultiply(q1.setFromUnitVectors(v2, v1)); return { p, q };
 }

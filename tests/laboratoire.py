@@ -34,6 +34,20 @@ def casquelabo(L):
     verifie(r[0] == 'coince' and r[1] and .15 < r[2] < .9 and r[3] == 'coince' and r[4] < .12 and r[5] == 'pris' and r[6] == 'fusible', f'extraction : {r}'); verifie(not j.erreurs, f'erreurs : {j.erreurs[:3]}'); return f'tiré à {r[2]}, lâché, rentré, puis arraché'
 
 
+def casquelevier(L):
+    """au casque simulé : la main se ferme sur la poignée du disjoncteur, y reste collée, le baisse ; lâché à mi-course il remonte ; tenu en bas il reste"""
+    L.neuf(); j = L.joueur(); j.casque(); j.js("() => { JEU.phase('labo', { dir: 1 }); }")
+    for _ in range(100):
+        j.js("() => pasx(2)"); j.page.wait_for_timeout(40)
+        if j.js("() => JEU.P.zone === 'labo'"): break
+    j.js(JEU_); r = j.js("""async () => { const J = JEU, V = J.V, LV = await import('./levier.js'), PO = await import('./poigne.js'), D = await import('./labo.js'), G = J.G, r = {}; J.P.protege = 1e9; pasx(20); calme(); G.lab.cages = [0, 0, 0, 0]; G.lab.cour = G.lab.main = G.lab.codeOk = G.lab.g1 = G.lab.g2 = 1; const q = D.LABO.g.lev[0], h = J.H[1]; J.teleporter(-2.95, -43.5, Math.PI / 2); pasx(10);
+      const c = q.lev.getWorldPosition(V()), but = a => c.clone().add(V(Math.sin(a) * .45, Math.cos(a) * .45, 0)), main = a => { mainA(1, but(a)); pasx(1); }; for (let i = 0; i < 10; i++) main(.32); X.g[1] = 1; main(.32); main(.32); r.prise = q.h === h;
+      for (let i = 0; i < 40; i++) main(.32 + i / 40); r.mi = +q.a.toFixed(2); r.ecart = +PO.visu(h).p.distanceTo(LV.lieuPoignee(q)).toFixed(3); X.g[1] = 0; pasx(3); r.lache = !q.h; pasx(260); r.remonte = +q.a.toFixed(2);
+      for (let i = 0; i < 10; i++) main(.32); X.g[1] = 1; main(.32); main(.32); let n = 0; while (!q.enBas && n < 200) { n++; main(Math.min(2.4, .32 + n / 36)); } r.t = +(n / 72).toFixed(2); r.bas = +q.a.toFixed(2); const tt = () => (J.temps ?? 0); for (let i = 0; i < 72 * 11; i++) main(2.35); r.tenu = +q.a.toFixed(2); X.g[1] = 0; pasx(72 * 14); r.fin = +q.a.toFixed(2); r.decon = G.lab.decon; return r; }""")
+    ok = r['prise'] and .7 < r['mi'] < 1.5 and r['ecart'] < .08 and r['lache'] and r['remonte'] < .4 and r['bas'] > 2.2 and .3 < r['t'] < 2.5 and r['tenu'] > 2.2 and r['fin'] < .5
+    verifie(ok, f'levier : {r}'); verifie(not j.erreurs, f'erreurs : {j.erreurs[:3]}'); return f'{r}'
+
+
 def labo2(L):
     """à deux : l'invité casse la cuve, voit les mêmes Ratés, en tue un, arrache le fusible"""
     L.neuf(); g = L.groupe(2); a, b = g; a.js("() => { JEU.phase('labo', { dir: 1 }); }"); jusque(g, "() => JEU.G.ph === 'labo' && JEU.P.zone === 'labo'", 200, 'au laboratoire'); [q.js(JEU_) for q in g]; jusque(g, "() => CV.essai().pret", 100, 'Ratés chargés'); avancer(g, 6)

@@ -2,6 +2,15 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.70 : leviers à prendre en main, monstre de l'hélico qui se débat (30 décembre 2026)
+
+Demandes de Fatih (points 2 et 7 des retours casque du 30 décembre).
+
+- Leviers des disjoncteurs du laboratoire et du groupe électrogène du tunnel : on referme la main sur la poignée et on la tire (canopee/levier.js). Le levier a un poids, un frottement et une butée, il accroche dans ses mâchoires en bas et remonte tout seul si on le lâche trop tôt. La main est dessinée posée sur la poignée, comme sur la manivelle du treuil. Une arme tenue est rangée puis rendue.
+- Monstre agrippé à l'hélico : il se débat, se hisse, tend un bras et peut nous griffer (8 de dégâts, jamais mortel). Un pied-de-biche rouge est accroché au montant de la porte ; on lui tape sur les mains pour remplir la barre « FAIS-LUI LÂCHER PRISE ». Il saigne, il n'est jamais démembré. S'il nous touche, la barre recule. Au bout d'une minute il tombe quand même.
+
+Fichiers : `levier.js` (nouveau), `disjoncteur.js`, `labo.js`, `chap10.js`, `poigne.js`, `treuil.js`, `chute.js`, `jeu.js`. `PROTO` 115. Essayé dans le simulateur seulement : demarrage, casquelevier, casquechute, laboratoire, casquetreuil, chap10, casque10, labo2, canopee, casquecanopee, salon, corrections. Un premier passage de chap10 avait échoué (invité pas alourdi), il a réussi ensuite sans changement. Pas essayé sur un vrai Quest, sons non écoutés.
+
 ## 10.69 : retours casque du 30 décembre, premier lot (30 décembre 2026)
 
 - Laboratoire : les plans peints aux murs sont retirés, la carte est au poignet.

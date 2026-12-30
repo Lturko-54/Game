@@ -1,6 +1,7 @@
 /* le treuil du piège à rondins : après le lâcher, les rondins pendent ; on les remonte à la manivelle, un cliquet retient ce qui est gagné */
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
+import { INCL } from './persos.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const TOURS = 4, ANGLE = 1.25, REPOS = 5.5;
@@ -33,6 +34,8 @@ export function batirTreuil(gJ, sol, bois, rondins) {
 /** le point à saisir : la poignée, là où elle se trouve */
 export const poignee = () => pris.set(C.x + Math.sin(tour) * R, C.y + Math.cos(tour) * R, C.z + .31);
 export const saisirTreuil = h => { h.treuil = { a: Math.atan2(h.p.x - C.x, h.p.y - C.y) }; };
+/** la main dessinée reste sur la poignée, la manivelle la porte */
+const am = V(), bm = V(), qm = new T.Quaternion(); export function mainManivelle(h) { const p = (h.vp ||= V()).copy(poignee()), q = h.vq ||= new T.Quaternion(); am.set(0, 1, 0).applyQuaternion(qm.setFromAxisAngle(bm.set(1, 0, 0), INCL)).applyQuaternion(h.q); bm.set(0, 0, am.z < 0 ? -1 : 1); q.copy(h.q).premultiply(qm.setFromUnitVectors(am, bm)); return { p, q }; }
 /** la main tourne : rend la part de tension gagnée depuis l'image d'avant */
 export function tourner(h) {
   const dx = h.p.x - C.x, dy = h.p.y - C.y, d = Math.hypot(dx, dy); if (d > .75 || Math.abs(h.p.z - C.z - .3) > .5) return -1; if (d < .06) return 0;

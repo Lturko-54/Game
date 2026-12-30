@@ -3,11 +3,12 @@ import * as CV from './cuvees.js';
 import * as EX from './extraire.js';
 import { cartouche, support, TEINTE } from './fusible.js';
 import { creerGaz, majGaz } from './gaz.js';
-import { disjoncteur, animerLevier } from './disjoncteur.js';
+import { disjoncteur } from './disjoncteur.js';
+import { saisirLevier, majLevier, lacherLevier, lieuPoignee } from './levier.js';
 import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { combler } from './limites.js';
-import { N, hote } from './reseau.js';
+import { N, hote, diffuser } from './reseau.js';
 import { atelier, boite, cyl, aller, lieu, TEX, bruit } from './monde.js';
 import { creerZ, vivants, CORPS, eventrer, moignon, crier, D, emettreZ } from './zombis.js';
 import { poserTache, gicler, tachesFixes } from './sang.js';
@@ -153,7 +154,13 @@ export function interLabo() {
   if (L.cuve > 0) { const [x, z] = LABO.cuves[2], d = V(P.tete.p.x - x, 0, P.tete.p.z - z).setLength(.55); const f = () => hote({ k: 'lcuve' }); l.push({ p: V(x + d.x, clamp(H[1].ext.y, .6, 2), z + d.z), r: .2, frappe: f, agir: f, son: 'verre', coul: '#8dffc0', o: LABO.g }); }
   if (L.fus[0] === 'tiroir') TIR.forEach((p, i) => { if (!(L.tir >> i & 1)) { const f = () => hote({ k: 'ltir', i }); l.push({ p: V(p.x, p.y - .06, p.z + .04), r: .22, mot: `ouvrir le tiroir ${i + 1}`, agir: f }); } });
   L.fus.forEach((e, i) => { if (e === 'libre') l.push({ p: V(...L.pos[i]), r: .3, porte: 1, agir: h => hote({ k: 'lfus', i, m: h.i }) }); if (e === 'coince' && !H.some(h => h.objet?.k === 'extrait')) l.push({ p: V(...L.pos[i]).setY(L.pos[i][1] + .08), r: .24, porte: 1, mot: 'arracher le fusible', agir: h => EX.saisir(h) }); }); if (!L.cour) l.push({ p: V(26.8, 1.32, PANN.z), r: .4, agir: () => message('Il manque ' + L.fus.map((e, i) => e === 'pose' ? '' : NOMC[i]).filter(Boolean).join(', ') + '. Regarde le plan au mur.', 4) });
-  if (L.cour && !L.main) l.push({ p: LECT, r: .3, agir: () => message('Il faut la main du docteur Keller. Coupe-la et pose-la ici.', 4) }); if (L.cour && !L.codeOk) for (const t of LABO.g.touches) l.push({ p: t.p, r: .05, mot: 'touche ' + t.c, clic: 1, touche: t, agir: () => presser(t) }); if (L.g2) for (let i = 0; i < 2; i++) l.push({ p: LEV[i], r: .35, mot: 'baisser', agir: () => hote({ k: 'lev', i }) }); return l;
+  if (L.cour && !L.main) l.push({ p: LECT, r: .3, agir: () => message('Il faut la main du docteur Keller. Coupe-la et pose-la ici.', 4) }); if (L.cour && !L.codeOk) for (const t of LABO.g.touches) l.push({ p: t.p, r: .05, mot: 'touche ' + t.c, clic: 1, touche: t, agir: () => presser(t) }); if (L.g2) LABO.g.lev.forEach((q, i) => { if (!q.h) l.push({ p: lieuPoignee(q), r: Rendu.xr.isPresenting ? .2 : .35, mot: 'baisser', agir: (h = H[1]) => saisirLevier(h, q) }); }); return l;
+}
+/** un levier tenu en bas reste baissé ; lâché, il remonte tout seul au bout d'un moment. Un ami qui le tient le fait bouger chez tout le monde */
+function leviers(q, i, dt, L) {
+  const bas = temps - L.lev[i] < (nb() > 1 ? 4 : 9) || L.decon || L.fin, loin = q.loin && temps - q.loin.t < .4; q.bas ||= h => { if (h && G.lab.g2) hote({ k: 'lev', i }); };
+  if (q.h) { q.env = (q.env || 0) - dt; if (q.env < 0) { q.env = .09; diffuser({ k: 'levp', i, a: Math.round(q.a * 100) / 100 }); } if (q.enBas) { q.tb = (q.tb || 0) + dt; if (q.tb > 1) { q.tb = 0; if (!L.decon && !L.fin) hote({ k: 'lev', i, t: 1 }); } if (!Rendu.xr.isPresenting && q.t > 1.6) lacherLevier(q); } else q.tb = 0; }
+  majLevier(q, dt, loin ? { pousse: q.loin.a } : bas ? { pousse: q.max + .1 } : { remonte: 1 });
 }
 /** la touche visée ou sous le doigt s'allume : on sait ce qu'on va taper */
 export function survoler(t) { const L = LABO.g?.touches; if (!L || L.sur === t) return; L.sur?.f.material.color.set('#fff'); L.sur = t; t?.f.material.color.set('#ffb93a'); }
@@ -203,8 +210,9 @@ export function msgLabo(m, de) {
     case 'lmain': if (N.hote && !L.main && L.cour) { emettre({ k: 'lmain2' }); ouvrir2(); } return true;
     case 'lmain2': L.main = 1; if (ici) { Son.jouer('gagne'); message('Empreinte du docteur Keller acceptée', 3); gicler(LECT, 14, V(0, 0, 1), 1.5); } redessiner(); return true;
     case 'lsas': L.g2 = 1; LABO.g.p2.p.off = true; if (ici) { Son.jouer('porte', V(0, 1, -38)); dire('l_levier', 1); } redessiner(); return true;
-    case 'lev': if (N.hote && L.g2 && !L.fin && !L.decon) { emettre({ k: 'lev2', i: m.i }); if (temps - L.lev[1 - m.i] < (nb() > 1 ? 4 : 9)) emettre({ k: 'ldecon' }); } return true;
-    case 'lev2': L.lev[m.i] = temps; if (ici) { Son.jouer('disjoncteur', LEV[m.i]); if (!L.decon) message(nb() > 1 ? 'Levier baissé ! L\'autre, vite !' : 'Cours baisser l\'autre levier !', 2.5); } return true;
+    case 'lev': if (N.hote && L.g2 && !L.fin && !L.decon) { emettre({ k: 'lev2', i: m.i, t: m.t }); if (temps - L.lev[1 - m.i] < (nb() > 1 ? 4 : 9)) emettre({ k: 'ldecon' }); } return true;
+    case 'levp': LABO.g.lev[m.i].loin = { a: m.a, t: temps }; return true;
+    case 'lev2': L.lev[m.i] = temps; if (ici && !m.t) { Son.jouer('disjoncteur', LEV[m.i]); if (!L.decon) message(nb() > 1 ? 'Levier baissé ! L\'autre, vite !' : 'Cours baisser l\'autre levier !', 2.5); } return true;
     case 'ldecon': L.decon = 1; L.deb = temps; if (ici) { dire('l_decon', 1); Son.jouer('alarme'); setTimeout(() => G.ph === 'labo' && dire('gaz1', 1), 4000); setTimeout(() => G.ph === 'labo' && dire('gaz2', 1), 10500); setTimeout(() => G.ph === 'labo' && dire('gaz3', 1), 25000); } if (N.hote) { P.zoneH = 'labo'; const n = Math.round((5 + 2 * nb()) * D().nb); for (let i = 0; i < n; i++) setTimeout(() => G.ph === 'labo' && !G.lab.fin && sortirDuGaz(i % 3 === 1 ? 'coureur' : 'marcheur', al(-6, 6), al(-35.5, -28)), i * 1500); setTimeout(() => { if (G.ph !== 'labo' || G.lab.fin) return; const l = CORPS.filter(releve).slice(-4).map(c => { const e = c.M[0].elements; return [+e[12].toFixed(2), +e[14].toFixed(2), c.va]; }); if (l.length) emettre({ k: 'lrel', l }); }, 3000); } return true;
     case 'lrel': /* le gaz relève les morts restés entiers */ for (const [x, z, va] of m.l) { const i = CORPS.findIndex(c => releve(c) && Math.hypot(c.M[0].elements[12] - x, c.M[0].elements[14] - z) < .8); if (i >= 0) CORPS.splice(i, 1); if (N.hote) { const q = creerZ('marcheur', x, 0, z, al(0, 6), ZJ, { zone: 'labo', va }); Object.assign(q, { et: 'l', t: 0, lt: 2.4, leve: 'levD', terre: 1 }); emettreZ(q, { k: 'lv', id: q.id, n: q.leve, lt: q.lt }); crier(q, 'rale'); } } return true;
     case 'lfin': L.fin = 1; L.decon = 0; LABO.g.p3.p.off = true; if (ici) { Son.jouer('porte', V(0, 1, -49)); dire('l_sortie', 1); gagner(400); } return true;
@@ -233,7 +241,7 @@ export function majLabo(dt) {
   /* clavier au doigt */
   /* au casque : c'est le bout de l'index qui tape ; la touche qu'il va enfoncer s'allume */
   if (L.cour && !L.codeOk && xr) { let sur = null; for (const h of H) { const f = V(h.i ? -.032 : .032, .045, -.096).applyQuaternion(h.q).add(h.ext), z = f.z - CLAV.z, b = z < .14 && z > -.2 ? LG.touches.reduce((a, q) => { const d = Math.hypot(q.p.x - f.x, q.p.y - f.y); return d < a.d ? { d, q } : a; }, { d: .068 }).q : null; if (b) sur = b; if (b && z < .015) { if (!h.tape) { h.tape = 1; presser(b); vibrer(h, .5, 40); } } else if (z > .035 || !b) h.tape = 0; } survoler(sur); }
-  LG.lev.forEach((m, i) => { const b = temps - L.lev[i] < (nb() > 1 ? 4 : 9) || L.decon || L.fin; animerLevier(m, b, dt); }); majGaz(dt, !!L.decon);
+  LG.lev.forEach((q, i) => leviers(q, i, dt, L)); majGaz(dt, !!L.decon);
   if (L.decon) { if (Math.random() < dt * 16) fumee(V((Math.random() < .5 ? -1 : 1) * 3.3, 2.3, Math.random() < .5 ? -41 : -46), 1, '#dfe8d0', .3, 2.2, 1.8, 1, .35); if (N.hote && temps - L.deb > 20) emettre({ k: 'lfin' }); }
   /* récits */
   const journal = (k, v, tx) => { if (!P.logs.has(k)) { P.logs.add(k); if (OPT.voix) Son.parler(v); message(tx || JOURNAL[v] || 'Journal de Morvan', tx ? 5 : 12); } }; if (L.cages[N.moi % 4] <= 0 && sc !== 'A') journal('A', 'j1m'); if (sc === 'C') { journal('C', 'j2m'); if (L.fus[1] === 'cuve') journal('C2', 'l_cuve', TX.cuve); } if (sc === 'D') journal('D', 'j3m'); if (sc === 'F' && L.fus[2] === 'corps') journal('F', 'l_radio', TX.radio); if (sc === 'H' && !L.cour) journal('H', 'l_pose', TX.pose); if (L.fus[0] === 'tiroir' && sc === 'R' && !P.logs.has('dos')) journal('R', 'x', TX.dossier);
