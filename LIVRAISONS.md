@@ -2,6 +2,12 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.66 : les armes du stand posées à plat (30 décembre 2026)
+
+Demande de Fatih. Les fusils et pistolets du comptoir sont couchés sur le flanc, dans la longueur du plateau.
+
+Fichiers : `stand.js`. `PROTO` inchangé. Essais au simulateur : `demarrage`, `stand`, image du comptoir. Pas essayé sur Quest.
+
 ## 10.65 : le terminal au poignet (30 décembre 2026)
 
 Demande de Fatih, d'après sa vidéo du bracelet.
