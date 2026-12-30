@@ -136,3 +136,19 @@ def casquechute(L):
       let n = 0, f = 0; const jj = []; while (!C7.l && f < 72 * 30) { const u = (f % 40) / 40, i = C7.bras ? C7.bras.i : (n >> 1) & 1, m = C7.mp[i].clone(), k = u < .5 ? 0 : u < .75 ? (u - .5) / .25 : 1 - (u - .75) / .25; /* le bout de la barre descend sur la main */ const q = new (J.P.tete.q.constructor)().setFromUnitVectors(J.AX, V(.7, 0, 0).applyAxisAngle(V(0, 1, 0), J.rig.rotation.y + Math.PI / 2).normalize()); X.q[1] = [0, 0, 0, 1]; const b = J.AX.clone().multiplyScalar(.43).applyQuaternion(h.q); mainA(1, m.clone().sub(b).add(V(0, .5 * (1 - k), 0))); const a = C7.j; pasx(1); if (C7.j > a + .02) { n++; jj.push(+C7.j.toFixed(2)); } f++; }
       r.coups = n; r.l = C7.l; r.s = +(f / 72).toFixed(1); r.traces = C7.tr.length; r.perdu = GO(9).perdu; pasx(60); return r; }""")
     verifie('erreur' not in r and r['pris'] == r['garde'] == 'pied7' and r['bras'] and r['bouge'] > .25 and r['l'] and 6 <= r['coups'] <= 20 and r['traces'] and not r['perdu'], f'{r}'); verifie(not j.erreurs, j.erreurs[:2]); return f'{r}'
+
+
+def casquenage(L):
+    """au casque simulé, sans joystick : la brasse fait avancer, les bras immobiles non ; les grenouilles préviennent, sautent à l'approche, font du bruit, reviennent, et aucun tir ne les tue"""
+    L.neuf(); j = L.joueur(); j.casque(); j.js("() => { JEU.phase('j1', { dir: 1 }); }")
+    for _ in range(100):
+        j.js("() => pasx(2)"); j.page.wait_for_timeout(40)
+        if j.js("() => JEU.P.zone === 'jungle'"): break
+    r = j.js("""async () => { const J = JEU, P = J.P, V = J.V, MA = await import('./mare.js'), SO = await import('./son.js'), r = {}, sons = {}; SO.ecouterSons(n => { sons[n] = (sons[n] || 0) + 1; }); P.protege = 1e9;
+      const mettre = () => { J.teleporter(30, 3, -Math.PI / 2); pasx(4); for (let i = 0; i < 80 && !P.sous; i++) { P.vel.y = -1.5; pasx(1); } P.vel.set(0, 0, 0); P.air = 30; };
+      mettre(); r.bulles = MA.bullesVives(); X.m = [[-.2, 1.3, -.3], [.2, 1.3, -.3]]; pasx(5); P.vel.set(0, 0, 0); const a = P.tete.p.clone(); pasx(120); r.immobile = +Math.hypot(P.tete.p.x - a.x, P.tete.p.z - a.z).toFixed(2);
+      mettre(); const b = P.tete.p.clone(), n = 72 * 1.4; for (let k = 0; k < n * 3; k++) { const u = k / n % 1; let x, z; if (u < .45) { const t = u / .45; z = -.62 + .52 * t; x = .12 + .42 * Math.sin(t * 2.6); } else if (u < .62) { const t = (u - .45) / .17; z = -.1 - .06 * t; x = .12 + .217 * (1 - t); } else { z = -.16 - .46 * (u - .62) / .38; x = .12; } X.m = [[-x, 1.3, z], [x, 1.3, z]]; P.air = 30; pasx(1); } r.brasse = +(P.tete.p.x - b.x).toFixed(2);
+      J.teleporter(22, 3, -Math.PI / 2); pasx(60); const M = MA.mare(), g = M.gr.find(g => g.et === 'pose'), c0 = sons.coa || 0; r.grenouilles = M.gr.length; r.feuilles = M.F.length; const d = V(25 - g.p.x, 0, 3 - g.p.z).normalize(); J.teleporter(g.p.x + d.x * 2.4, g.p.z + d.z * 2.4, 0); for (let i = 0; i < 40 && g.et === 'pose' && !g.av; i++) pasx(1); r.previent = g.av; r.coa = (sons.coa || 0) - c0; J.teleporter(g.p.x + d.x * .9, g.p.z + d.z * .9, 0); pasx(12); r.saut = g.et; pasx(60); r.eau = g.et;
+      J.teleporter(10, 3, 0); g.at = 1; for (let i = 0; i < 40 && g.et !== 'pose'; i++) pasx(20); r.revient = g.et; J.explosion?.(g.p.clone()); MA.effrayer(g.p, 25); pasx(3); r.peur = M.gr.filter(g => g.et === 'saut').length; r.reste = M.gr.length; SO.ecouterSons(null); return r; }""")
+    ok = r['immobile'] < .6 and r['brasse'] > 2 and r['bulles'] > 10 and r['previent'] and r['coa'] and r['saut'] == 'saut' and r['eau'] == 'fond' and r['revient'] == 'pose' and r['peur'] > 0 and r['reste'] == r['grenouilles']
+    verifie(ok, f'eau : {r}'); verifie(not j.erreurs, f'erreurs : {j.erreurs[:3]}'); return f'{r}'

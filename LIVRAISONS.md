@@ -2,6 +2,18 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.72 : nage à la brasse, étang vivant, relief, entrée de DARKMONKEY (30 décembre 2026)
+
+Demandes de Fatih (points 12, 19 et 14 des retours casque du 30 décembre).
+
+- Nage : on avance avec ses mains, à la brasse, dans la direction du regard ; le joystick reste mais va moins vite. En plongeant : gerbe, bulles autour du visage, eau trouble, bulles de respiration, petites bulles qui montent du fond.
+- Étang et rivière (`mare.js`) : nénuphars poussés par le nageur, lotus, grenouilles qui sautent et plongent quand on approche, coassent si on est trop près et peuvent attirer DARKMONKEY. Impossible de les tuer.
+- Relief plus creusé : bois, écorce, pierre, falaise, chaume, mousse, rouille, tôle, feuilles et meubles de la planque, dans tous les niveaux ; touffes d'herbe en volume.
+- DARKMONKEY entre en scène : il tombe des arbres devant le joueur, hurle et se frappe la poitrine (environ 5 s, sans attaquer). Si la place manque, il arrive comme avant. Deux répliques de Léa retirées, une seule consigne après la scène.
+- Mission « sauver Léa » (chapitre 7) : une tâche à la fois (1/3, 2/3, 3/3), introduction de 9 s au plus, plus d'échec au chronomètre en Facile ni en Normal. La sirène, le flair et l'explosion restent en mode Dur.
+
+Fichiers : `mare.js` (nouveau), `jeu.js`, `monde.js`, `niveau.js`, `relief.js`, `epave.js`, `arene.js`, `son.js`, `chasse.js`, `rencontre.js`, `chap7.js`, `outils/hauteurs.py`. `PROTO` 117. Essayé dans le simulateur seulement : demarrage, casquenage, relief, canopee, canopee2, casquecanopee, chapitres, corrections, terminal, cartes, stand, laboratoire, casque10, casque11, mixte11. L'entrée de DARKMONKEY a été vue en images et le chapitre 7 joué par un script à part (Normal et Dur, un seul joueur). Pas essayé sur un vrai Quest : la fluidité avec ce relief plus creusé reste à vérifier. Sons non écoutés.
+
 ## 10.71 : zombis et Ratés plus durs à achever, démembrement léger (30 décembre 2026)
 
 Demandes de Fatih (points 16 et 18 des retours casque du 30 décembre).

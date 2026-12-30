@@ -2,9 +2,9 @@
 import * as T from './lib/three.module.js';
 import { tex } from './charge.js';
 /** les creux et les bosses des murs et des sols : profondeur en mètres. Les images t_*_h.webp viennent de outils/hauteurs.py ; on creuse derrière la surface, donc rien de ce qui est posé dessus (sang, affiches, boutons) n'est caché */
-export const CREUX = { pierre: .05, brique: .026, terre: .035, beton: .014, betonsol: .009, murabime: .026, mureco: .016, dalle: .035, carrelage: .013, faience: .008, dallefaux: .016, plafond: .008, papier: .007, platre: .009, peint: .005, parquet: .007, bois: .013, moquette: .012, bassin: .008, cantine: .010, clinique: .007, escal: .012, bardage: .035, larmee: .006, tapisr: .010 };
+export const CREUX = { pierre: .065, brique: .038, terre: .05, beton: .022, betonsol: .018, murabime: .036, mureco: .024, dalle: .045, carrelage: .017, faience: .011, dallefaux: .022, plafond: .012, papier: .010, platre: .014, peint: .008, parquet: .012, bois: .022, moquette: .016, bassin: .011, cantine: .014, clinique: .010, escal: .018, bardage: .045, larmee: .009, tapisr: .014, ecorce: .042, falaise: .13, chaume: .035, mousse: .03, rouille: .010, tole: .010 };
 /** le sens des images de relief : la plupart ont le vert vers le haut ; beton, betonsol, carrelage et mureco ont été refaites */
-export const SENS = { pierre: 'vec2(-1.,1.)', ...Object.fromEntries('brique terre murabime dalle faience plafond platre peint parquet bois moquette damier cantine clinique escal bardage tapisr larmee'.split(' ').map(k => [k, 'vec2(1.,-1.)'])) };
+export const SENS = { pierre: 'vec2(-1.,1.)', ...Object.fromEntries('brique terre murabime dalle faience plafond platre peint parquet bois moquette damier cantine clinique escal bardage tapisr larmee ecorce falaise chaume mousse rouille'.split(' ').map(k => [k, 'vec2(1.,-1.)'])) };
 /** 1 : relief en profondeur ; 0 : éteint (pour comparer) */
 export const PROFOND = { value: 1 };
 export const H_ = {}, creux = m => H_[m] ||= tex(`t_${m}_h.webp`, false, true).then(t => { t.format = T.RedFormat; t.anisotropy = 1; return t; });

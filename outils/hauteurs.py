@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Fabrique t_<matière>_h.webp (creux en noir, bosses en blanc) à partir du relief (_n) et de la photo (_d).
-Le relief en profondeur des murs et des sols (canopee/niveau.js) lit ces images. Usage : outils/hauteurs.py (--relief refait aussi le _n des matières presque lisses : une seule fois, à partir des _n d'origine)"""
+Le relief en profondeur des murs et des sols (canopee/niveau.js) lit ces images. Usage : outils/hauteurs.py [matières] (--relief refait aussi le _n des matières presque lisses : une seule fois, à partir des _n d'origine)"""
 import sys, pathlib, numpy as np
 from PIL import Image
 MOD = pathlib.Path(__file__).resolve().parent.parent / 'canopee/mod'; T = 512
 # matière : (part du relief, part de la photo, taille en pixels au-delà de laquelle la photo n'est que de la salissure, relief à refaire)
 R = {'pierre': (-1, .7, 40, 0), 'brique': (1, .15, 14, 0), 'terre': (1, .3, 12, 0), 'beton': (.3, 1, 30, .6), 'betonsol': (.4, 1, 24, .16), 'murabime': (1, 0, 20, 0), 'mureco': (.5, .8, 30, .8), 'dalle': (1, .3, 20, 0),
      'carrelage': (1, .8, 10, .8), 'faience': (1, .5, 6, 0), 'dallefaux': (1, 0, 10, 0), 'plafond': (1, 0, 10, 0), 'papier': (1, 0, 10, 0), 'platre': (1, 0, 10, 0), 'peint': (1, 0, 10, 0), 'parquet': (1, .6, 6, 0), 'bois': (1, .5, 10, 0), 'moquette': (1, .2, 10, 0),
-     'bassin': (1, .5, 8, 0), 'cantine': (1, .5, 8, 0), 'clinique': (1, .5, 8, 0), 'escal': (1, .2, 10, 0), 'bardage': (1, 0, 10, 0), 'tapisr': (1, 0, 10, 0), 'larmee': (1, 0, 20, 0)}
+     'bassin': (1, .5, 8, 0), 'cantine': (1, .5, 8, 0), 'clinique': (1, .5, 8, 0), 'escal': (1, .2, 10, 0), 'bardage': (1, 0, 10, 0), 'tapisr': (1, 0, 10, 0), 'larmee': (1, 0, 20, 0),
+     'ecorce': (1, .5, 24, 0), 'falaise': (1, .4, 40, 0), 'chaume': (1, .4, 10, 0), 'mousse': (1, .4, 12, 0), 'rouille': (1, .2, 14, 0), 'tole': (1, 0, 10, 0)}
 fx, fy = np.meshgrid(np.fft.fftfreq(T), np.fft.fftfreq(T)); F2 = fx * fx + fy * fy
 SORTIE = {}
 passehaut = lambda a, r: np.fft.ifft2(np.fft.fft2(a) * (1 - np.exp(-F2 * r * r * 2))).real
@@ -28,7 +29,8 @@ def hauteur(m):
     return h, c, vert
 if __name__ == '__main__':
     S = MOD
-    for m in R:
+    choix = [a for a in sys.argv[1:] if a in R]
+    for m in choix or R:
         h, c, vert = hauteur(m); Image.fromarray((h * 255).astype('u1')).save(S / f't_{m}_h.webp', quality=62, method=6)
         if m in SORTIE and '--relief' in sys.argv: SORTIE[m].save(S / f't_{m}_n.webp', quality=80, method=6)
         print(m, 'accord relief/photo %.2f' % c, 'vert à l\'envers' if vert > 1 else 'vert normal', '%.2f' % vert, (S / f't_{m}_h.webp').stat().st_size)

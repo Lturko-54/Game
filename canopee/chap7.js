@@ -21,7 +21,7 @@ import { P, G, H, S, autres, temps, nb, emettre, message, choc, vibrer, objectif
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 100) / 100, xr = () => Rendu.xr.isPresenting, tn = V(), td = V(), tq = new T.Quaternion(), HAUT = V(0, 1, 0);
 export const enRecit = () => G.ph === 'chasse' && G.ch?.jeu === 'recit';
 /** réglages : durée du feu, coups pour casser la sirène, secondes avant qu'il ne s'en prenne à Léa */
-const RG = [{ feu: 620, sir: 3, lea: 16 }, { feu: 520, sir: 4, lea: 12 }, { feu: 430, sir: 5, lea: 9 }], D = () => RG[G.diff ?? 0];
+const RG = [{ feu: 620, sir: 3, lea: 16 }, { feu: 520, sir: 4, lea: 12 }, { feu: 430, sir: 5, lea: 9 }], D = () => RG[G.diff ?? 0], /* en Dur seulement : la sirène, Léa menacée, le réservoir qui saute. Ailleurs, sauver Léa ne fait jamais perdre */ dur = () => (G.diff ?? 0) > 1;
 export const CLES = ['extincteur', 'pince', 'trousse'], FAB = { extincteur, pince, trousse }, BRUITS = { extincteur: 16, pince: 13, trousse: 6 };
 let X = null; /** ce que la chasse prête au récit */ export const brancher = x => { X = x; };
 const R = () => G.ch.rc, moiVif = () => !P.vue && !P.mortCh && !P.dehors && !P.terre && !P.tenu;
@@ -50,7 +50,7 @@ export function poses() {
   for (const [y, x, z] of [['bidon', -7.4, -5.6], ['boite', -8.6, .6], ['bidon', -4.2, -2.2], ['boite', -12.8, 9.4], ['bidon', 14.4, -3.4], ['boite', 18.6, 8], ['reveil', 2.2, -4.4], ['bidon', -2.8, 6.4], ['boite', 24.6, 4.8]]) o.push([y, x, appui(x, 2.4, z), z]); return o.map(q => q.map((v, i) => i ? rd(v) : v));
 }
 /* ================= l'état, chez l'hôte ================= */
-const etat0 = cp => ({ et: cp > 1 ? 4 : cp ? 1 : 0, cp, k: cp ? .5 : .1, f: cp ? 0 : 1, c: cp > 1 ? 3 : 0, s: cp > 1 ? 1 : 0, a: cp > 1 ? 2 : 0, ah: 0, p: cp > 1 ? 1 : 0, t: 0, th: 1, sec: 0, dors: 1, col: null });
+const etat0 = cp => ({ et: cp > 1 ? 4 : cp ? 1 : 0, cp, k: cp ? .5 : .1, f: cp ? 0 : 1, c: cp > 1 ? 3 : 0, s: cp > 1 ? 1 : 0, a: cp > 1 || !dur() ? 2 : 0, ah: 0, p: cp > 1 ? 1 : 0, t: 0, th: 1, sec: 0, dors: 1, col: null });
 const HO = { t: 0, ne: 0, file: [], finL: 0, dit: {}, vient: 0, sT: 0, tT: 0, fin: 0, tA: 0, chut: 0, rap: 0 };
 /** au début de chaque manche : l'état du point de reprise */
 export function nouvelle() { const C = G.ch, a = C.rc, cp = a ? a.cp : C.cp0 || 0; C.rc = etat0(cp); if (a) { C.rc.sec = a.sec; C.rc.dors = 0; } Object.assign(HO, { t: 0, ne: 0, file: [], finL: 0, dit: {}, vient: 0, sT: 0, tT: 0, fin: 0, tA: 0, chut: 0, rap: temps + 70, ech: 0 }); aby?.raz(); B.fuit = 0; }
@@ -62,12 +62,12 @@ const recent = []; function variante(k) { const l = Object.keys(bou.l || {}).fil
 const conseil = () => { const r = R(); return r.et >= 5 ? 'collier' : r.et === 4 ? r.t ? 'rate' : 'piege2' : r.a === 1 ? 'sirene2' : r.et === 3 ? 'pale1' : r.f > 0 ? 'ouext' : r.c < 3 ? 'oupin' : r.s ? 'pale1' : 'outro'; };
 export function hote(dt, J) {
   const C = G.ch, r = R(), l = E.lea.p; HO.t += dt; parler(); if (HO.ech) { if (temps > HO.ech) { HO.ech = 0; X.manche(); } return; }
-  if (r.et === 0) { if (HO.t > .6) dire('reveil1', { un: 1 }), dire('reveil2', { un: 1, dans: .2 }), dire('reveil3', { un: 1, dans: .4 }); if (HO.dit.reveil3 && !HO.file.length && temps > HO.finL || HO.t > 26) { r.et = 1; X.etat(); dire('ouext', { dans: .8 }); } }
+  if (r.et === 0) { if (HO.t > .6) dire('reveil1', { un: 1 }), dire('reveil2', { un: 1, dans: .2 }); if (HO.dit.reveil2 && !HO.file.length || HO.t > 9) { r.et = 1; X.etat(); dire('ouext', { dans: .8 }); } }
   if (r.et === 4 && !HO.dit.piege1) dire('piege1', { un: 1, dans: 1 });
   /* le numéro quatre arrive : d'abord une voix au loin */
   if (!HO.ne && (HO.t > (r.cp ? 9 : 34) || J.some(j => j.p.x > 12))) { HO.ne = 1; const p = r.et >= 4 ? V(E.tan.x - 2, E.tan.y + .8, E.tan.z) : J.some(j => j.p.x > 9) ? V(-22, appui(-22, 2, 12) + .8, 12) : V(E.tan.x - 2.4, E.tan.y + .8, E.tan.z); X.naitre(p); setTimeout(() => enRecit() && X.parole('rtombe', 1), 1500); }
   /* le feu gagne le réservoir */
-  if (r.f > 0 && r.et > 0) { r.k = Math.min(1, r.k + dt * .9 / D().feu); if (r.k > .5) dire('feu1', { un: 1 }); if (r.k > .8) dire('feu2', { un: 1, vite: 1 }); if (r.k >= 1) return echec('feu'); }
+  if (r.f > 0 && r.et > 0) { r.k = Math.min(1, r.k + dt * .9 / D().feu); if (!dur()) r.k = Math.min(r.k, .6); if (r.k > .61) dire('feu1', { un: 1 }); if (r.k > .8) dire('feu2', { un: 1, vite: 1 }); if (r.k >= 1) return echec('feu'); }
   /* deux objets sur trois : la sirène se déclenche toute seule */
   const faits = (r.f <= 0) + (r.c >= 3) + r.s; if (r.et === 1 && !r.a && faits >= 2) { HO.tA ||= temps + 7; if (temps > HO.tA) { r.a = 1; r.ah = 0; HO.vient = 0; X.etat(); emettre({ k: 'rev', e: 'sirene' }); dire('sirene1', { vite: 1 }); } }
   if (r.a === 1) { if ((HO.sT -= dt) < 0) { HO.sT = 1.2; X.entendre({ p: E.sirene.clone(), r: 95, y: 'sirene', pri: 2.2 }); } if (temps - (HO.dit.sirene1 || 0) > 14 && temps - (HO.dit.sirene2 || 0) > 13) dire('sirene2'); }
@@ -205,8 +205,8 @@ export function dessiner(dt) { if (!carte || P.zone !== 'epave' || !R()) return;
 const tcv = new T.Color();
 /** ce que l'écran rappelle */
 function objectif(r) {
-  const C = G.ch; if (P.vue || P.dehors || C.e !== 'jeu') return; const v = C.vies[N.moi], vi = v < 90 ? ` · ${v} vie${v > 1 ? 's' : ''}` : '', f = r.f > 0 ? ` · le réservoir saute dans ${Math.max(1, Math.ceil((1 - r.k) / .9 * D().feu / 60))} min` : '';
-  objectifSet(r.et === 0 ? 'Écoute Léa' : r.v > .02 && r.et < 4 ? `Il renifle Léa ! Attire-le ailleurs : ${Math.ceil((1 - r.v) * D().lea)} s` : r.a === 1 ? 'Casse la sirène : le boîtier rouge sur la coque' : r.et === 1 ? `Pour Léa : ${r.f > 0 ? 'extincteur' : '✓ feu éteint'}, ${r.c < 3 ? r.c ? `pince (câbles ${r.c}/3)` : 'pince' : '✓ câbles'}, ${r.s ? '✓ soignée' : 'trousse'}${f}${vi}` : r.et === 3 ? 'Soulève la pale pour libérer Léa' : r.et === 4 ? (r.t ? `Remonte le tronc au treuil${vi}` : `Attire DARKMONKEY sous le tronc, puis lâche le treuil${vi}`) : r.et === 5 ? 'Prends le collier du numéro quatre' : 'On rentre');
+  const C = G.ch; if (P.vue || P.dehors || C.e !== 'jeu') return; const v = C.vies[N.moi], vi = v < 90 ? ` · ${v} vie${v > 1 ? 's' : ''}` : '', f = r.f > 0 && dur() ? ` · le réservoir saute dans ${Math.max(1, Math.ceil((1 - r.k) / .9 * D().feu / 60))} min` : '';
+  objectifSet(r.et === 0 ? 'Écoute Léa' : r.v > .02 && r.et < 4 ? `Il renifle Léa ! Attire-le ailleurs : ${Math.ceil((1 - r.v) * D().lea)} s` : r.a === 1 ? 'Casse la sirène : le boîtier rouge sur la coque' : r.et === 1 ? `${1 + (r.f <= 0) + (r.c >= 3) + r.s}/3 · ${r.f > 0 ? 'Trouve l\'extincteur, éteins le feu' : r.c < 3 ? r.c ? `Coupe les câbles : ${r.c}/3` : 'Trouve la pince, libère Léa' : 'Apporte la trousse à Léa'}${f}${vi}` : r.et === 3 ? 'Soulève la pale pour libérer Léa' : r.et === 4 ? (r.t ? `Remonte le tronc au treuil${vi}` : `Attire DARKMONKEY sous le tronc, puis lâche le treuil${vi}`) : r.et === 5 ? 'Prends le collier du numéro quatre' : 'On rentre');
 }
 /** où mènent les flèches */
 export function but() {

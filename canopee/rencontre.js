@@ -5,14 +5,14 @@ import * as T from './lib/three.module.js';
 import * as Son from './son.js';
 import { N, hote } from './reseau.js';
 import { chargerNav, nav } from './nav.js';
-import { sol } from './monde.js';
+import { sol, distance, rayon } from './monde.js';
 import { evt } from './succes.js';
 import { pointer } from './histoire.js';
 import { gicler } from './sang.js';
 import { B as CB } from './chabot.js';
-import { quitter, BR, chargerBot, naitreBot, installerBot, hoteBot, lacherBot, sonnerBot, alerterBot, fuirBot, retirerBot, peauxEntieres, corpsBot, etatBot, preparerObjets, sync, objets, moiJoue, bruit } from './chasse.js';
+import { quitter, BR, chargerBot, naitreBot, installerBot, hoteBot, lacherBot, sonnerBot, alerterBot, fuirBot, retirerBot, peauxEntieres, corpsBot, etatBot, preparerObjets, sync, objets, moiJoue, bruit, jouerEntree, enScene, finirEntree } from './chasse.js';
 import { cible, visible, plaie, jointDe, blessure, dessinerVif, liberer } from './blesse.js';
-import { P, G, H, temps, joueurs, presents, emettre, objectifSet, choc, vibrer, relever, annoncerCanopee, gagner_ } from './jeu.js';
+import { P, G, H, temps, joueurs, presents, emettre, objectifSet, choc, vibrer, relever, annoncerCanopee, gagner_, message } from './jeu.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random(), rd = x => Math.round(x * 100) / 100, Z = 'jungle', ici = () => P.zone === Z;
 /** e : 0 pas encore, 1 il arrive, 2 il est là, 3 il s'enfuit, 4 il est parti ; pv : ce qu'il peut encore encaisser avant de fuir */
 export const RE = { e: 0, n: 0, pv: 0, pvm: 1, z: null, t: 0, t0: 0, cas: 0, rec: [], prets: null, p: null, aide: 0, pr: null };
@@ -25,7 +25,7 @@ const vide = () => ({ jeu: 'bac', niveau: Z, monstre: 'gorille', ago: {}, e: 'je
 /** au début du chapitre ; parti : il a déjà fui, on reprend après */
 export function debutRencontre(parti) { rangerRencontre(); RE.e = parti ? 4 : 0; }
 /** tout ranger : on change de zone, on rentre à la planque, ou il est loin */
-export function rangerRencontre() { if (RE.e > 0 && RE.e < 4) { retirerBot(); peauxEntieres(); visible(null); liberer(); quitter(); if (G.ch?.niveau === Z) G.ch = null; } Object.assign(RE, { e: 0, z: null, prets: null, rec: [], p: null, pr: null }); if (G.barre?.re) G.barre = null; }
+export function rangerRencontre() { finirEntree(); if (RE.e > 0 && RE.e < 4) { retirerBot(); peauxEntieres(); visible(null); liberer(); quitter(); if (G.ch?.niveau === Z) G.ch = null; } Object.assign(RE, { e: 0, z: null, prets: null, rec: [], p: null, pr: null }); if (G.barre?.re) G.barre = null; }
 export const rencontreLa = () => enJ1() && RE.e > 0 && RE.e < 4, rencontreFinie = () => RE.e === 4;
 /** hôte : une pièce vient d'être prise */
 export function appelerDK() { if (N.hote && enJ1() && !RE.e) emettre({ k: 'dka', n: ++RE.n }); }
@@ -44,6 +44,12 @@ function encaisser(m, par) {
 }
 /** hôte : le coin sombre le plus loin des joueurs */
 const loin = (min = 0) => { const J = joueurs(Z).map(j => j.p), d = q => Math.min(80, ...J.map(p => Math.hypot(p.x - q[0], p.z - q[1]))), l = COINS.filter(q => d(q) > min); return (l.length ? l : COINS).reduce((a, b) => min && l.length ? Math.abs(d(b) - min - 6) < Math.abs(d(a) - min - 6) ? b : a : d(b) > d(a) ? b : a); };
+/** hôte : un sol dégagé à une dizaine de mètres devant un joueur, visible de lui, et une branche au-dessus : il fait son entrée là */
+export function devant() {
+  const J = joueurs(Z), j = J.find(j => j.moi) || J[0]; if (!j) return null; const q = j.moi ? P.tete.q : null, g = q ? V(0, 0, -1).applyQuaternion(q) : V(-j.p.x, 0, -j.p.z), a0 = Math.atan2(g.x, g.z);
+  for (const r of [8, 7, 9.5, 11.5]) for (const o of [0, .25, -.25, .5, -.5, .8, -.8, 1.2, -1.2, 1.8, -1.8]) { const a = a0 + o, x = j.p.x + Math.sin(a) * r, z = j.p.z + Math.cos(a) * r, y = sol(x, z); if (Math.hypot(x, z) > 42 || y < -.3 || Math.abs(y - j.p.y) > 3.5 || distance(x, y + 1.3, z) < .85) continue; const c = V(x, y + 1.2, z), d = V().subVectors(c, j.p), L = d.length(); if (rayon(j.p, d.divideScalar(L), L) < L - 1.4) continue; if (J.some(k => Math.hypot(k.p.x - x, k.p.z - z) < 5.5)) continue; const f = [j.p.x - x, 0, j.p.z - z]; return { a: [x, z], de: [x + Math.sin(a) * 4.2, y + 7.5, z + Math.cos(a) * 4.2], f }; }
+  return null;
+}
 function deguerpir() { if (RE.e !== 2) return; const [x, z] = loin(); emettre({ k: 'dkf', n: RE.n }); fuirBot(V(x, sol(x, z) + .8, z)); RE.t = temps; }
 /** hôte : une explosion près de lui */
 export function boumRencontre(p) { const z = RE.z; if (!N.hote || RE.e !== 2 || !z) return; const c = V(z.x, z.y + 1, z.z), L = c.distanceTo(p); if (L > 4.8) return; const f = 1 - L / 5; encaisser({ n: RE.n, os: 2, d: 26 * f, dir: c.sub(p).setY(1.2).normalize().toArray(), w: 0, y: 'boum' }, -1); if (RE.e === 2) sonnerBot(); }
@@ -52,12 +58,12 @@ export const tirEntendu = p => { if (rencontreLa() && ici()) bruit(p, 24, 'tir')
 export function msgRencontre(m, de) {
   if (!/^dk[a-z]$/.test(m.k)) return false; if (!enJ1()) return true;
   switch (m.k) {
-    case 'dka': RE.e = 1; RE.n = m.n; RE.t = temps; RE.prets = new Set(); G.ch = vide(); G.ch.monstre = null; annoncerCanopee('vient'); if (ici()) { Son.jouer('rug', V(...[al(-1, 1), 0, al(-1, 1)].map(v => v * 26)).add(P.tete.p)); H.forEach(h => vibrer(h, .5, 500)); } preparer().then(() => { if (enJ1() && RE.n === m.n) hote({ k: 'dkp', n: m.n }); }).catch(e => { console.error(e); hote({ k: 'dkp', n: m.n, x: 1 }); }); break;
+    case 'dka': RE.e = 1; RE.n = m.n; RE.t = temps; RE.prets = new Set(); G.ch = vide(); G.ch.monstre = null; /* plus de voix ici : la forêt se tait, on l'entend au loin */ if (ici()) { Son.jouer('rug', V(...[al(-1, 1), 0, al(-1, 1)].map(v => v * 26)).add(P.tete.p)); H.forEach(h => vibrer(h, .5, 500)); } preparer().then(() => { if (enJ1() && RE.n === m.n) hote({ k: 'dkp', n: m.n }); }).catch(e => { console.error(e); hote({ k: 'dkp', n: m.n, x: 1 }); }); break;
     case 'dkp': if (N.hote && RE.e === 1 && m.n === RE.n) { RE.prets.add(de); if (m.x && de === N.moi) emettre({ k: 'dkz', n: RE.n }); } break;
-    case 'dki': entrer(m); annoncerCanopee('la'); if (ici()) { Son.jouer('rug', V(...m.p)); choc(.25); H.forEach(h => vibrer(h, .6, 300)); } break;
+    case 'dki': entrer(m); if (m.br) { jouerEntree(V(...m.br), V(...m.p), V(...m.f)); if (ici()) message('DARKMONKEY', 2.6); } /* Léa ne parle qu'après lui, une seule phrase */ RE.la = 1; break;
     case 'dkh': encaisser(m, de); break;
     case 'dkd': if (m.n === RE.n && RE.z) { const z = RE.z; RE.pv = m.pv; if (fini(m.w) && m.w.length >= 5) blessure(z, m.w); reculer(z, m); } break;
-    case 'dkf': if (m.n === RE.n && RE.e === 2) { RE.e = 3; RE.t = temps; annoncerCanopee('fuit'); if (P.tenu?.par === 9) { P.tenu = null; P.protege = temps + 2; } Son.jouer('rug', etatBot().p.clone()); if (ici()) choc(.2); } break;
+    case 'dkf': if (m.n === RE.n && RE.e === 2) { RE.e = 3; RE.t = temps; finirEntree(); if (P.tenu?.par === 9) { P.tenu = null; P.protege = temps + 2; } Son.jouer('rug', etatBot().p.clone()); if (ici()) choc(.2); } break;
     case 'dkz': if (RE.e && RE.e < 4) { rangerRencontre(); RE.e = 4; if (!m.x) evt('morvan'); pointer(3, { go: 1 }); annoncerCanopee('parti'); if (P.terre) relever(80); } break;
   } return true;
 }
@@ -67,11 +73,12 @@ function reculer(z, m) { const d = V(...m.dir), k = clamp(m.d * .035, .04, .32);
 export function majRencontre(dt) {
   if (!rencontreLa()) return;
   if (N.hote) {
-    if (RE.e === 1) { const L = [N.moi, ...presents().map(a => a.id)]; if (temps - RE.t > 6 && nav(Z) && (L.every(i => RE.prets.has(i)) || temps - RE.t > 18)) { const [x, z] = loin(15), p = [x, sol(x, z), z], f = [.75, 1, 1.35][G.diff ?? 0] * (.62 + .38 * Math.max(1, joueurs(Z).length)), pv = Math.round(PVM * f); emettre({ k: 'dki', n: RE.n, pv, pvm: pv, p: p.map(rd) }); naitreBot(p); RE.aide = 19; /* il vient droit sur le bruit */ } }
-    else { hoteBot(dt); /* il ne perd pas la trace de tout le monde : au bout d'un moment, il revient vers les joueurs */ if (RE.e === 2 && ['rode', 'ecoute'].includes(CB.et) && (RE.aide += dt) > 22) { RE.aide = 0; const J = joueurs(Z), j = J[Math.random() * J.length | 0]; if (j) alerterBot(j.id); } if (RE.e === 3 && (CB.et === 'absent' || temps - RE.t > 14)) emettre({ k: 'dkz', n: RE.n }); }
+    if (RE.e === 1) { const L = [N.moi, ...presents().map(a => a.id)]; if (temps - RE.t > 6 && nav(Z) && (L.every(i => RE.prets.has(i)) || temps - RE.t > 18)) { const en = devant(), [x, z] = en ? en.a : loin(15), p = [x, sol(x, z), z], f = [.75, 1, 1.35][G.diff ?? 0] * (.62 + .38 * Math.max(1, joueurs(Z).length)), pv = Math.round(PVM * f); emettre({ k: 'dki', n: RE.n, pv, pvm: pv, p: p.map(rd), ...(en ? { br: en.de.map(rd), f: en.f.map(rd) } : {}) }); naitreBot(p); RE.aide = 19; /* il vient droit sur le bruit */ } }
+    else { hoteBot(dt, enScene() ? { calme: 1 } : {}); /* il ne perd pas la trace de tout le monde : au bout d'un moment, il revient vers les joueurs */ if (RE.e === 2 && ['rode', 'ecoute'].includes(CB.et) && (RE.aide += dt) > 22) { RE.aide = 0; const J = joueurs(Z), j = J[Math.random() * J.length | 0]; if (j) alerterBot(j.id); } if (RE.e === 3 && (CB.et === 'absent' || temps - RE.t > 14)) emettre({ k: 'dkz', n: RE.n }); }
   }
+  if (RE.la && !enScene()) { RE.la = 0; if (RE.e === 2) annoncerCanopee('la'); }
   if (!rencontreLa()) return; if (RE.e > 1) { if (ici()) { if (P.tenu || P.mortCh) BR.v = Math.max(0, BR.v - dt * 1.1); moiJoue(dt); } if (G.ch) objets(dt); }
-  if (ici() && !P.mortCh && !P.terre) objectifSet(RE.e === 1 ? 'Quelque chose approche. Écoute…' : RE.e === 2 ? `Fais fuir DARKMONKEY : ${Math.round(100 - RE.pv / RE.pvm * 100)} %` : 'Il s\'enfuit !');
+  if (ici() && !P.mortCh && !P.terre) objectifSet(RE.e === 1 ? 'Plus un oiseau ne chante…' : RE.e === 2 ? `Fais fuir DARKMONKEY : ${Math.round(100 - RE.pv / RE.pvm * 100)} %` : 'Il s\'enfuit !');
 }
 /** la peau du monstre, après son mouvement */
 export function dessinerRencontre(dt) { const z = RE.z, g = z && RE.e > 1 && RE.e < 4 ? corpsBot() : null; if (!z) return; if (!g) { visible(null); return; } visible(z); dessinerVif(z, g, dt); }
