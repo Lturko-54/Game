@@ -2,6 +2,19 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.65 : le terminal au poignet (30 décembre 2026)
+
+Demande de Fatih, d'après sa vidéo du bracelet.
+
+- Un bracelet mécanique remplace le bouton du poignet gauche. Quatre touches : SHOP, MENU, CARTE, SAC. L'index droit les touche, une fenêtre lumineuse s'ouvre au-dessus ; on y choisit du doigt, ou de loin avec la gâchette. Sans casque : V (dépôt, carte, sac), M (menu), souris pour viser et cliquer.
+- SHOP : le DÉPÔT s'ouvre quand on veut pendant les chapitres 1 à 3 et la survie. Armes et sérums aux prix d'avant, plus les potions de la survie. L'achat est gardé dans la sauvegarde du chapitre. Il refuse dans la planque (les armes y seraient perdues au départ) et dans les niveaux où l'on se cache, qui n'ont pas d'armes.
+- La boutique de fin de chapitre ne s'ouvre plus ; un message rappelle le SHOP si on a des points.
+- MENU : toutes les options d'avant, en quatre onglets et par pages ; volumes réglables en glissant ; le groupe affiché.
+- CARTE : vue de dessus de chaque niveau, relevée sur ses vrais murs. Le joueur est au milieu, la carte tourne avec lui ou garde le nord en haut, boussole, zoom. Points : objectif et distance, équipiers (et ceux à relever), caisses, sérums, bananes, armes au sol, noms des salles. Toucher la carte pose un repère, visible dans le décor. Les monstres n'y sont pas. Le trajet se dessine si les « Aides » sont activées. Le jeu continue pendant qu'on la regarde.
+- SAC : armes et munitions, prendre ou ranger, vie, sérums, potions, lampe, objectif.
+
+Fichiers : `poignet.js` (refait), `carte.js` (nouveau), `boutique.js` (ne garde que les articles), `jeu.js`, `labo.js`, `persos.js`, `index.html`, `tests/terminal.py` (nouveau). `PROTO` inchangé. Essais au simulateur : les 60 essais du jeu, dont `terminal`, `cartesterminal` (8 niveaux) et `casqueterminal` (nouveaux) ; 59 réussis. `impacts` échoue, comme en 10.64 : une balle sur le comptoir du stand sonne le métal au lieu du bois. Pas essayé sur un vrai Quest, fluidité non mesurée, sons non écoutés.
+
 ## 10.64 : les morts sortent du noir, les zombies du laboratoire font leur ronde (29 décembre 2026)
 
 Retours de Fatih, avec trois captures.
