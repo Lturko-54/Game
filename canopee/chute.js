@@ -15,7 +15,7 @@ function colonne() { const u = { uT: { value: 0 }, k: { value: 0 } }, m = new T.
 export function ouvrirChute() {
   Object.assign(C, { on: 1, dit: {}, coups: 0, mains: [0, 0], fl: [0, 0], l: 0, t2: 0, gT: 0, th: 2.2, tour: 0, coT: 0, noirci: 0 }); C.col ||= colonne(); C.col.visible = true; C.col.u.k.value = 0; C.col.position.set(0, monde.sommet - 1.6, monde.TZ); AUBE.value = 1; C.bou ||= new Son.Bouche({ vol: 1.5 }); C.bou.charger('lea').catch(() => { }); const h = helico_(); h.visible = true; installerPilote(h); piloteDit(C.bou); if (!C.al) { C.al = new T.Sprite(new T.SpriteMaterial({ map: TEX.halo, color: '#ff2a1a', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 })); C.al.position.set(0, .72, 1.5); C.al.scale.setScalar(.9); h.add(C.al); } C.al.material.opacity = 0; placer(h, 0); C.cap = h.rotation.y; tournerVue(h.rotation.y + Math.PI / 2, 1); objectifSet('Rentrer à la maison');
 }
-function placer(h, roulis) { const t = C.th; h.position.set(R0 * Math.sin(t), monde.sommet + 13.5, monde.TZ + R0 * Math.cos(t)); h.rotation.set(0, Math.atan2(Math.cos(t), -Math.sin(t)), roulis, 'YXZ'); }
+function placer(h, roulis) { const t = C.th; h.position.set(R0 * Math.sin(t), monde.sommet + 18, monde.TZ + R0 * Math.cos(t)); h.rotation.set(0, Math.atan2(Math.cos(t), -Math.sin(t)), roulis, 'YXZ'); }
 const dire = (k, t) => { if (C.dit[k]) return; C.dit[k] = 1; const d = C.bou.dire(k, null), s = C.bou.texte(k); if (s) message(`LÉA : « ${s} »`, Math.max(2.6, d + .8)); };
 /** bord de la porte droite où il s'agrippe, dans le repère de l'appareil */
 const PRISES = [V(.84, -.74, .40), V(.84, -.74, -.40)], main = (h, i, o = V()) => o.copy(PRISES[i]).applyMatrix4(h.matrixWorld);

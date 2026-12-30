@@ -141,13 +141,15 @@ const dans = (l, X, Y) => l.find(z => X >= z.b[0] && X <= z.b[0] + z.b[2] && Y >
 /** une touche du bracelet */
 function presser(k, bras) { if (E.page === k) fermerTerminal(); else ouvrirTerminal(k, bras); }
 const surBracelet = (X, Y) => TOUCHES.find(([, , u, v]) => X >= u && X <= u + 240 && Y >= v && Y <= v + 116);
+/** la main droite approche du bracelet ou de sa fenêtre : elle tend l'index */
+export const indexPres = () => !!E.pres;
 /** le doigt droit sur le bracelet et la fenêtre, ou le rayon et la gâchette (la souris, sans casque) */
 function pointer(xr) {
-  const P = O.P, d = O.H[1], abime = P.perdu & 2; let z = null, X = 0, Y = 0, appui = 0, tenu = 0; E.vise = 0; F.trait.visible = F.bille.visible = false;
-  if (xr && !abime) c.copy(DOIGT).applyQuaternion(d.q).add(d.ext);
+  const P = O.P, d = O.H[1], abime = P.perdu & 2; let z = null, X = 0, Y = 0, appui = 0, tenu = 0; E.vise = 0; E.pres = false; F.trait.visible = F.bille.visible = false;
+  if (xr && !abime) { c.copy(DOIGT).applyQuaternion(d.q).add(d.ext); if (B.g.visible && c.distanceTo(B.p) < .22) E.pres = true; }
   if (xr && !abime && B.g.visible) { /* le bracelet se touche du doigt, écran tourné vers les yeux */ const l = B.v.worldToLocal(b.copy(c)), dz = l.y; n.set(0, 1, 0).applyQuaternion(B.g.quaternion); const vu = n.dot(a.subVectors(P.tete.p, B.p).normalize()) > .3; if (vu && E.db > .006 && dz <= .006 && dz > -.04 && E.db < .3) { const t = surBracelet((l.x / EL + .5) * BX, (l.z / EP + .5) * BY); if (t) { O.vibrer(d, .8, 40); presser(t[0], 1); E.db = -1; return; } } if (dz > .014 || dz < -.06) E.db = dz; else if (E.db <= .006) E.db = -1; if (E.db < -.04) E.db = 9; }
   if (!E.page) return; const s = F.g.scale.x;
-  if (xr && !abime) { const l = F.g.worldToLocal(b.copy(c)), dz = l.z * s; X = l.x * 1000 + W / 2; Y = H / 2 - l.y * 1000; const des = X > -40 && X < W + 40 && Y > -40 && Y < H + 40; if (des && dz < .13 && dz > -.07) { E.vise = 1; z = dans(Z, X, Y); if (E.dz > .01 && dz <= .01) appui = 1; tenu = dz <= .016; E.dz = dz; } else E.dz = 9; if (E.vise) { fin(z, X, Y, appui, tenu, d); return; } }
+  if (xr && !abime) { const l = F.g.worldToLocal(b.copy(c)), dz = l.z * s; X = l.x * 1000 + W / 2; Y = H / 2 - l.y * 1000; const des = X > -40 && X < W + 40 && Y > -40 && Y < H + 40; if (des && dz < .25 && dz > -.07) E.pres = true; if (des && dz < .13 && dz > -.07) { E.vise = 1; z = dans(Z, X, Y); if (E.dz > .01 && dz <= .01) appui = 1; tenu = dz <= .016; E.dz = dz; } else E.dz = 9; if (E.vise) { fin(z, X, Y, appui, tenu, d); return; } }
   /* de loin : le rayon de la main, ou le regard */ const o = xr ? d.p : P.tete.p, dir = n.set(0, 0, -1).applyQuaternion(xr ? d.q : P.tete.q);
   if (abime && xr) return; m4.copy(F.g.matrixWorld).invert(); a.copy(o).applyMatrix4(m4); b.copy(o).add(dir).applyMatrix4(m4).sub(a); const k = -a.z / b.z; if (k > 0 && k < 3) { X = (a.x + b.x * k) * 1000 + W / 2; Y = H / 2 - (a.y + b.y * k) * 1000; if (X > 0 && X < W && Y > 0 && Y < H) { E.vise = 1; z = dans(Z, X, Y); F.bille.position.copy(o).addScaledVector(dir, k); F.bille.visible = true; if (xr) { F.trait.visible = true; F.trait.position.copy(o); F.trait.scale.y = k; F.trait.quaternion.setFromUnitVectors(HAUT, dir); } } }
   if (!E.vise && !xr && B.g.visible) { m4.copy(B.v.matrixWorld).invert(); a.copy(o).applyMatrix4(m4); b.copy(o).add(dir).applyMatrix4(m4).sub(a); const k = -a.y / b.y, U = ((a.x + b.x * k) / EL + .5) * BX, W_ = ((a.z + b.z * k) / EP + .5) * BY; if (k > 0 && U > 0 && U < BX && W_ > 0 && W_ < BY) { E.vise = 1; F.bille.position.copy(o).addScaledVector(dir, k); F.bille.visible = true; const t = surBracelet(U, W_); if (d.tir && !E.tir && t) { E.tir = 1; return presser(t[0], 0); } } }

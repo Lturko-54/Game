@@ -2,6 +2,19 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.69 : retours casque du 30 décembre, premier lot (30 décembre 2026)
+
+- Laboratoire : les plans peints aux murs sont retirés, la carte est au poignet.
+- Armes : un chapitre lancé depuis la planque ne garde plus les armes de la planque, et un chapitre commencé sans sauvegarde ne donne plus d'armes gratuites (machette et pistolet, plus les points pour le SHOP). Une sauvegarde qui contient toute l'armurerie est remise à ces deux armes.
+- Points : prime fixe par zombie tué (marcheur 60, coureur et grimpeur 70, blindé 120, docteur 150, +40 à la tête) ; les coups ne paient que quatre fois par zombie. Prix du SHOP inchangés.
+- Mort : le menu du poignet se ferme et le temps n'est plus arrêté pendant le compte à rebours (cause probable du blocage, non reproduit).
+- Hélico : après le décollage, fondu au noir « Chapitre 4 » puis la suite, sans touche à presser ; « passer la scène » retiré. Chaque chapitre 1 à 4 s'ouvre sur son titre en fondu. L'orbite du chapitre 4 monte de 4,5 m pour ne plus traverser les reliefs.
+- Mains : index droit tendu près du bracelet et de sa fenêtre, ou poignée serrée sans la gâchette ; doigt d'honneur redressé.
+- DARKMONKEY : pas sourds et souffle, plus de bruit de chaîne.
+- Petits monstres des cuves et de FERROX environ 25 % plus rapides. Mode Normal environ 1,3 fois plus dur.
+
+Fichiers : `jeu.js`, `labo.js`, `histoire.js`, `zombis.js`, `chute.js`, `persos.js`, `poignet.js`, `rates.js`, `chabot.js`, `chasse.js`, `son.js`. `PROTO` inchangé. Essayé dans le simulateur seulement : demarrage, terminal, casqueterminal, canopee, casquecanopee, laboratoire, casquelabo, chapitres, corrections, arme, casqueincarne, rondes, stand. Pas essayé sur un vrai Quest, sons non écoutés.
+
 ## 10.68 : un monstre qui te tient ne te lâche plus tout seul (30 décembre 2026)
 
 - Quand un monstre attrapait le joueur et le traînait, les mains traînées avec le corps passaient pour des coups de poing : il lâchait prise presque aussitôt, une fois sur deux environ dans les essais. Désormais, en casque et tant qu'on est tenu, seul un vrai geste du bras compte comme un coup. Frapper pour se libérer marche toujours, secouer les bras et serrer les gâchettes sans bras aussi.

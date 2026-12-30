@@ -26,7 +26,7 @@ export function terminer(n, d, t) { if (!CHAP[n]) return false; const a = S.f[n]
 export function commencer(n, inv) { if (!CHAP[n]) return; if (inv) S.i[n] = inv; if (n === prochainDe(bits())) S.r = { c: n, s: inv || S.r?.c === n && S.r.s || null }; garder(); }
 /** avancée au milieu du chapitre en cours : pièces de radio, portes du laboratoire… */
 export function pointer(n, o) { if (S.r?.c !== n) return; Object.assign(S.r, o); garder(); }
-const DEF = { 2: [250, []], 3: [600, ['pied', 'pompe']], 7: [2100, ['pompe', 'katana', 'grenade', 'carabine']], 8: [2400, ['pompe', 'katana', 'grenade', 'carabine']], 9: [2700, ['pompe', 'katana', 'grenade', 'carabine']], 10: [3000, ['pompe', 'katana', 'grenade', 'carabine']], 11: [3300, ['pompe', 'katana', 'grenade', 'carabine']], 12: [3600, ['pompe', 'katana', 'grenade', 'carabine']] };
+const DEF = { 2: [250, []], 3: [600, []], 7: [2100, ['pompe', 'katana', 'grenade', 'carabine']], 8: [2400, ['pompe', 'katana', 'grenade', 'carabine']], 9: [2700, ['pompe', 'katana', 'grenade', 'carabine']], 10: [3000, ['pompe', 'katana', 'grenade', 'carabine']], 11: [3300, ['pompe', 'katana', 'grenade', 'carabine']], 12: [3600, ['pompe', 'katana', 'grenade', 'carabine']] };
 /** de quoi repartir au chapitre n : ce que tu avais, sinon un équipement correct */
 export function reprise(n) { const r = S.r?.c === n ? S.r : null, d = DEF[n]; return { s: r?.s || S.i[n] || (d ? { p: d[0], s: ['machette', 'pistolet', ...d[1]] } : null), lab: r?.lab, pi: r?.pi, et: r?.et, go: r?.go, cp: r?.cp }; }
 /** secrets d'un chapitre : trois à trouver, gardés pour toujours ; rend combien on en a */

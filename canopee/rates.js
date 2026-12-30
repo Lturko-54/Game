@@ -8,7 +8,7 @@ import { matDecor } from './decor.js';
 import { nav, Route, caseDe, centre, droit, hasardPres } from './nav.js';
 import { rayon, appui, LEGER } from './monde.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, rd = x => Math.round(x * 100) / 100, al = (a, b) => a + (b - a) * Math.random(), lis = x => x * x * (3 - 2 * x), PI = Math.PI, NB = 14, LARG = 56, PAR = [-1, 0, 1, 2, 1, 4, 5, 1, 7, 8, 0, 10, 11, 0, 13, 14];
-export const ET = ['dort', 'sort', 'm', 'guette', 'saute', 'tient', 'fuit', 'sonne', 'mort']; const VIT = [2.7, 3.3, 3.9], LOIN = LEGER ? 4 : 6.5, SAUT = .46;
+export const ET = ['dort', 'sort', 'm', 'guette', 'saute', 'tient', 'fuit', 'sonne', 'mort']; const VIT = [3.4, 4.1, 4.9], LOIN = LEGER ? 4 : 6.5, SAUT = .4;
 const ecart = a => Math.atan2(Math.sin(a), Math.cos(a)), a0 = V(), b0 = V(), c0 = V(), d0 = V(), e0 = V(), X_ = V(), Y_ = V(), Z_ = V(), B4 = new T.Matrix4(), W4 = new T.Matrix4(), qa = new T.Quaternion(), qb = new T.Quaternion(), EU = new T.Euler(), AX = V(1, 0, 0), AY = V(0, 1, 0), AZ = V(0, 0, 1);
 const COM = {}; let fichiers = null; /** fichiers chargés une fois ; un jeu de maillages pour la partie, un autre pour la vitrine des cuves */
 async function modele(S, cle) {

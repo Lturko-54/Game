@@ -4,7 +4,7 @@ import { distance, normale, rayon } from './monde.js';
 import { nav, caseDe, centre, Route, droit, hasardPres } from './nav.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, al = (a, b) => a + (b - a) * Math.random();
 /** réglages par difficulté : ouïe, vitesse de chasse, patience, temps avant d'arracher */
-export const REGL = [{ ou: .78, ch: 3.7, en: 2.3, ro: 1.25, mem: 1.5, arr: 1.5, eff: 1.1, besoin: 0, vies: 3, fei: .4 }, { ou: 1, ch: 4.7, en: 2.8, ro: 1.55, mem: 2.4, arr: 1.15, eff: 1.8, besoin: 1, vies: 3, fei: .55 }, { ou: 1.28, ch: 5.6, en: 3.4, ro: 1.9, mem: 3.6, arr: .85, eff: 2.7, besoin: 2, vies: 2, fei: .7 }];
+export const REGL = [{ ou: .88, ch: 4.1, en: 2.55, ro: 1.35, mem: 1.5, arr: 1.5, eff: 1.1, besoin: 0, vies: 3, fei: .4 }, { ou: 1, ch: 4.7, en: 2.8, ro: 1.55, mem: 2.4, arr: 1.15, eff: 1.8, besoin: 1, vies: 3, fei: .55 }, { ou: 1.28, ch: 5.6, en: 3.4, ro: 1.9, mem: 3.6, arr: .85, eff: 2.7, besoin: 2, vies: 2, fei: .7 }];
 export const ETATS = ['absent', 'rode', 'ecoute', 'enquete', 'fouille', 'chasse', 'capture', 'sonne', 'tend', 'lance', 'fatigue', 'mange', 'fuit', 'offre', 'ouvre', 'branche', 'colle', 'meurt', 'main'];
 export const B = { et: 'absent', t: 0, p: V(), u: V(0, 1, 0), f: V(0, 0, -1), v: 0, but: V(), l: [], i: 0, r: null, soup: 0, pr: null, vus: {}, imm: {}, R: REGL[0], colere: 0, regard: V(), clic: 0 };
 let N = null; const a0 = V(), b0 = V(), c0 = V();
