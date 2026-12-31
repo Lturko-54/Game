@@ -2,6 +2,18 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.73 : faisceaux sous les lampes, zombis hors champ non dessinés (31 décembre 2026)
+
+Demande de Fatih : un prompt en 8 points (rendu VR). Vérifié dans le code avant d'ajouter.
+
+- Déjà en place, rien changé : objets répétés instanciés (1), une seule DirectionalLight et une HemisphereLight avec lumières précalculées et ombres en tache, sans carte d'ombre (2), envMap PMREM par carte sans reflet temps réel (5), halos en sprites additifs sans bloom (6), FogExp2 (7), ACES (8).
+- Ajouté (7) : faux faisceaux sous les lampes de couloirs, complexe, école et planque (`faisceaux.js`, un appel de dessin par carte, replié au-delà de 15 m). Ils suivent les pannes et le grésillement.
+- Ajouté (3) : au casque, un zombi entièrement derrière le joueur n'est plus dessiné (il continue de vivre et d'être touché). Essai avec 8 zombis dans le dos, sandbox : environ 620 000 à 543 000 triangles par image.
+- Pas fait, à valider par Fatih (touche aux fichiers) : textures KTX2/Basis (4) et vérification des poids de peau des monstres (3).
+- Mesures : +1 appel de dessin, +1 100 à +4 100 triangles par carte avec faisceaux.
+
+Fichiers : `faisceaux.js` (nouveau), `niveau.js`, `zombis.js`. Simulateur seulement : la fluidité sur Quest n'est pas vérifiée (les faisceaux ajoutent de la transparence à l'écran).
+
 ## 10.72 : nage à la brasse, étang vivant, relief, entrée de DARKMONKEY (30 décembre 2026)
 
 Demandes de Fatih (points 12, 19 et 14 des retours casque du 30 décembre).

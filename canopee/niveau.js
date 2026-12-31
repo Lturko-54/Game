@@ -4,6 +4,7 @@ import { tex, objet, donnees, desc, suivi } from './charge.js';
 import { aller, lieu, boite, cyl, ouvrirLieu, lieuDe, PORTE, BLOC, dansBloc } from './monde.js';
 import { poserCuves, poserVoyants } from './cuves.js';
 import { detailler } from './details.js';
+import { FAISCEAUX, faisceaux } from './faisceaux.js';
 import { CREUX, SENS, PROFOND, creux, CREUSER } from './relief.js';
 const uTe = { value: 0 }, uTn = { value: new T.Color(1, 1, 1) }, uFl = { value: 1 }, uPa = { value: [0, 1, 2].map(() => new T.Vector4(0, 0, 0, 0)) }, uTp = { value: [new T.Vector4(), new T.Vector4()] }, uTd = { value: [new T.Vector4(0, 0, -1, .86), new T.Vector4(0, 0, -1, .86)] };
 /** lumières partagées avec la peau des monstres */
@@ -143,6 +144,7 @@ async function construire(nom, S) {
     if (mt === 'vitre') return new T.ShaderMaterial({ fog: true, uniforms: com({}), vertexShader: VS, fragmentShader: ENTETE + 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}void main(){vec2 q=u;float v=q.y;vec3 c=mix(vec3(.10,.17,.27),vec3(.018,.035,.06),smoothstep(0.,1.,v));c+=vec3(.25,.33,.42)*exp(-7.*length((q-vec2(.68,.27))*vec2(1.,1.2)))*.5;float g=step(.985,h(floor(q*vec2(70.,24.)+vec2(0.,-uTe*7.))))*.09;gl_FragColor=vec4((c+g)*1.6,1.);\n' + FIN + '}' });
     return solide(mt);
   })); const coque = new T.Mesh(g, mats); coque.frustumCulled = false; coque.matrixAutoUpdate = false; G.add(coque);
+  if (FAISCEAUX[nom]) G.add(faisceaux(nom, m.lampes, com({}), ILOT));
   if (BK.BACK) await detailler(G, g, m, solide);
   // profondeur d'abord : les murs cachés ne coûtent plus rien
   { const pg = new T.BufferGeometry(); pg.setAttribute('position', g.attributes.position); pg.setIndex(g.index); pg.setDrawRange(0, m.lots.filter(l => l[0] !== 'decal').reduce((a, l) => a + l[2], 0)); const pp = new T.Mesh(pg, new T.ShaderMaterial({ colorWrite: false, vertexShader: 'invariant gl_Position;void main(){vec4 w=modelMatrix*vec4(position,1.);vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' })); pp.frustumCulled = false; pp.matrixAutoUpdate = false; pp.renderOrder = -20; G.add(pp); }
