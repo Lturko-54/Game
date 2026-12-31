@@ -2,6 +2,16 @@
 
 Une fiche par version, la plus récente en haut. Le jeu est dans `canopee/`, les essais dans `tests/`, la préparation d'une version dans `outils/`.
 
+## 10.73 (en préparation, pas publiée) : coude qui ne se torsade plus, écran du terminal fixe, index refait
+
+Retours de Fatih au casque : le coude se torsade à 180°, l'écran projeté est mal ancré et trop près, l'interaction avec l'index est à revoir.
+
+- Coude : la rotation du poignet se répartit maintenant le long du bras (40 % au-dessus du coude, 60 % en dessous) au lieu de se faire d'un bloc au coude. Le coude suit la main et ne se retourne plus quand le bras est presque tendu. Vaut pour tous les skins, les autres joueurs et les corps au sol.
+- Écran du terminal : il s'ouvre à 62 cm des yeux (48 cm au minimum avant), un peu plus grand, et reste fixe. Il ne suit plus le poignet ni la tête ; il avance avec le joueur et ne se replace que si l'on s'éloigne ou se retourne.
+- Index : la main se voit devant l'écran (elle passait derrière) et s'arrête dessus. Un anneau montre où le doigt va toucher. Un appui ne compte que si le doigt vient de devant ; une touche manquée de peu est prise quand même. L'index se tend aussi quand le jeu est en pause. De loin, le rayon et la gâchette marchent toujours, avec un rayon plus stable.
+
+Fichiers : `persos.js`, `poignet.js`, `jeu.js`, `corps.js`, `argent.js`, `monde.js`, `tests/terminal.py` (nouvel essai `casquecoude`). `PROTO` inchangé. Essais arrêtés à la demande de Fatih : 42 réussis dans le simulateur, 2 ratés à revoir avant de publier (`bureau` : départ d'un groupe ; `physique` : épaule arrachée à deux mains), les autres pas lancés. Pas essayé sur un vrai Quest, fluidité non mesurée.
+
 ## 10.72 : nage à la brasse, étang vivant, relief, entrée de DARKMONKEY (30 décembre 2026)
 
 Demandes de Fatih (points 12, 19 et 14 des retours casque du 30 décembre).

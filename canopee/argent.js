@@ -2,7 +2,7 @@
 import * as T from './lib/three.module.js';
 import { donnees, desc } from './charge.js';
 import { preparerZ, animer } from './mouv.js';
-import { VARIANTES, Singe } from './persos.js';
+import { VARIANTES, Singe, VRILLE } from './persos.js';
 import { SKINS } from './skins.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, vue = (b, e, C) => new C(b, e[0], e[1]); export const uT = { value: 0 };
 export const BRUIT = 'float h_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h_(i),h_(i+vec2(1,0)),f.x),mix(h_(i+vec2(0,1)),h_(i+vec2(1,1)),f.x),f.y);}float fb_(vec2 p){return n_(p)*.5+n_(p*2.1+3.)*.27+n_(p*4.3+9.)*.15+n_(p*8.7+5.)*.08;}';
@@ -62,8 +62,8 @@ export class Homme {
 /* ---------- les doublures : des singes d'argent, la même peau que les joueurs, sans poils ---------- */
 export class Doublures {
   constructor(horde, S, R) { this.h = horde; this.l = []; const s = VARIANTES[5], g = this.g = new T.InstancedBufferGeometry(); for (const a in s.g.attributes) if (a !== 'aId' && a !== 'aCouche') g.setAttribute(a, s.g.attributes[a]); g.setIndex(s.loin || s.g.index); this.id = new T.InstancedBufferAttribute(new Float32Array(8), 1); this.id.setUsage(T.DynamicDrawUsage); g.setAttribute('aId', this.id); g.instanceCount = 0;
-    const m = matArgent(R, { cle: 'doublure', maille: 8, onde: .11, vite: 2.1, uniforms: { uOs: { value: horde.t } }, tete: `precision highp sampler2D;attribute vec2 aOs;attribute float aPo,aId,aMaj;attribute vec3 aPoing,aMi,aNp;uniform highp sampler2D uOs;uniform float uT;vec4 lu(float x){return texelFetch(uOs,ivec2(int(x),int(aId)),0);}mat4 os(float b){vec4 a=lu(b*3.),c=lu(b*3.+1.),d=lu(b*3.+2.);return mat4(a.x,c.x,d.x,0.,a.y,c.y,d.y,0.,a.z,c.z,d.z,0.,a.w,c.w,d.w,1.);}`,
-      normale: 'vec4 inf2=lu(40.);float j0=aOs.x,j1=aOs.y;mat4 mo=os(j0);if(aPo<.999)mo=mo*aPo+os(j1)*(1.-aPo);bool dro=j0>11.5||j0>5.5&&j0<6.5;float fe=dro?inf2.y:inf2.x;vec3 objectNormal=normalize(mat3(mo)*normalize(mix(normal,aNp,fe)));', sommet: 'vec3 pp=mix(mix(position,aMi,fe),mix(aMi,aPoing,fe),fe)+(aMi-.5*(position+aPoing))*2.*fe*(1.-fe);vec3 transformed=(mo*vec4(pp,1.)).xyz+objectNormal*(.006+.010*sin(position.y*31.-uT*6.));' }); this.o = new T.Mesh(g, m); this.o.frustumCulled = false; this.o.visible = false; S.add(this.o); }
+    const m = matArgent(R, { cle: 'doublure', maille: 8, onde: .11, vite: 2.1, uniforms: { uOs: { value: horde.t } }, tete: `precision highp sampler2D;attribute vec2 aOs;attribute float aPo,aId,aMaj;attribute vec3 aPoing,aMi,aNp;uniform highp sampler2D uOs;uniform float uT;vec4 lu(float x){return texelFetch(uOs,ivec2(int(x),int(aId)),0);}mat4 os(float b){vec4 a=lu(b*3.),c=lu(b*3.+1.),d=lu(b*3.+2.);return mat4(a.x,c.x,d.x,0.,a.y,c.y,d.y,0.,a.z,c.z,d.z,0.,a.w,c.w,d.w,1.);}${VRILLE}`,
+      normale: 'vec4 inf2=lu(40.);float j0=aOs.x,j1=aOs.y;vec4 tw=lu(46.);mat4 m0=os(j0),m1=os(j1);bool dro=j0>11.5||j0>5.5&&j0<6.5;float fe=dro?inf2.y:inf2.x;vec3 no0=normalize(mix(normal,aNp,fe));vec3 objectNormal=normalize(mat3(m0)*vrN(no0,position,j0,tw)*aPo+mat3(m1)*vrN(no0,position,j1,tw)*(1.-aPo));', sommet: 'vec3 pp=mix(mix(position,aMi,fe),mix(aMi,aPoing,fe),fe)+(aMi-.5*(position+aPoing))*2.*fe*(1.-fe);vec3 transformed=(m0*vec4(vrP(pp,j0,tw),1.)).xyz*aPo+(m1*vec4(vrP(pp,j1,tw),1.)).xyz*(1.-aPo)+objectNormal*(.006+.010*sin(position.y*31.-uT*6.));' }); this.o = new T.Mesh(g, m); this.o.frustumCulled = false; this.o.visible = false; S.add(this.o); }
   debut() { this.n = 0; }
   /** s : un Singe déjà mis en place par maj() */
   poser(s) { const h = this.h; if (this.n >= 8 || h.n >= 70) return; const y = h.n; h.sk = null; h.poser(5, s.M, 0b1100001111111, -1, 0, s.poing, 0, 1, -99); /* ses os sont écrits ; on retire la copie à poils */ const l = h.l[5]; l.n--; this.id.array[this.n++] = y; }

@@ -6,7 +6,7 @@ import { modele } from './boutique.js';
 import { releverCarte, dessinerCarte, versMonde, portee, NZ } from './carte.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), POL = '"Roboto Condensed","Bahnschrift",system-ui,Roboto,sans-serif', AMBRE = '#ffb648', VERT = '#5ff0d0', DOIGT = V(-.032, .045, -.096);
 /* page : '' fermé, 'depot', 'menu', 'carte', 'sac' ; bras : la fenêtre suit le poignet, sinon elle est devant les yeux */
-const E = { page: '', bras: 0, ong: 0, fe: [0, 0, 0, 0], choix: null, sac: null, rayon: 0, zoom: 1, nord: 0, vise: 0, t: 0, tir: 0, dz: 9, db: 9, cle: '', cb: '', k: 0, tc: 0, yaw: 0, glisse: null };
+const E = { page: '', bras: 0, ong: 0, fe: [0, 0, 0, 0], choix: null, sac: null, rayon: 0, zoom: 1, nord: 0, vise: 0, t: 0, tir: 0, cle: '', cb: '', k: 0, tc: 0, yaw: 0, glisse: null, arme: 0, armeB: 0, bloque: 0, eclat: 0 };
 let O = null, B = null, F = null, C = null, Z = [], ZB = [];
 const mb = (c, o = {}) => new T.MeshBasicMaterial({ color: c, fog: false, toneMapped: false, ...o });
 const ecran = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return { c, x: c.getContext('2d'), t }; };
@@ -39,8 +39,8 @@ function icone(x, k, X, Y, c) {
   else { x.roundRect(-18, -8, 36, 30, 9); x.moveTo(-9, -8); x.arc(0, -10, 9, Math.PI, 0); x.moveTo(-18, 6); x.lineTo(18, 6); x.stroke(); } x.restore();
 }
 function dessinerBracelet() {
-  const i = O.infos(), c = [i.niv, i.pts, Math.ceil(i.vie), i.max, i.joueurs, i.pied, E.page].join(); if (c === E.cb) return; E.cb = c; const { x } = B; x.fillStyle = '#041513'; x.fillRect(0, 0, BX, BY); x.textBaseline = 'middle'; x.font = `800 36px ${POL}`; x.textAlign = 'left'; x.fillStyle = '#d9fff4'; x.fillText(i.niv, 18, 34, 250); x.textAlign = 'right'; x.fillStyle = VERT; x.fillText(`${mille(i.pts)} PTS`, BX - 18, 34, 220);
-  for (const [k, n, X, Y] of TOUCHES) { const a = E.page === k, or = k === 'depot' || k === 'sac', q = or ? AMBRE : VERT; x.fillStyle = a ? q : or ? '#2a2210' : '#08312c'; x.beginPath(); x.roundRect(X, Y, 240, 116, 16); x.fill(); x.lineWidth = 4; x.strokeStyle = q; x.stroke(); const t = a ? '#062019' : q; icone(x, k, X + 52, Y + 56, t); x.textAlign = 'left'; x.fillStyle = t; x.font = `900 44px ${POL}`; x.fillText(n, X + 92, Y + 61, 138); }
+  const i = O.infos(), c = [i.niv, i.pts, Math.ceil(i.vie), i.max, i.joueurs, i.pied, E.page, E.surB].join(); if (c === E.cb) return; E.cb = c; const { x } = B; x.fillStyle = '#041513'; x.fillRect(0, 0, BX, BY); x.textBaseline = 'middle'; x.font = `800 36px ${POL}`; x.textAlign = 'left'; x.fillStyle = '#d9fff4'; x.fillText(i.niv, 18, 34, 250); x.textAlign = 'right'; x.fillStyle = VERT; x.fillText(`${mille(i.pts)} PTS`, BX - 18, 34, 220);
+  for (const [k, n, X, Y] of TOUCHES) { const a = E.page === k || E.surB === k, or = k === 'depot' || k === 'sac', q = or ? AMBRE : VERT; x.fillStyle = a ? q : or ? '#2a2210' : '#08312c'; x.beginPath(); x.roundRect(X, Y, 240, 116, 16); x.fill(); x.lineWidth = 4; x.strokeStyle = q; x.stroke(); const t = a ? '#062019' : q; icone(x, k, X + 52, Y + 56, t); x.textAlign = 'left'; x.fillStyle = t; x.font = `900 44px ${POL}`; x.fillText(n, X + 92, Y + 61, 138); }
   const p = Math.max(0, i.vie / i.max); x.fillStyle = '#10302b'; x.beginPath(); x.roundRect(18, 320, 150, 18, 6); x.fill(); x.fillStyle = p > .35 ? VERT : '#ff5a3a'; if (p > .03) { x.beginPath(); x.roundRect(18, 320, 150 * p, 18, 6); x.fill(); } x.textAlign = 'center'; x.font = `700 24px ${POL}`; x.fillStyle = '#9fd8c8'; x.fillText(i.pied, 304, 330, 240); for (let k = 0; k < 4; k++) { x.fillStyle = k < i.joueurs ? VERT : '#1b4a42'; x.fillRect(440 + k * 14, 336 - k * 5, 9, 5 + k * 5); } B.t.needsUpdate = true;
 }
 const mille = n => String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g, ' ');
@@ -48,14 +48,16 @@ const mille = n => String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g, ' ');
 /* ================= la fenêtre ================= */
 let W = 0, H = 0; const LARG = .56, TAILLES = { depot: [1400, 560], menu: [1400, 560], sac: [1400, 560], carte: [1180, 836] };
 function fenetre() {
-  const g = new T.Group(); g.visible = false; O.S.add(g); const fond = new T.Mesh(new T.PlaneGeometry(1, 1), mb('#ffffff', { transparent: true, depthWrite: false, depthTest: false })); fond.renderOrder = 60; g.add(fond);
-  const sur = new T.Mesh(new T.PlaneGeometry(1, 1), mb('#bfffee', { transparent: true, opacity: .17, depthWrite: false, depthTest: false, blending: T.AdditiveBlending })); sur.renderOrder = 63; sur.visible = false; g.add(sur); const art = new T.Group(); g.add(art);
-  const c = ecran(640, 640), carte = new T.Mesh(new T.PlaneGeometry(1, 1), mb('#ffffff', { map: c.t, transparent: true, depthWrite: false, depthTest: false })); carte.renderOrder = 61; carte.visible = false; g.add(carte);
+  const g = new T.Group(); g.visible = false; O.S.add(g); const fond = new T.Mesh(new T.PlaneGeometry(1, 1), mb('#ffffff', { transparent: true, depthWrite: false })); fond.renderOrder = 60; g.add(fond);
+  /* un mur ou un zombi plus près que l'écran ne le cache pas : on recule sa profondeur, sauf là où il y a une main de singe (bit 64), qu'on doit voir devant */ const creux = new T.Mesh(fond.geometry, new T.MeshBasicMaterial({ colorWrite: false, transparent: true, depthFunc: T.GreaterDepth, depthWrite: true, stencilWrite: true, stencilRef: 64, stencilFuncMask: 64, stencilWriteMask: 0, stencilFunc: T.NotEqualStencilFunc })); creux.renderOrder = 58; creux.position.z = -.07; g.add(creux);
+  const sur = new T.Mesh(new T.PlaneGeometry(1, 1), mb('#bfffee', { transparent: true, opacity: .17, depthWrite: false, blending: T.AdditiveBlending })); sur.renderOrder = 63; sur.visible = false; g.add(sur); const art = new T.Group(); g.add(art);
+  const c = ecran(640, 640), carte = new T.Mesh(new T.PlaneGeometry(1, 1), mb('#ffffff', { map: c.t, transparent: true, depthWrite: false })); carte.renderOrder = 61; carte.visible = false; g.add(carte);
   /* la lumière qui sort du bracelet */ const r = new T.BufferGeometry(); r.setAttribute('position', new T.BufferAttribute(new Float32Array(12), 3)); r.setAttribute('color', new T.BufferAttribute(new Float32Array([.12, .75, .62, .12, .75, .62, .01, .07, .06, .01, .07, .06]), 3)); r.setIndex([0, 1, 2, 2, 1, 3]); const rai = new T.Mesh(r, mb('#ffffff', { vertexColors: true, transparent: true, opacity: .26, side: 2, depthWrite: false, blending: T.AdditiveBlending })); rai.frustumCulled = false; rai.renderOrder = 59; rai.visible = false; O.S.add(rai);
   const trait = new T.Mesh(new T.CylinderGeometry(.0016, .0016, 1, 6).translate(0, .5, 0), mb(AMBRE, { depthTest: false })), bille = new T.Mesh(new T.SphereGeometry(.006, 12, 8), mb('#ffffff', { depthTest: false })); trait.renderOrder = bille.renderOrder = 64; trait.visible = bille.visible = false; O.S.add(trait, bille);
-  return { g, fond, sur, art, carte, cx: c.x, ct: c.t, rai, trait, bille, e: null };
+  const rond = new T.Mesh(new T.RingGeometry(.72, 1, 36), mb('#ffffff', { transparent: true, depthWrite: false })); rond.renderOrder = 65; rond.visible = false; g.add(rond);
+  return { rond, creux, g, fond, sur, art, carte, cx: c.x, ct: c.t, rai, trait, bille, e: null };
 }
-function dimension(w, h) { if (W === w && H === h && F.e) return; W = w; H = h; F.e?.t.dispose(); F.e = ecran(w, h); F.fond.material.map = F.e.t; F.fond.material.needsUpdate = true; F.fond.scale.set(w / 1000, h / 1000, 1); }
+function dimension(w, h) { if (W === w && H === h && F.e) return; W = w; H = h; F.e?.t.dispose(); F.e = ecran(w, h); F.fond.material.map = F.e.t; F.fond.material.needsUpdate = true; F.fond.scale.set(w / 1000, h / 1000, 1); F.creux.scale.copy(F.fond.scale); }
 const ux = v => (v - W / 2) / 1000, uy = v => (H / 2 - v) / 1000;
 /* ce qu'il faut pour dessiner ; chaque zone sensible est notée au moment où on la dessine */
 const x_ = () => F.e.x, biseau = (x, [X, Y, w, h], k) => { x.beginPath(); x.moveTo(X + k, Y); x.lineTo(X + w - k, Y); x.lineTo(X + w, Y + k); x.lineTo(X + w, Y + h - k); x.lineTo(X + w - k, Y + h); x.lineTo(X + k, Y + h); x.lineTo(X, Y + h - k); x.lineTo(X, Y + k); x.closePath(); };
@@ -116,10 +118,10 @@ function redessiner() { if (!E.page) return; dimension(...TAILLES[E.page]); Z = 
 
 /* ================= ouvrir, placer, toucher ================= */
 const m4 = new T.Matrix4(), a = V(), b = V(), c = V(), n = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), HAUT = V(0, 1, 0), POSE = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(V(0, -.84, .54), V(0, .54, .84), V(-1, 0, 0)));
-/** o : S, H, P, xr(), bras(), actif(), infos(), pause(oui), vibrer(h, force, ms), depot, menu, sac, carte */
+/** o : S, H, P, rig, taille() : échelle de la main dessinée, xr(), bras(), actif(), infos(), pause(oui), vibrer(h, force, ms), depot, menu, sac, carte */
 export function batirPoignet(o) { O = o; B = bracelet(); F = fenetre(); }
 export const terminal = () => E.page, terminalVise = () => !!E.page && !!E.vise;
-export function ouvrirTerminal(page = 'menu', bras = 0) { if (!O || !PAGES[page]) return; if (page !== 'menu' && !O.actif()) return; const neuf = !E.page; E.page = page; E.bras = bras; E.choix = null; E.glisse = null; E.tir = 1; O.pause(page !== 'carte'); if (neuf) { E.k = 0; E.place = 0; Son.jouer('metal', B.g.visible ? B.p : null, .25); } E.tc = 0; redessiner(); }
+export function ouvrirTerminal(page = 'menu', bras = 0) { if (!O || !PAGES[page]) return; if (page !== 'menu' && !O.actif()) return; const neuf = !E.page; E.page = page; E.bras = bras; E.choix = null; E.glisse = null; E.tir = 1; E.arme = 0; E.bloque = performance.now() + 250; O.pause(page !== 'carte'); if (neuf) { E.k = 0; E.place = 0; Son.jouer('metal', B.g.visible ? B.p : null, .25); } E.tc = 0; redessiner(); }
 export function fermerTerminal() { if (!E.page) return; E.page = ''; E.vise = 0; E.glisse = null; E.cb = ''; F.g.visible = F.rai.visible = F.trait.visible = F.bille.visible = false; F.art.clear(); O.pause(false); O.ferme(); Son.jouer('prise', null, .4); }
 /** l'endroit du bracelet, s'il se voit */
 export const lieuBracelet = () => B?.g.visible ? B.p : null;
@@ -130,34 +132,56 @@ export const brasLeve = () => !!E.page && O.actif() && !O.xr();
 function placerBracelet(xr) {
   const M = O.actif() && (xr || E.page) ? O.bras() : null; B.g.visible = !!M; if (!brasLeve()) O.coude(null); if (!M) return; const e = M.elements; a.set(-e[4], -e[5], -e[6]); const l = a.length(); a.normalize(); /* le long de l'avant-bras, vers la main */ b.set(e[8], e[9], e[10]); b.addScaledVector(a, -b.dot(a)).normalize(); c.crossVectors(a, b); m4.makeBasis(a, b, c); B.g.quaternion.setFromRotationMatrix(m4); B.p.set(e[12], e[13], e[14]).addScaledVector(a, l * O.long - .082).addScaledVector(b, RB - .004); B.g.position.copy(B.p); B.g.updateMatrixWorld(); dessinerBracelet(); B.lum.material.color.set(E.page ? '#ffc56a' : '#d06a14');
 }
+/* au casque, la fenêtre reste où elle s'est ouverte, comme un vrai écran : elle ne suit ni les tremblements du poignet ni la tête. Sa place est notée par rapport au sol qui porte le joueur, elle avance donc avec lui */
+const LOIN = .62, UP = V(0, 1, 0), but0 = V(), e0 = V();
+/** où l'ouvrir : au-dessus du bracelet s'il vient d'être touché, sinon devant ; un peu sous les yeux, à portée d'index */
+function ancrer(t, ech) {
+  n.set(0, 0, -1).applyQuaternion(t.q).setY(0).normalize(); if (E.bras && B.g.visible) { e0.subVectors(B.p, t.p).setY(0); if (e0.lengthSq() > .01) n.multiplyScalar(.6).add(e0.normalize().multiplyScalar(.9)).normalize(); }
+  const h = E.bras && B.g.visible ? Math.max(-.3, Math.min(-.06, B.p.y + H / 2000 * ech + .13 - t.p.y)) : -.12; but0.copy(n).multiplyScalar(Math.sqrt(LOIN * LOIN - h * h)).setY(h).add(t.p); const g = O.rig; (E.anc ||= V()).copy(but0).sub(g.position).applyAxisAngle(UP, -g.rotation.y);
+}
 function placerFenetre(dt, xr) {
-  const t = O.P.tete, s = LARG / 1.4, k = E.place ? 1 : 0, ech = (E.page === 'carte' ? .92 : 1) * s; let but, vit = 9;
-  if (xr && E.bras && B.g.visible) { /* au-dessus du bracelet, tourné vers les yeux */ but = a.copy(B.p); but.y += H / 2000 * ech + .085; n.subVectors(t.p, but); const L = n.length(); if (L < .48) but.addScaledVector(n.normalize(), L - .48); /* jamais trop près des yeux */ vit = 14; F.g.scale.setScalar(ech); }
-  else { /* devant les yeux ; elle ne tourne que si l'on regarde franchement ailleurs */ n.set(0, 0, -1).applyQuaternion(t.q); const y = Math.atan2(-n.x, -n.z); if (!k) E.cap = y; let d = y - E.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > .62) E.cap += d - Math.sign(d) * .62; const r = xr ? .74 : .7; but = a.set(-Math.sin(E.cap) * r, xr ? -.1 : E.page === 'carte' ? .07 : .1, -Math.cos(E.cap) * r).add(t.p); if (!k) E.ty = but.y; if (xr && Math.abs(but.y - E.ty) < .25) but.y = E.ty; else E.ty = but.y; vit = xr ? 7 : 40; F.g.scale.setScalar((xr ? 1.15 : E.page === 'carte' ? 1.3 : 1.62) * s); }
-  /* en pause le temps du jeu est arrêté : on suit l'horloge réelle */ const u = k ? Math.min(1, dt * vit) : 1; F.g.position.lerp(but, u); m4.lookAt(t.p, F.g.position, HAUT); q.setFromRotationMatrix(m4); k ? F.g.quaternion.slerp(q, u) : F.g.quaternion.copy(q); E.place = 1; E.k = Math.min(1, E.k + dt * 6); F.g.scale.y *= .15 + .85 * (1 - (1 - E.k) ** 2); F.g.visible = true; F.g.updateMatrixWorld();
+  const t = O.P.tete, s = LARG / 1.4, k = E.place ? 1 : 0, ech = (E.page === 'carte' ? 1 : 1.14) * s; let but, vit = 9;
+  if (xr) { F.g.scale.setScalar(ech); if (!k) ancrer(t, ech); const g = O.rig, lieu = () => but0.copy(E.anc).applyAxisAngle(UP, g.rotation.y).add(g.position); lieu();
+    /* on ne la replace que si l'on s'est vraiment éloigné, retourné, ou collé dessus */ const L = but0.distanceTo(t.p), c0 = e0.subVectors(but0, t.p).setY(0).normalize().dot(n.set(0, 0, -1).applyQuaternion(t.q).setY(0).normalize()); E.hors = L > .95 || L < .34 || c0 < .42 ? (E.hors || 0) + dt : 0; if (E.hors > .45) { const b0 = E.bras; E.bras = 0; ancrer(t, ech); E.bras = b0; lieu(); E.hors = 0; E.va = 1; }
+    but = but0; if (E.va > 0) { E.va -= dt; vit = 8; } else vit = 1e3; }
+  else { /* devant les yeux ; elle ne tourne que si l'on regarde franchement ailleurs */ n.set(0, 0, -1).applyQuaternion(t.q); const y = Math.atan2(-n.x, -n.z); if (!k) E.cap = y; let d = y - E.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > .62) E.cap += d - Math.sign(d) * .62; const r = .7; but = a.set(-Math.sin(E.cap) * r, E.page === 'carte' ? .07 : .1, -Math.cos(E.cap) * r).add(t.p); vit = 40; F.g.scale.setScalar((E.page === 'carte' ? 1.3 : 1.62) * s); }
+  /* en pause le temps du jeu est arrêté : on suit l'horloge réelle */ const u = k ? Math.min(1, dt * vit) : 1; F.g.position.lerp(but, u); if (!xr || !k || E.va > 0) { m4.lookAt(t.p, F.g.position, HAUT); q.setFromRotationMatrix(m4); k ? F.g.quaternion.slerp(q, u) : F.g.quaternion.copy(q); E.cr = F.g.quaternion.clone().premultiply(q2.setFromAxisAngle(UP, -O.rig.rotation.y)); } else F.g.quaternion.setFromAxisAngle(UP, O.rig.rotation.y).multiply(E.cr); E.place = 1; E.k = Math.min(1, E.k + dt * 6); F.g.scale.y *= .15 + .85 * (1 - (1 - E.k) ** 2); F.g.visible = true; F.g.updateMatrixWorld();
   F.rai.visible = B.g.visible; if (B.g.visible) { const p = F.rai.geometry.attributes.position, pt = (i, v) => p.setXYZ(i, v.x, v.y, v.z); pt(0, B.v.localToWorld(b.set(-EL / 2, 0, -EP / 2))); pt(1, B.v.localToWorld(b.set(EL / 2, 0, -EP / 2))); pt(2, F.g.localToWorld(b.set(-W / 2000 + .03, -H / 2000, 0))); pt(3, F.g.localToWorld(b.set(W / 2000 - .03, -H / 2000, 0))); p.needsUpdate = true; }
 }
 const dans = (l, X, Y) => l.find(z => X >= z.b[0] && X <= z.b[0] + z.b[2] && Y >= z.b[1] && Y <= z.b[1] + z.b[3]);
+/** le doigt est moins précis qu'une souris : la touche la plus proche, jusqu'à m points à côté */
+const pres = (l, X, Y, m) => { let r = dans(l, X, Y), d = m; if (!r) for (const z of l) { const [x, y, w, h] = z.b, e = Math.hypot(Math.max(x - X, 0, X - x - w), Math.max(y - Y, 0, Y - y - h)); if (e < d) { d = e; r = z; } } return r; };
 /** une touche du bracelet */
 function presser(k, bras) { if (E.page === k) fermerTerminal(); else ouvrirTerminal(k, bras); }
-const surBracelet = (X, Y) => TOUCHES.find(([, , u, v]) => X >= u && X <= u + 240 && Y >= v && Y <= v + 116);
+const TB = TOUCHES.map(t => ({ b: [t[2], t[3], 240, 116], t })), surBracelet = (X, Y, m = 0) => (m ? pres(TB, X, Y, m) : dans(TB, X, Y))?.t;
 /** la main droite approche du bracelet ou de sa fenêtre : elle tend l'index */
 export const indexPres = () => !!E.pres;
+/** le bout de l'index droit, là où il est dessiné : même échelle que la main */
+const bout = (h, o) => o.copy(DOIGT).multiplyScalar(O.taille()).applyQuaternion(h.q).add(h.ext);
+/** la main dessinée s'arrête sur l'écran au lieu de passer au travers ; o : la main à dessiner, { p, q } */
+export function retenirMain(h, o) { if (!h.i || !E.rec || h.objet) return o; return { p: (E.rp ||= V()).copy(o.p).add(E.rec), q: o.q }; }
+const REC = V();
+/* un appui : le doigt vient de devant (arme), puis touche la surface. Un doigt déjà derrière, ou venu par le côté, n'appuie pas */
+const ARME = .013, TOUCHE = .003, FOND = -.13;
 /** le doigt droit sur le bracelet et la fenêtre, ou le rayon et la gâchette (la souris, sans casque) */
 function pointer(xr) {
-  const P = O.P, d = O.H[1], abime = P.perdu & 2; let z = null, X = 0, Y = 0, appui = 0, tenu = 0; E.vise = 0; E.pres = false; F.trait.visible = F.bille.visible = false;
-  if (xr && !abime) { c.copy(DOIGT).applyQuaternion(d.q).add(d.ext); if (B.g.visible && c.distanceTo(B.p) < .22) E.pres = true; }
-  if (xr && !abime && B.g.visible) { /* le bracelet se touche du doigt, écran tourné vers les yeux */ const l = B.v.worldToLocal(b.copy(c)), dz = l.y; n.set(0, 1, 0).applyQuaternion(B.g.quaternion); const vu = n.dot(a.subVectors(P.tete.p, B.p).normalize()) > .3; if (vu && E.db > .006 && dz <= .006 && dz > -.04 && E.db < .3) { const t = surBracelet((l.x / EL + .5) * BX, (l.z / EP + .5) * BY); if (t) { O.vibrer(d, .8, 40); presser(t[0], 1); E.db = -1; return; } } if (dz > .014 || dz < -.06) E.db = dz; else if (E.db <= .006) E.db = -1; if (E.db < -.04) E.db = 9; }
-  if (!E.page) return; const s = F.g.scale.x;
-  if (xr && !abime) { const l = F.g.worldToLocal(b.copy(c)), dz = l.z * s; X = l.x * 1000 + W / 2; Y = H / 2 - l.y * 1000; const des = X > -40 && X < W + 40 && Y > -40 && Y < H + 40; if (des && dz < .25 && dz > -.07) E.pres = true; if (des && dz < .13 && dz > -.07) { E.vise = 1; z = dans(Z, X, Y); if (E.dz > .01 && dz <= .01) appui = 1; tenu = dz <= .016; E.dz = dz; } else E.dz = 9; if (E.vise) { fin(z, X, Y, appui, tenu, d); return; } }
-  /* de loin : le rayon de la main, ou le regard */ const o = xr ? d.p : P.tete.p, dir = n.set(0, 0, -1).applyQuaternion(xr ? d.q : P.tete.q);
+  const P = O.P, d = O.H[1], abime = P.perdu & 2, mnt = performance.now(); let z = null, X = 0, Y = 0, appui = 0, tenu = 0; E.vise = 0; E.pres = false; E.rec = null; E.surB = ''; F.trait.visible = F.bille.visible = F.rond.visible = F.sur.visible = false;
+  if (xr && !abime) { bout(d, c); if (B.g.visible && c.distanceTo(B.p) < .24) E.pres = true; } else E.arme = E.armeB = 0;
+  if (E.page && xr && !abime) { const s = F.g.scale.x, l = F.g.worldToLocal(b.copy(c)), dz = l.z * s; X = l.x * 1000 + W / 2; Y = H / 2 - l.y * 1000; const des = X > -60 && X < W + 60 && Y > -60 && Y < H + 60; if (des && dz < .28 && dz > FOND) E.pres = true;
+    if (!des || dz > .3 || dz < FOND) E.arme = 0; else if (dz > ARME) E.arme = 1;
+    if (des && dz < .15 && (dz > ARME || E.arme || E.tenuD)) { E.vise = 1; z = pres(Z, X, Y, 16); if (E.arme && dz <= TOUCHE && mnt > E.bloque) { appui = 1; E.arme = 0; E.tenuD = 1; E.bloque = mnt + 130; E.eclat = mnt + 160; } else if (dz > ARME) E.tenuD = 0; tenu = E.tenuD; if (dz < 0) E.rec = REC.set(0, 0, 1).applyQuaternion(F.g.quaternion).multiplyScalar(-dz);
+      /* un anneau sous le doigt : il se resserre en approchant */ const k = Math.max(0, Math.min(1, dz / .15)); F.rond.visible = true; F.rond.position.set(ux(X), uy(Y), .004); F.rond.scale.setScalar((.007 + .026 * k) / s); F.rond.material.opacity = 1 - .75 * k; F.rond.material.color.set(tenu ? AMBRE : '#ffffff'); fin(z, X, Y, appui, tenu, d); return; } E.tenuD = 0; }
+  if (xr && !abime && B.g.visible) { /* le bracelet se touche du doigt, écran tourné vers les yeux */ const l = B.v.worldToLocal(b.copy(c)), dz = l.y, U = (l.x / EL + .5) * BX, W_ = (l.z / EP + .5) * BY; n.set(0, 1, 0).applyQuaternion(B.g.quaternion); const vu = n.dot(a.subVectors(P.tete.p, B.p).normalize()) > .25, t = vu && dz < .2 && dz > -.06 ? surBracelet(U, W_, 40) : null; if (!t && (dz > .2 || dz < -.06 || !vu)) E.armeB = 0; else if (dz > ARME) E.armeB = 1;
+    if (t && dz < .06 && (dz > ARME || E.armeB || E.tenuB)) { E.vise = 1; E.surB = t[0]; if (dz < 0) E.rec = REC.copy(n).multiplyScalar(-dz); if (E.armeB && dz <= TOUCHE && mnt > E.bloque) { E.armeB = 0; E.tenuB = 1; E.eclat = mnt + 160; O.vibrer(d, .8, 40); presser(t[0], 1); E.bloque = mnt + 350; return; } } if (dz > ARME) E.tenuB = 0; }
+  if (!E.page || E.surB) return; if (xr && E.pres && F.g.worldToLocal(b.copy(c)).z * F.g.scale.x < .2) return; /* si près, c'est l'index qui commande, pas le rayon */
+  /* de loin : le rayon de la main, ou le regard */ const o = xr ? d.p : P.tete.p; if (xr) { const u = mnt - (E.rt || 0) > 200 ? 1 : .3; (E.rq ||= new T.Quaternion()).slerp(d.q, u); E.rt = mnt; } const dir = n.set(0, 0, -1).applyQuaternion(xr ? E.rq : P.tete.q);
   if (abime && xr) return; m4.copy(F.g.matrixWorld).invert(); a.copy(o).applyMatrix4(m4); b.copy(o).add(dir).applyMatrix4(m4).sub(a); const k = -a.z / b.z; if (k > 0 && k < 3) { X = (a.x + b.x * k) * 1000 + W / 2; Y = H / 2 - (a.y + b.y * k) * 1000; if (X > 0 && X < W && Y > 0 && Y < H) { E.vise = 1; z = dans(Z, X, Y); F.bille.position.copy(o).addScaledVector(dir, k); F.bille.visible = true; if (xr) { F.trait.visible = true; F.trait.position.copy(o); F.trait.scale.y = k; F.trait.quaternion.setFromUnitVectors(HAUT, dir); } } }
   if (!E.vise && !xr && B.g.visible) { m4.copy(B.v.matrixWorld).invert(); a.copy(o).applyMatrix4(m4); b.copy(o).add(dir).applyMatrix4(m4).sub(a); const k = -a.y / b.y, U = ((a.x + b.x * k) / EL + .5) * BX, W_ = ((a.z + b.z * k) / EP + .5) * BY; if (k > 0 && U > 0 && U < BX && W_ > 0 && W_ < BY) { E.vise = 1; F.bille.position.copy(o).addScaledVector(dir, k); F.bille.visible = true; const t = surBracelet(U, W_); if (d.tir && !E.tir && t) { E.tir = 1; return presser(t[0], 0); } } }
   appui = d.tir && !E.tir; tenu = d.tir; E.tir = d.tir ? 1 : 0; fin(z, X, Y, appui, tenu, d);
 }
 function fin(z, X, Y, appui, tenu, d) {
   if (E.glisse) { if (tenu) { E.glisse.poser(X); const v = Math.round(X / 8); if (v !== E.gx) { E.gx = v; redessiner(); } return; } E.glisse = null; redessiner(); }
-  const s = F.sur; if (z && !z.plat) { s.visible = true; s.scale.set(z.b[2] / 1000, z.b[3] / 1000, 1); s.position.set(ux(z.b[0] + z.b[2] / 2), uy(z.b[1] + z.b[3] / 2), .002); } else s.visible = false; if (z && E.zv !== z.b.join()) { E.zv = z.b.join(); O.vibrer(d, .15, 12); } else if (!z) E.zv = '';
+  const s = F.sur; if (z && !z.plat) { s.visible = true; s.scale.set(z.b[2] / 1000, z.b[3] / 1000, 1); s.position.set(ux(z.b[0] + z.b[2] / 2), uy(z.b[1] + z.b[3] / 2), .002); s.material.opacity = performance.now() < E.eclat ? .5 : .17; } else s.visible = false; if (z && E.zv !== z.b.join()) { E.zv = z.b.join(); O.vibrer(d, .15, 12); } else if (!z) E.zv = '';
   if (!appui || !z) return; O.vibrer(d, .6, 30); if (z.glisse) { E.glisse = z.glisse; z.glisse.poser(X); return redessiner(); } Son.jouer('prise', null, .7); z.agir?.(X, Y); if (E.page) redessiner();
 }
 let av = 0;
